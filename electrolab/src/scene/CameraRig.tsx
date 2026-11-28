@@ -33,7 +33,7 @@ function currentShot(): CameraShot {
 /** Fraction of the screen width (from the left) where the model should sit. */
 function layoutFraction(width: number): number {
   const s = useStore.getState();
-  if (width < 900) return 0.5;
+  if (width < 768) return 0.5;
   if (s.mode === 'presentation') {
     const v = CHAPTERS[s.chapter].visual;
     if (v === 'timeline' || v === 'applications' || v === 'limitations') return 0.78;

@@ -71,7 +71,7 @@ export function Lab() {
   const ch = CHAPTERS[chapter];
   return (
     <div className="pointer-events-none fixed inset-0 z-10 flex flex-col">
-      <header className="pointer-events-auto flex flex-wrap items-center gap-3 px-5 py-3.5">
+      <header className="pointer-events-auto flex flex-wrap items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5">
         <Btn icon={<ArrowLeft size={16} />} onClick={() => setMode('presentation')} kbd="Esc" title="Return to the presentation">
           <span className="hidden sm:inline">Chapter {ch.number} · </span>
           {ch.title.length > 22 ? ch.title.slice(0, 22) + '…' : ch.title}
@@ -91,15 +91,15 @@ export function Lab() {
             </button>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex items-center gap-2 sm:ml-auto">
           <VisionToggle />
-          <SoundToggle />
+          <span className="max-sm:hidden"><SoundToggle /></span>
           <SettingsMenu />
-          <FullscreenButton />
+          <span className="max-sm:hidden"><FullscreenButton /></span>
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5 lg:flex-row lg:overflow-visible">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pb-5 sm:px-5 lg:flex-row lg:overflow-visible">
         <aside className="scrollbar-thin pointer-events-auto flex w-full shrink-0 flex-col gap-4 lg:w-[370px] lg:overflow-y-auto">
           <AnimatePresence mode="wait">
             <motion.div key={tab} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.3 }} className="flex flex-col gap-4">
@@ -120,13 +120,13 @@ export function Lab() {
           </AnimatePresence>
         </aside>
 
-        <div className="relative min-h-[45vh] flex-1">
+        <div className="relative order-first h-[40vh] shrink-0 sm:h-[calc(40vh+116px-80px)] lg:order-none lg:h-auto lg:min-h-[45vh] lg:flex-1">
           {tab === 'free' && !sim.rod && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute left-1/2 top-2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-slate-900/10 bg-abyss/60 px-4 py-2 text-sm text-muted backdrop-blur">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute left-1/2 top-2 hidden -translate-x-1/2 lg:flex items-center gap-2 rounded-full border border-slate-900/10 bg-abyss/60 px-4 py-2 text-sm text-muted backdrop-blur">
               <MousePointerClick size={15} className="text-gold" /> Choose a rod to begin, then {threeD ? 'drag it' : 'drag it in the diagram'} toward the knob.
             </motion.div>
           )}
-          <div className="pointer-events-auto absolute bottom-0 left-1/2 -translate-x-1/2">
+          <div className="pointer-events-auto absolute bottom-0 left-1/2 hidden -translate-x-1/2 lg:block">
             <ViewControls />
           </div>
         </div>

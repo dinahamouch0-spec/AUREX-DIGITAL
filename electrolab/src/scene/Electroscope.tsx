@@ -33,7 +33,7 @@ function Part({ id, children, materials, labelAnchor, labelSide = 'right', inter
   const offset = EXPLODE[id];
   const selectPart = useStore((s) => s.selectPart);
   const hoverPart = useStore((s) => s.hoverPart);
-  const showLabels = useStore((s) => s.showLabels);
+  const showLabels = useStore((s) => s.showLabels) && (typeof window === 'undefined' || window.innerWidth >= 768);
   const selected = useStore((s) => s.selectedPart === id);
 
   useFrame((_, dt) => {

@@ -11,6 +11,7 @@ import { Finale } from './modes/Finale';
 import { HelpOverlay } from './ui/HelpOverlay';
 import { toggleFullscreen } from './ui/TopBar';
 import { labelLayer } from './scene/labelLayer';
+import { NARROW_LAB, NARROW_PRESENTATION, useWidth } from './lib/useNarrow';
 
 const LabCanvas = lazy(() => import('./scene/LabCanvas'));
 
@@ -27,10 +28,14 @@ function Stage() {
   const simRev = useStore((s) => s.simRev);
   const earthRelevant = useStore((s) => s.mode === 'lab' || s.guided?.id === 'grounding' || s.guided?.id === 'discharge');
   const threeD = webgl && !force2D;
+  const width = useWidth();
+  const band = (mode === 'presentation' && width < NARROW_PRESENTATION) || (mode === 'lab' && width < NARROW_LAB);
+  // In the lab the header wraps onto two rows on phones, so the 3D band starts below it.
+  const bandClass = mode === 'lab' ? 'top-[116px] h-[40vh]' : 'top-0 h-[44vh]';
 
   if (threeD) {
     return (
-      <div className="fixed inset-0 z-0">
+      <div className={`fixed inset-x-0 z-0 ${band ? bandClass : 'top-0 h-full'}`}>
         <Suspense fallback={null}>
           <LabCanvas />
         </Suspense>
@@ -38,10 +43,10 @@ function Stage() {
     );
   }
   const visual = CHAPTERS[chapter].visual;
-  const right = mode === 'presentation';
+  const right = mode === 'presentation' && !band;
   const faded = right && (visual === 'timeline' || visual === 'applications' || visual === 'limitations');
   return (
-    <div className={`fixed inset-0 z-0 flex items-center ${right ? 'justify-end pr-[3vw]' : 'justify-center'} transition-opacity ${faded ? 'opacity-30' : ''}`}>
+    <div className={`fixed inset-x-0 z-0 flex items-center ${band ? `${bandClass} ${mode === 'lab' ? '' : 'pt-14'}` : 'top-0 h-full'} ${right ? 'justify-end pr-[3vw]' : 'justify-center'} transition-opacity ${faded ? 'opacity-30' : ''}`}>
       <Electroscope2D
         sim={sim}
         vision={vision}
@@ -50,7 +55,7 @@ function Stage() {
         rodLabel={rodLabel}
         flowKey={simRev}
         showEarth={earthRelevant}
-        className={`${right ? 'h-[70vh] w-[52vw] md:h-[78vh]' : mode === 'lab' ? 'h-[70vh] w-full max-w-[min(56vw,820px)]' : 'h-[72vh] w-[90vw] max-w-[900px]'}`}
+        className={`${band ? 'h-full w-full' : right ? 'h-[70vh] w-[52vw] md:h-[78vh]' : mode === 'lab' ? 'h-[70vh] w-full max-w-[min(56vw,820px)]' : 'h-[72vh] w-[90vw] max-w-[900px]'}`}
       />
     </div>
   );

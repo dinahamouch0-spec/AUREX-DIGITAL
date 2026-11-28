@@ -14,6 +14,7 @@ import { InfoGrid } from '../ui/InfoGrid';
 import { VisionToggle } from '../ui/VisionToggle';
 import { ViewControls, useAutoReassemble } from '../ui/ViewControls';
 import { chargeSign } from '../physics/engine';
+import { NARROW_PRESENTATION, useWidth } from '../lib/useNarrow';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -119,6 +120,7 @@ export function Presentation({ menuOpen, setMenuOpen }: { menuOpen: boolean; set
   const toggleNotes = useStore((s) => s.toggleNotes);
   const ch = CHAPTERS[chapter];
   useAutoReassemble();
+  const narrow = useWidth() < NARROW_PRESENTATION;
 
   // Chapter entry: put the simulation and visualization into the state the chapter needs.
   useEffect(() => {
@@ -139,7 +141,7 @@ export function Presentation({ menuOpen, setMenuOpen }: { menuOpen: boolean; set
   return (
     <div className="pointer-events-none fixed inset-0 z-10 flex flex-col">
       {/* top bar */}
-      <header className="pointer-events-auto flex items-center gap-4 px-6 py-4 lg:px-10">
+      <header className="pointer-events-auto flex items-center gap-2 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4 lg:px-10">
         <Wordmark onClick={() => goChapter(0)} />
         <div className="hidden flex-1 items-center justify-center gap-3 md:flex">
           <span className="label-mono">Chapter {ch.number} / 10</span>
@@ -147,23 +149,23 @@ export function Presentation({ menuOpen, setMenuOpen }: { menuOpen: boolean; set
           <span className="label-mono !text-ink/80">{ch.title}</span>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <Btn tone="gold" icon={<FlaskConical size={16} />} onClick={() => setMode('lab')} kbd="L" className="hidden sm:inline-flex">
-            3D Laboratory
+          <Btn tone="gold" icon={<FlaskConical size={16} />} onClick={() => setMode('lab')} kbd="L" title="3D Laboratory" aria-label="3D Laboratory" className="!px-3 sm:!px-4">
+            <span className="hidden sm:inline">3D Laboratory</span>
           </Btn>
           <IconBtn label="Chapter menu (M)" onClick={() => setMenuOpen(true)}>
             <LayoutGrid size={17} />
           </IconBtn>
-          <IconBtn label="Presenter notes (N)" active={showNotes} onClick={toggleNotes}>
+          <IconBtn label="Presenter notes (N)" active={showNotes} onClick={toggleNotes} className="max-sm:!hidden">
             <NotebookPen size={17} />
           </IconBtn>
-          <SoundToggle />
+          <span className="max-sm:hidden"><SoundToggle /></span>
           <SettingsMenu />
-          <FullscreenButton />
+          <span className="max-sm:hidden"><FullscreenButton /></span>
         </div>
       </header>
 
       {/* chapter content */}
-      <main className="relative min-h-0 flex-1">
+      <main className={`relative min-h-0 flex-1 ${narrow ? 'mt-[calc(44vh-64px)] border-t hairline bg-abyss/95 backdrop-blur' : ''}`}>
         <AnimatePresence mode="wait">
           <motion.section
             key={ch.id}
@@ -171,11 +173,11 @@ export function Presentation({ menuOpen, setMenuOpen }: { menuOpen: boolean; set
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 24, transition: { duration: 0.25 } }}
             transition={{ duration: 0.6, ease }}
-            className={`scrollbar-thin pointer-events-auto absolute inset-y-0 left-0 overflow-y-auto px-6 pb-8 pt-2 lg:px-12 ${wide ? 'w-full max-w-[1100px] xl:w-[64vw]' : 'w-full md:w-[50vw] xl:w-[44vw]'}`}
+            className={`scrollbar-thin pointer-events-auto absolute inset-y-0 left-0 overflow-y-auto px-5 pb-8 pt-4 sm:px-6 sm:pt-2 lg:px-12 ${wide ? 'w-full max-w-[1100px] xl:w-[64vw]' : 'w-full md:w-[50vw] xl:w-[44vw]'}`}
             aria-labelledby={`ch-${ch.id}`}
           >
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08, duration: 0.5, ease }} className="flex items-center gap-4">
-              <span className="font-serif text-[64px] leading-none text-gold-bright/90 lg:text-[84px]">{ch.number}</span>
+              <span className="font-serif text-[44px] leading-none text-gold-bright/90 sm:text-[64px] lg:text-[84px]">{ch.number}</span>
               <span className="mt-3 flex flex-col">
                 <span className="label-mono !text-gold">{ch.kicker}</span>
                 <span className="mt-2 block h-px w-24 bg-gradient-to-r from-gold to-transparent" />
@@ -186,11 +188,11 @@ export function Presentation({ menuOpen, setMenuOpen }: { menuOpen: boolean; set
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.14, duration: 0.6, ease }}
-              className="mt-3 font-serif text-[46px] leading-[1.02] tracking-tight text-ink lg:text-[64px] 2xl:text-[76px]"
+              className="mt-2 font-serif text-[38px] leading-[1.02] tracking-tight text-ink sm:mt-3 sm:text-[46px] lg:text-[64px] 2xl:text-[76px]"
             >
               {ch.title}
             </motion.h1>
-            <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22, duration: 0.6, ease }} className="mt-4 max-w-2xl text-xl leading-relaxed text-ink/90 lg:text-[24px]">
+            <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22, duration: 0.6, ease }} className="mt-3 max-w-2xl text-lg leading-relaxed text-ink/90 sm:mt-4 sm:text-xl lg:text-[24px]">
               {ch.lead}
             </motion.p>
             {ch.points.length > 0 && (
@@ -201,7 +203,7 @@ export function Presentation({ menuOpen, setMenuOpen }: { menuOpen: boolean; set
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.3 + i * 0.09, duration: 0.5, ease }}
-                    className="flex gap-4 text-[17px] leading-relaxed text-ink/80 lg:text-[19px]"
+                    className="flex gap-3 text-[16px] leading-relaxed text-ink/80 sm:gap-4 sm:text-[17px] lg:text-[19px]"
                   >
                     <span className="mt-[0.7em] block h-px w-5 shrink-0 bg-gold" />
                     {p}
@@ -261,7 +263,7 @@ export function Presentation({ menuOpen, setMenuOpen }: { menuOpen: boolean; set
       </main>
 
       {/* progress + navigation */}
-      <footer className="pointer-events-auto flex items-center gap-4 px-6 pb-5 pt-2 lg:px-10">
+      <footer className={`pointer-events-auto flex items-center gap-3 px-4 pb-4 pt-2 sm:gap-4 sm:px-6 sm:pb-5 lg:px-10 ${narrow ? 'bg-abyss/95' : ''}`}>
         <IconBtn label="Previous chapter" onClick={() => goChapter(chapter - 1)} disabled={chapter === 0} className="disabled:opacity-30">
           <ChevronLeft size={18} />
         </IconBtn>
