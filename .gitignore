@@ -9,3 +9,4 @@ mizan/tests/e2e/screenshots/
 !mizan/package-lock.json
 !electrolab/package-lock.json
 electrolab/tests/screenshots/
+electrolab/*.tsbuildinfo
