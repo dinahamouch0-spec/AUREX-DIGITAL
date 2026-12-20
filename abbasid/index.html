@@ -151,11 +151,13 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
 @keyframes swap{from{opacity:0;transform:translateY(14px)}}
 
 /* ---------- scholars grid ---------- */
-.sch{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.sch{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
 .s{padding:16px 16px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);transition:.4s var(--ease);position:relative;overflow:hidden}
 .s::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(217,179,106,.18),transparent 55%);opacity:0;transition:.3s}
 .s:hover::before{opacity:1}
 .s:hover{border-color:var(--gold);transform:translateY(-3px)}
+.s .sp{height:clamp(60px,9vh,110px);margin:-16px -16px 12px;background-size:cover;filter:sepia(.25) saturate(.9);transition:transform .8s var(--ease),filter .5s;border-bottom:1px solid var(--line)}
+.s:hover .sp{filter:none;transform:scale(1.04)}
 .s b{font-family:Amiri;font-size:20px;color:var(--gold2)}
 .s i{font-style:normal;display:block;font-size:12px;color:var(--gold);margin:2px 0 6px}
 .s p{font-size:13.5px;line-height:1.75;color:#d4ccb9}
@@ -412,7 +414,7 @@ a,button,.card,.frame,.coin{cursor:none}
   <div class="inner">
     <div class="kicker rv">٠٣ · الحكّام</div>
     <h2 class="rv">أبرز <span class="g">الخلفاء</span> <small class="muted" style="font-size:.35em;font-family:Cairo">— اضغط على البطاقة لقلبها</small></h2>
-    <p class="rv muted" style="font-size:13px">الصور رسومات تخيّلية رسمها فنانون في عصور لاحقة، إذ لا توجد صور حقيقية للخلفاء.</p>
+    <p class="rv muted" style="font-size:13px">معظم الصور رسومات تخيّلية رسمها فنانون في عصور لاحقة، إذ لا توجد صور حقيقية للخلفاء.</p>
     <div class="cards rv" id="cards"></div>
   </div>
 </section>
@@ -553,7 +555,7 @@ const CALIPHS=[
  {img:"p_mansur.jpg",pos:"center 10%",cap:"رسم تخيّلي متأخر",n:"أبو جعفر المنصور",y:"٧٥٤ – ٧٧٥م",t:"الباني الحقيقي",d:"المؤسس الفعلي للدولة؛ بنى بغداد، ونظّم الدواوين والبريد، وأرسى إدارة مركزية قوية."},
  {img:"p_harun.jpg",pos:"center 20%",cap:"رسم تخيّلي متأخر",n:"هارون الرشيد",y:"٧٨٦ – ٨٠٩م",t:"العصر الذهبي",d:"أشهر الخلفاء؛ بلغت الدولة في عهده ذروة الثراء، وارتبط اسمه بألف ليلة وليلة وبتبادل السفارات مع شارلمان."},
  {img:"p_mamun.jpg",pos:"center 20%",cap:"رسم تخيّلي متأخر",n:"المأمون",y:"٨١٣ – ٨٣٣م",t:"راعي العلم",d:"وسّع بيت الحكمة، ورعى الترجمة والفلك، وأمر بقياس محيط الأرض، وجمع العلماء من كل الملل."},
- {img:"p_mutasim.jpg",pos:"center 20%",cap:"رسم تخيّلي متأخر",n:"المعتصم بالله",y:"٨٣٣ – ٨٤٢م",t:"القائد العسكري",d:"اعتمد على الجند الأتراك، وبنى سامراء، واشتهر بفتح عمّورية سنة ٨٣٨م استجابةً لنداء «وامعتصماه»."}
+ {img:"p_mutasim2.jpg",pos:"center",fit:"contain",cap:"دينار ذهبي ضُرب باسمه سنة ٢٢٥هـ",n:"المعتصم بالله",y:"٨٣٣ – ٨٤٢م",t:"القائد العسكري",d:"اعتمد على الجند الأتراك، وبنى سامراء، واشتهر بفتح عمّورية سنة ٨٣٨م استجابةً لنداء «وامعتصماه»."}
 ];
 const TL=[
  {y:750,h:"معركة الزاب",d:"انتصار العباسيين على مروان بن محمد آخر الخلفاء الأمويين وقيام الدولة العباسية."},
@@ -566,12 +568,12 @@ const TL=[
  {y:1258,h:"سقوط بغداد",d:"المغول بقيادة هولاكو يجتاحون بغداد وتنتهي الخلافة العباسية فيها."}
 ];
 const SCH=[
- {n:"الخوارزمي",f:"الرياضيات",d:"مؤسس علم الجبر، ومن اسمه جاءت كلمة «خوارزمية»."},
- {n:"الرازي",f:"الطب والكيمياء",d:"صاحب «الحاوي»، وأول من ميّز بين الجدري والحصبة."},
- {n:"الكِندي",f:"الفلسفة",d:"«فيلسوف العرب»، كتب في البصريات والتشفير والموسيقى."},
- {n:"حُنين بن إسحاق",f:"الترجمة",d:"شيخ المترجمين، نقل أعمال جالينوس وأبقراط."},
- {n:"الجاحظ",f:"الأدب",d:"صاحب «البيان والتبيين» و«الحيوان»."},
- {n:"بنو موسى",f:"الهندسة",d:"ثلاثة إخوة ألّفوا «كتاب الحِيَل» في الآلات الذكية."}
+ {img:"s_khwarizmi.jpg",pos:"center 25%",n:"الخوارزمي",f:"الرياضيات",d:"مؤسس علم الجبر، ومن اسمه جاءت كلمة «خوارزمية»."},
+ {img:"s_razi.jpg",pos:"center 20%",n:"الرازي",f:"الطب والكيمياء",d:"صاحب «الحاوي»، وأول من ميّز بين الجدري والحصبة."},
+ {img:"s_kindi.jpg",pos:"center 30%",n:"الكِندي",f:"الفلسفة",d:"«فيلسوف العرب»، كتب في البصريات والتشفير والموسيقى."},
+ {img:"s_hunayn.jpg",pos:"center",n:"حُنين بن إسحاق",f:"الترجمة",d:"شيخ المترجمين، نقل أعمال جالينوس وأبقراط."},
+ {img:"s_jahiz.jpg",pos:"center 30%",n:"الجاحظ",f:"الأدب",d:"صاحب «البيان والتبيين» و«الحيوان»."},
+ {img:"s_banumusa.jpg",pos:"center 40%",n:"بنو موسى",f:"الهندسة",d:"ثلاثة إخوة ألّفوا «كتاب الحِيَل» في الآلات الذكية."}
 ];
 const QUIZ=[
  {q:"من الخليفة الذي أسّس مدينة بغداد؟",o:["هارون الرشيد","أبو جعفر المنصور","المأمون","المعتصم"],a:1},
@@ -584,11 +586,11 @@ const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 /* ============ build dynamic parts ============ */
 document.getElementById('cards').innerHTML=CALIPHS.map((c,i)=>`
  <div class="card" onclick="this.classList.toggle('flip')">
-  <div class="face"><div class="ph" style="background-image:url(img/${c.img});background-position:${c.pos||'center'}"></div><div class="shade"></div><span class="num">${AR(i+1)}</span><span class="yr">${c.y}</span><h3>${c.n}</h3><span class="tap">${c.t} · اضغط ↻</span></div>
+  <div class="face"><div class="ph" style="background-image:url(img/${c.img});background-position:${c.pos||'center'};${c.fit?'background-size:'+c.fit+';background-repeat:no-repeat;background-color:#0d1424':''}"></div><div class="shade"></div><span class="num">${AR(i+1)}</span><span class="yr">${c.y}</span><h3>${c.n}</h3><span class="tap">${c.t} · اضغط ↻</span></div>
   <div class="face back"><h4>${c.n}</h4><p>${c.d}</p><span class="src">🖼 ${c.cap}</span></div>
  </div>`).join('');
 
-document.getElementById('sch').innerHTML=SCH.map(s=>`<div class="s"><b>${s.n}</b><i>${s.f}</i><p>${s.d}</p></div>`).join('');
+document.getElementById('sch').innerHTML=SCH.map(s=>`<div class="s"><div class="sp" style="background-image:url(img/${s.img});background-position:${s.pos}"></div><b>${s.n}</b><i>${s.f}</i><p>${s.d}</p></div>`).join('');
 document.querySelectorAll('.s').forEach(el=>el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')}));
 
 /* timeline */
