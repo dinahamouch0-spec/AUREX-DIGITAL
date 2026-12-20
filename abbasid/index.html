@@ -115,12 +115,17 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
 
 /* ---------- caliphs cards ---------- */
 .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:26px;perspective:1400px}
-.card{height:270px;position:relative;transform-style:preserve-3d;transition:transform .8s var(--ease);cursor:pointer}
+.card{height:min(52vh,400px);position:relative;transform-style:preserve-3d;transition:transform .8s var(--ease);cursor:pointer}
 .card.flip{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:18px;padding:20px 16px;backface-visibility:hidden;border:1px solid var(--line);display:flex;flex-direction:column;
   background:linear-gradient(160deg,rgba(31,78,140,.25),rgba(13,20,36,.9));overflow:hidden}
 .face.back{transform:rotateY(180deg);background:linear-gradient(160deg,rgba(140,106,46,.35),rgba(13,20,36,.95))}
-.face .num{font-family:"Reem Kufi";font-size:64px;line-height:1;color:rgba(217,179,106,.14);position:absolute;top:8px;left:12px}
+.face .ph{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform 1.2s var(--ease);filter:saturate(1.05)}
+.card:hover .ph{transform:scale(1.08)}
+.face .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,20,.1) 20%,rgba(7,11,20,.92) 85%)}
+.face>*:not(.ph):not(.shade){position:relative}
+.face .src{font-size:11px;color:var(--muted);margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.face .num{font-family:"Reem Kufi";font-size:64px;line-height:1;color:rgba(243,220,164,.55);position:absolute!important;top:8px;left:12px}
 .face h3{font-family:Amiri;font-size:26px;margin-top:auto}
 .face .yr{color:var(--gold);font-size:13px;font-family:"Reem Kufi"}
 .face .tap{font-size:11px;color:var(--muted);margin-top:8px}
@@ -154,7 +159,7 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
 .s p{font-size:13.5px;line-height:1.75;color:#d4ccb9}
 
 /* ---------- gallery ---------- */
-.gal{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:14px;height:min(62vh,560px)}
+.gal{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;height:min(54vh,520px)}
 .gal .frame:first-child{grid-row:span 2}
 .gal .frame{cursor:zoom-in}
 
@@ -311,6 +316,7 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
   <div class="inner">
     <div class="kicker rv">٠٣ · الحكّام</div>
     <h2 class="rv">أبرز <span class="g">الخلفاء</span> <small class="muted" style="font-size:.35em;font-family:Cairo">— اضغط على البطاقة لقلبها</small></h2>
+    <p class="rv muted" style="font-size:13px">لا توجد صور حقيقية للخلفاء، لذلك نعرض لكل خليفة عملته أو منمنمة عنه أو أبرز ما بناه.</p>
     <div class="cards rv" id="cards"></div>
   </div>
 </section>
@@ -350,8 +356,10 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
     <div class="kicker rv">٠٦ · العمارة</div>
     <h2 class="rv">حضارة <span class="g">من حجر وضوء</span></h2>
     <div class="gal rv">
-      <figure class="frame" data-lb><img src="img/samarra.jpg" alt="ملوية سامراء"><figcaption>الملوية — مئذنة جامع سامراء الكبير (٨٤٨–٨٥٢م) بارتفاع ٥٢ متراً، بأمر المتوكّل</figcaption></figure>
+      <figure class="frame" data-lb><img src="img/samarra.jpg" alt="ملوية سامراء" style="object-position:85% 100%"><figcaption>الملوية — مئذنة جامع سامراء الكبير (٨٤٨–٨٥٢م) بارتفاع ٥٢ متراً، بأمر المتوكّل</figcaption></figure>
       <figure class="frame" data-lb><img src="img/mustansiriya.jpg" alt="المدرسة المستنصرية"><figcaption>المدرسة المستنصرية في بغداد (١٢٣٣م) — من أقدم الجامعات في العالم</figcaption></figure>
+      <figure class="frame" data-lb><img src="img/ukhaidir.jpg" alt="حصن الأخيضر"><figcaption>حصن الأخيضر قرب كربلاء — قصر عباسي من القرن الثامن</figcaption></figure>
+      <figure class="frame" data-lb><img src="img/c_harun.jpg" alt="هارون الرشيد يستقبل وفد شارلمان"><figcaption>هارون الرشيد يستقبل وفد شارلمان — لوحة يوليوس كوكرت ١٨٦٤</figcaption></figure>
       <figure class="frame" data-lb><img src="img/mamun.jpg" alt="عملة المأمون"><figcaption>عملة من عهد الخليفة المأمون</figcaption></figure>
     </div>
     <div class="chips rv"><span class="chip">الخط الكوفي والنسخ</span><span class="chip">الزخارف الهندسية</span><span class="chip">الخزف ذو البريق المعدني</span><span class="chip">شعر أبي نواس والمتنبي</span><span class="chip">ألف ليلة وليلة</span></div>
@@ -392,6 +400,7 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
       <div class="kicker rv">٠٨ · النهاية</div>
       <h2 class="rv">من الضعف <span class="g">إلى السقوط</span></h2>
       <p class="lead rv">تراجعت سلطة الخلفاء تدريجياً أمام نفوذ القادة الأتراك ثم البويهيين والسلاجقة، وانفصلت الأطراف في دول مستقلة، حتى جاءت الضربة القاضية من المغول.</p>
+      <figure class="frame rv" style="aspect-ratio:4/3;margin-top:22px;max-height:40vh" data-lb><img src="img/fall1258.jpg" alt="حصار بغداد"><figcaption>حصار المغول لبغداد ١٢٥٨م — منمنمة من «جامع التواريخ» لرشيد الدين</figcaption></figure>
     </div>
     <div class="steps">
       <div class="step rv"><b>٨٣٦م</b><span>نقل العاصمة إلى سامراء وبداية نفوذ الجند الأتراك</span></div>
@@ -444,11 +453,11 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
 <script>
 /* ============ data ============ */
 const CALIPHS=[
- {n:"أبو العباس السفّاح",y:"٧٥٠ – ٧٥٤م",t:"المؤسس",d:"أول خليفة عباسي، قضى على بقايا الأمويين وثبّت أركان الدولة الناشئة، واتخذ الأنبار مقراً."},
- {n:"أبو جعفر المنصور",y:"٧٥٤ – ٧٧٥م",t:"الباني الحقيقي",d:"المؤسس الفعلي للدولة؛ بنى بغداد، ونظّم الدواوين والبريد، وأرسى إدارة مركزية قوية."},
- {n:"هارون الرشيد",y:"٧٨٦ – ٨٠٩م",t:"العصر الذهبي",d:"أشهر الخلفاء؛ بلغت الدولة في عهده ذروة الثراء، وارتبط اسمه بألف ليلة وليلة وبتبادل السفارات مع شارلمان."},
- {n:"المأمون",y:"٨١٣ – ٨٣٣م",t:"راعي العلم",d:"وسّع بيت الحكمة، ورعى الترجمة والفلك، وأمر بقياس محيط الأرض، وجمع العلماء من كل الملل."},
- {n:"المعتصم بالله",y:"٨٣٣ – ٨٤٢م",t:"القائد العسكري",d:"اعتمد على الجند الأتراك، وبنى سامراء، واشتهر بفتح عمّورية سنة ٨٣٨م استجابةً لنداء «وامعتصماه»."}
+ {img:"map.jpg",cap:"خريطة الدولة التي أسسها",n:"أبو العباس السفّاح",y:"٧٥٠ – ٧٥٤م",t:"المؤسس",d:"أول خليفة عباسي، قضى على بقايا الأمويين وثبّت أركان الدولة الناشئة، واتخذ الأنبار مقراً."},
+ {img:"baghdad.jpg",cap:"مخطط بغداد التي بناها",n:"أبو جعفر المنصور",y:"٧٥٤ – ٧٧٥م",t:"الباني الحقيقي",d:"المؤسس الفعلي للدولة؛ بنى بغداد، ونظّم الدواوين والبريد، وأرسى إدارة مركزية قوية."},
+ {img:"c_harun2.jpg",cap:"منمنمة «هارون الرشيد والحلّاق» للفنان بهزاد",n:"هارون الرشيد",y:"٧٨٦ – ٨٠٩م",t:"العصر الذهبي",d:"أشهر الخلفاء؛ بلغت الدولة في عهده ذروة الثراء، وارتبط اسمه بألف ليلة وليلة وبتبادل السفارات مع شارلمان."},
+ {img:"mamun.jpg",cap:"عملة ضُربت باسمه",n:"المأمون",y:"٨١٣ – ٨٣٣م",t:"راعي العلم",d:"وسّع بيت الحكمة، ورعى الترجمة والفلك، وأمر بقياس محيط الأرض، وجمع العلماء من كل الملل."},
+ {img:"samarra.jpg",pos:"85% 90%",cap:"سامراء، المدينة التي بناها",n:"المعتصم بالله",y:"٨٣٣ – ٨٤٢م",t:"القائد العسكري",d:"اعتمد على الجند الأتراك، وبنى سامراء، واشتهر بفتح عمّورية سنة ٨٣٨م استجابةً لنداء «وامعتصماه»."}
 ];
 const TL=[
  {y:750,h:"معركة الزاب",d:"انتصار العباسيين على مروان بن محمد آخر الخلفاء الأمويين وقيام الدولة العباسية."},
@@ -479,8 +488,8 @@ const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 /* ============ build dynamic parts ============ */
 document.getElementById('cards').innerHTML=CALIPHS.map((c,i)=>`
  <div class="card" onclick="this.classList.toggle('flip')">
-  <div class="face"><span class="num">${AR(i+1)}</span><span class="yr">${c.y}</span><h3>${c.n}</h3><span class="tap">${c.t} · اضغط ↻</span></div>
-  <div class="face back"><h4>${c.n}</h4><p>${c.d}</p></div>
+  <div class="face"><div class="ph" style="background-image:url(img/${c.img});background-position:${c.pos||'center'}"></div><div class="shade"></div><span class="num">${AR(i+1)}</span><span class="yr">${c.y}</span><h3>${c.n}</h3><span class="tap">${c.t} · اضغط ↻</span></div>
+  <div class="face back"><h4>${c.n}</h4><p>${c.d}</p><span class="src">🖼 ${c.cap}</span></div>
  </div>`).join('');
 
 document.getElementById('sch').innerHTML=SCH.map(s=>`<div class="s"><b>${s.n}</b><i>${s.f}</i><p>${s.d}</p></div>`).join('');
