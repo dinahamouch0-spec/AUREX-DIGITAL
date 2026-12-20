@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سؤال صغير</title>
+<meta name="claude:search" content="صفحة تفاعلية رومانسية بقلوب متحركة ورسائل تظهر تباعاً حتى تصل إلى سؤال: اشتقتيلي؟ زر «لا» يصغر وزر «نعم» يكبر مع كل رفض، وفي النهاية احتفال وزر يفتح حساب تيك توك لإرسال تسجيل صوتي. خلفية وردية داكنة متوهجة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a0610;--rose:#ff4d7d;--pink:#ff9ab8;--blush:#ffd6e2;--ink:#fff3f6;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#4a0f2a 0%,#25081a 45%,var(--bg) 100%);color:var(--ink);font-family:Cairo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+#fx{position:fixed;inset:0;z-index:0}
+.glow{position:fixed;width:70vmax;height:70vmax;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,77,125,.22),transparent 60%);animation:breathe 4s ease-in-out infinite;pointer-events:none}
+@keyframes breathe{50%{transform:translate(-50%,-50%) scale(1.15);opacity:.7}}
+
+.scene{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:22px;
+  opacity:0;visibility:hidden;transform:scale(.94);filter:blur(10px);transition:all .9s var(--ease)}
+.scene.on{opacity:1;visibility:visible;transform:none;filter:none}
+.scene.out{opacity:0;transform:scale(1.08);filter:blur(12px)}
+
+h1,h2{font-family:"Aref Ruqaa",serif;font-weight:700;line-height:1.25}
+h1{font-size:clamp(44px,11vw,96px);background:linear-gradient(120deg,var(--blush),var(--pink) 40%,var(--rose) 70%,var(--blush));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:250% 100%;animation:shine 5s linear infinite;filter:drop-shadow(0 6px 30px rgba(255,77,125,.45))}
+h2{font-size:clamp(30px,7vw,58px)}
+@keyframes shine{to{background-position:-250% 0}}
+.sub{font-size:clamp(16px,3.8vw,20px);color:var(--blush);opacity:.85;max-width:30ch;line-height:1.9}
+.tap{margin-top:10px;font-size:14px;color:var(--pink);opacity:.8;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3;transform:translateY(4px)}}
+
+/* big heart */
+.heart{width:clamp(120px,32vw,190px);filter:drop-shadow(0 12px 40px rgba(255,77,125,.6));animation:beat 1.1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+
+/* typed line */
+.typed{font-family:"Aref Ruqaa";font-size:clamp(28px,7vw,52px);min-height:1.4em}
+.typed::after{content:"|";color:var(--rose);margin-right:4px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* buttons */
+.row{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;min-height:160px}
+.yes,.no{padding:14px 34px;border-radius:999px;font-weight:800;font-size:20px;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .4s,padding .45s,font-size .45s;user-select:none}
+.yes{background:linear-gradient(135deg,var(--pink),var(--rose));color:#fff;box-shadow:0 10px 40px -8px var(--rose),inset 0 1px 0 rgba(255,255,255,.4)}
+.yes:hover{filter:brightness(1.08)}
+.no{background:rgba(255,255,255,.08);border:1px solid rgba(255,214,226,.35);color:var(--blush);backdrop-filter:blur(6px)}
+.yes:focus-visible,.no:focus-visible,.cta:focus-visible{outline:3px solid var(--blush);outline-offset:4px}
+.hint{font-size:14px;color:var(--pink);min-height:1.6em;transition:.3s}
+
+/* final */
+.cta{display:inline-flex;align-items:center;gap:12px;padding:18px 34px;border-radius:999px;text-decoration:none;color:#fff;font-weight:800;font-size:clamp(17px,4.4vw,21px);
+  background:linear-gradient(135deg,#ff4d7d,#ff2e63 50%,#c2185b);box-shadow:0 14px 50px -10px #ff2e63;animation:float 2.6s ease-in-out infinite}
+.cta svg{width:26px;height:26px}
+@keyframes float{50%{transform:translateY(-8px)}}
+.mic{display:inline-flex;gap:4px;align-items:flex-end;height:22px}
+.mic i{width:4px;border-radius:3px;background:#fff;animation:eq 1s ease-in-out infinite}
+.mic i:nth-child(2){animation-delay:.15s}.mic i:nth-child(3){animation-delay:.3s}.mic i:nth-child(4){animation-delay:.45s}
+@keyframes eq{0%,100%{height:6px}50%{height:22px}}
+.handle{font-size:14px;color:var(--blush);opacity:.75;direction:ltr}
+
+.dots{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
+.dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,214,226,.3);transition:.4s var(--ease)}
+.dots i.on{width:22px;background:var(--rose)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="glow"></div>
+
+<!-- 0 -->
+<section class="scene on" data-tap>
+  <svg class="heart" viewBox="0 0 100 90"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3c8"/><stop offset=".6" stop-color="#ff4d7d"/><stop offset="1" stop-color="#c2185b"/></linearGradient></defs><path d="M50 88 C20 66 2 48 2 28 C2 12 14 2 28 2 C38 2 46 8 50 16 C54 8 62 2 72 2 C86 2 98 12 98 28 C98 48 80 66 50 88Z" fill="url(#hg)"/><ellipse cx="28" cy="22" rx="10" ry="6" fill="#fff" opacity=".35" transform="rotate(-30 28 22)"/></svg>
+  <h1>مرحبا يا حلوة</h1>
+  <p class="sub">عندي شي صغير إلك… بس لازم تكملي للآخر</p>
+  <p class="tap">اكبسي على الشاشة</p>
+</section>
+
+<!-- 1 -->
+<section class="scene" data-tap data-type="كل يوم بيمرق وانتي ببالي">
+  <p class="typed"></p>
+  <p class="tap">كمّلي</p>
+</section>
+
+<!-- 2 -->
+<section class="scene" data-tap data-type="وكل ما بعدتي، بحس الدنيا ناقصة">
+  <p class="typed"></p>
+  <p class="tap">كمّلي</p>
+</section>
+
+<!-- 3 -->
+<section class="scene" data-tap data-type="فعندي سؤال واحد بس…">
+  <p class="typed"></p>
+  <p class="tap">جاهزة؟</p>
+</section>
+
+<!-- 4 Q1 -->
+<section class="scene" data-q="1">
+  <h1>اشتقتيلي؟</h1>
+  <div class="row"><button class="yes">نعم</button><button class="no">لا</button></div>
+  <p class="hint"></p>
+</section>
+
+<!-- 5 Q2 -->
+<section class="scene" data-q="2">
+  <h1>أكيد؟؟</h1>
+  <div class="row"><button class="yes">نعم</button><button class="no">لا</button></div>
+  <p class="hint"></p>
+</section>
+
+<!-- 6 final -->
+<section class="scene" id="final">
+  <svg class="heart" viewBox="0 0 100 90"><path d="M50 88 C20 66 2 48 2 28 C2 12 14 2 28 2 C38 2 46 8 50 16 C54 8 62 2 72 2 C86 2 98 12 98 28 C98 48 80 66 50 88Z" fill="url(#hg)"/></svg>
+  <h2>كنت عارف</h2>
+  <h1>اثبتي بتسجيل صوتي</h1>
+  <a class="cta" href="https://www.tiktok.com/@a3rxiii" target="_blank" rel="noopener">
+    <span class="mic"><i></i><i></i><i></i><i></i></span>
+    ابعتيلي هون
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.59c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05 5.68 5.68 0 1 0 5.68 5.68V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.28 4.28 0 0 1-3.24-1.48z"/></svg>
+  </a>
+  <p class="handle">@a3rxiii</p>
+</section>
+
+<div class="dots" id="dots"></div>
+
+<script>
+{
+const scenes=[...document.querySelectorAll('.scene')],dots=document.getElementById('dots');
+dots.innerHTML=scenes.map(()=>'<i></i>').join('');
+let cur=0,busy=false;
+
+function show(n){
+  if(busy||n===cur||!scenes[n])return;busy=true;
+  const a=scenes[cur],b=scenes[n];
+  a.classList.add('out');a.classList.remove('on');
+  setTimeout(()=>{a.classList.remove('out');b.classList.add('on');cur=n;paint();
+    if(b.dataset.type)type(b);
+    if(b.id==='final')burst(220);
+    busy=false},550);
+}
+function paint(){[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur))}
+paint();
+
+function type(sc){
+  const el=sc.querySelector('.typed'),txt=sc.dataset.type;el.textContent='';let i=0;
+  sc.dataset.typing=1;
+  (function t(){if(i<=txt.length){el.textContent=txt.slice(0,i++);setTimeout(t,65)}else delete sc.dataset.typing})();
+}
+
+scenes.forEach((s,i)=>{if(s.hasAttribute('data-tap'))s.addEventListener('click',()=>{
+  if(s.dataset.typing){s.querySelector('.typed').textContent=s.dataset.type;delete s.dataset.typing;return}
+  burst(18);show(i+1)})});
+
+/* yes / no logic */
+const teases=['متأكدة؟','فكّري منيح…','لا ما بصدّق','الزر عم يصغر','بطّلي عناد','ما في غير نعم','آخر فرصة'];
+document.querySelectorAll('[data-q]').forEach(sc=>{
+  const yes=sc.querySelector('.yes'),no=sc.querySelector('.no'),hint=sc.querySelector('.hint');let k=0;
+  yes.addEventListener('click',()=>{burst(60);show(scenes.indexOf(sc)+1)});
+  no.addEventListener('click',()=>{
+    k++;
+    const ys=Math.min(2.8,1+k*.35),ns=Math.max(0,1-k*.17);
+    yes.style.transform=`scale(${ys})`;
+    no.style.transform=`scale(${ns})`;
+    no.style.opacity=Math.max(0,1-k*.14);
+    hint.textContent=teases[Math.min(k-1,teases.length-1)];
+    if(ns<=0.05){no.style.pointerEvents='none';no.style.visibility='hidden'}
+  });
+});
+
+/* hearts field */
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');let W,H,P=[],dpr=Math.min(2,devicePixelRatio||1);
+function rs(){W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr}rs();addEventListener('resize',rs);
+function heartPath(x,y,s){cx.beginPath();cx.moveTo(x,y+s*.3);cx.bezierCurveTo(x,y,x-s*.5,y,x-s*.5,y+s*.3);cx.bezierCurveTo(x-s*.5,y+s*.6,x,y+s*.8,x,y+s);cx.bezierCurveTo(x,y+s*.8,x+s*.5,y+s*.6,x+s*.5,y+s*.3);cx.bezierCurveTo(x+s*.5,y,x,y,x,y+s*.3);cx.fill()}
+const cols=['255,77,125','255,154,184','255,214,226','194,24,91'];
+function add(x,y,burstMode){const s=(burstMode?8+Math.random()*16:6+Math.random()*18)*dpr,a=Math.random()*Math.PI*2,v=burstMode?(2+Math.random()*7)*dpr:0;
+  P.push({x,y,s,vx:burstMode?Math.cos(a)*v:(Math.random()-.5)*.3*dpr,vy:burstMode?Math.sin(a)*v-3*dpr:-(0.4+Math.random()*1)*dpr,c:cols[Math.random()*4|0],life:1,decay:burstMode?.012+Math.random()*.01:0.0015+Math.random()*.002,w:Math.random()*6,g:burstMode})}
+for(let i=0;i<40;i++)add(Math.random()*W,Math.random()*H,false);
+window.burst=function(n){for(let i=0;i<n;i++)add(W/2+(Math.random()-.5)*80*dpr,H/2,true)};
+addEventListener('pointerdown',e=>{for(let i=0;i<6;i++)add(e.clientX*dpr,e.clientY*dpr,true)});
+(function loop(t){cx.clearRect(0,0,W,H);
+  if(P.filter(p=>!p.g).length<40)add(Math.random()*W,H+20*dpr,false);
+  for(let i=P.length-1;i>=0;i--){const p=P[i];
+    if(p.g){p.vy+=.12*dpr;p.vx*=.99}
+    p.x+=p.vx+(p.g?0:Math.sin(t/900+p.w)*.4*dpr);p.y+=p.vy;p.life-=p.decay;
+    if(p.life<=0||p.y<-40*dpr||p.y>H+60*dpr){P.splice(i,1);continue}
+    cx.fillStyle=`rgba(${p.c},${Math.min(1,p.life)*(p.g?.95:.55)})`;heartPath(p.x,p.y,p.s)}
+  requestAnimationFrame(loop)})(0);
+}
+</script>
+</body>
+</html>
