@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سؤال صغير</title>
+<title>إلى جنو</title>
 <meta name="claude:search" content="صفحة تفاعلية رومانسية بقلوب متحركة ورسائل تظهر تباعاً حتى تصل إلى سؤال: اشتقتيلي؟ زر «لا» يصغر وزر «نعم» يكبر مع كل رفض، وفي النهاية احتفال وزر يفتح حساب تيك توك لإرسال تسجيل صوتي. خلفية وردية داكنة متوهجة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,13 +72,13 @@ h2{font-size:clamp(30px,7vw,58px)}
 <!-- 0 -->
 <section class="scene on" data-tap>
   <svg class="heart" viewBox="0 0 100 90"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3c8"/><stop offset=".6" stop-color="#ff4d7d"/><stop offset="1" stop-color="#c2185b"/></linearGradient></defs><path d="M50 88 C20 66 2 48 2 28 C2 12 14 2 28 2 C38 2 46 8 50 16 C54 8 62 2 72 2 C86 2 98 12 98 28 C98 48 80 66 50 88Z" fill="url(#hg)"/><ellipse cx="28" cy="22" rx="10" ry="6" fill="#fff" opacity=".35" transform="rotate(-30 28 22)"/></svg>
-  <h1>مرحبا يا حلوة</h1>
-  <p class="sub">عندي شي صغير إلك… بس لازم تكملي للآخر</p>
+  <h1>مرحبا جنو</h1>
+  <p class="sub">جنى، عندي شي صغير إلك… بس لازم تكملي للآخر</p>
   <p class="tap">اكبسي على الشاشة</p>
 </section>
 
 <!-- 1 -->
-<section class="scene" data-tap data-type="كل يوم بيمرق وانتي ببالي">
+<section class="scene" data-tap data-type="كل يوم بيمرق وانتي ببالي يا جنو">
   <p class="typed"></p>
   <p class="tap">كمّلي</p>
 </section>
@@ -90,14 +90,14 @@ h2{font-size:clamp(30px,7vw,58px)}
 </section>
 
 <!-- 3 -->
-<section class="scene" data-tap data-type="فعندي سؤال واحد بس…">
+<section class="scene" data-tap data-type="فعندي سؤال واحد بس يا جنى…">
   <p class="typed"></p>
   <p class="tap">جاهزة؟</p>
 </section>
 
 <!-- 4 Q1 -->
 <section class="scene" data-q="1">
-  <h1>اشتقتيلي؟</h1>
+  <h1>جنو… اشتقتيلي؟</h1>
   <div class="row"><button class="yes">نعم</button><button class="no">لا</button></div>
   <p class="hint"></p>
 </section>
@@ -112,7 +112,7 @@ h2{font-size:clamp(30px,7vw,58px)}
 <!-- 6 final -->
 <section class="scene" id="final">
   <svg class="heart" viewBox="0 0 100 90"><path d="M50 88 C20 66 2 48 2 28 C2 12 14 2 28 2 C38 2 46 8 50 16 C54 8 62 2 72 2 C86 2 98 12 98 28 C98 48 80 66 50 88Z" fill="url(#hg)"/></svg>
-  <h2>كنت عارف</h2>
+  <h2>كنت عارف يا جنو</h2>
   <h1>اثبتي بتسجيل صوتي</h1>
   <a class="cta" href="https://www.tiktok.com/@a3rxiii" target="_blank" rel="noopener">
     <span class="mic"><i></i><i></i><i></i><i></i></span>
@@ -153,7 +153,7 @@ scenes.forEach((s,i)=>{if(s.hasAttribute('data-tap'))s.addEventListener('click',
   burst(18);show(i+1)})});
 
 /* yes / no logic */
-const teases=['متأكدة؟','فكّري منيح…','لا ما بصدّق','الزر عم يصغر','بطّلي عناد','ما في غير نعم','آخر فرصة'];
+const teases=['متأكدة؟','فكّري منيح…','لا ما بصدّق','الزر عم يصغر','بطّلي عناد يا جنو','ما في غير نعم','آخر فرصة'];
 document.querySelectorAll('[data-q]').forEach(sc=>{
   const yes=sc.querySelector('.yes'),no=sc.querySelector('.no'),hint=sc.querySelector('.hint');let k=0;
   yes.addEventListener('click',()=>{burst(60);show(scenes.indexOf(sc)+1)});
