@@ -142,6 +142,7 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
 .tl-pt.on{background:var(--gold);box-shadow:0 0 0 6px rgba(217,179,106,.2)}
 .tl-pt.on span{color:var(--gold2)}
 .tl-pt:hover{transform:translateY(-50%) scale(1.3)}
+.tl-pt::after{content:"";position:absolute;inset:-16px}
 .tl-card{margin-top:38px;padding:26px 30px;border:1px solid var(--line);border-radius:20px;background:var(--panel);min-height:150px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
 .tl-card .y{font-family:"Reem Kufi";font-size:clamp(40px,5vw,70px);color:var(--gold2);line-height:1}
 .tl-card h3{font-family:Amiri;font-size:28px;margin-bottom:6px}
@@ -225,6 +226,106 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
   .opts{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ================= v2 polish layer ================= */
+body{cursor:none}
+@media (pointer:coarse){body{cursor:auto}#cur,#ring{display:none}}
+a,button,.card,.frame,.coin{cursor:none}
+@media (pointer:coarse){a,button,.card,.frame,.coin{cursor:pointer}}
+#cur,#ring{position:fixed;top:0;left:0;z-index:300;pointer-events:none;border-radius:50%;mix-blend-mode:difference}
+#cur{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--gold2)}
+#ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid rgba(243,220,164,.7);transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background .35s}
+#ring.big{width:74px;height:74px;margin:-37px 0 0 -37px;background:rgba(243,220,164,.12)}
+#ring.press{width:26px;height:26px;margin:-13px 0 0 -13px}
+
+/* film grain */
+.grain{position:fixed;inset:-50%;z-index:3;pointer-events:none;opacity:.08;animation:grain 1s steps(6) infinite;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-2%,6%)}80%{transform:translate(5%,-2%)}100%{transform:translate(0,0)}}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:400;display:grid;place-items:center;pointer-events:none}
+#loader .half{position:absolute;top:0;bottom:0;width:50.5%;background:#05080f;transition:transform 1.2s cubic-bezier(.77,0,.18,1)}
+#loader .half.l{left:0}#loader .half.r{right:0}
+#loader .core{position:relative;text-align:center;transition:opacity .5s,transform .8s var(--ease)}
+#loader svg{width:120px;height:120px}
+#loader svg path{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 2s var(--ease) forwards}
+#loader .pct{font-family:"Reem Kufi";color:var(--gold2);font-size:14px;letter-spacing:.2em;margin-top:18px}
+#loader .bar{width:180px;height:1px;background:rgba(217,179,106,.2);margin:12px auto 0;overflow:hidden}
+#loader .bar i{display:block;height:100%;width:0;background:var(--gold2);transition:width .3s}
+#loader.done .core{opacity:0;transform:scale(.9)}
+#loader.done .l{transform:translateX(-101%)}#loader.done .r{transform:translateX(101%)}
+
+/* transition sweep */
+#sweep{position:fixed;inset:0;z-index:50;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(217,179,106,.0) 30%,rgba(243,220,164,.55) 50%,rgba(217,179,106,0) 70%,transparent);transform:translateX(110%);opacity:0}
+#sweep.go{animation:sweep .9s cubic-bezier(.77,0,.18,1)}
+#sweep.back{animation:sweepb .9s cubic-bezier(.77,0,.18,1)}
+@keyframes sweep{0%{opacity:1;transform:translateX(110%)}100%{opacity:1;transform:translateX(-110%)}}
+@keyframes sweepb{0%{opacity:1;transform:translateX(-110%)}100%{opacity:1;transform:translateX(110%)}}
+.slide.active{animation:wipe 1.1s cubic-bezier(.77,0,.18,1)}
+.slide.active.fromL{animation-name:wipeL}
+@keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes wipeL{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+/* split headings */
+.sw{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .04em .14em;margin-bottom:-.14em}
+.sw>span{display:inline-block;transform:translateY(110%) rotate(4deg);transition:transform 1.1s cubic-bezier(.19,1,.22,1)}
+.slide.active .sw>span{transform:none}
+
+/* giant outlined numeral */
+.bignum{position:absolute;left:3vw;bottom:-6vh;font-family:"Reem Kufi";font-weight:700;font-size:clamp(200px,34vw,520px);line-height:1;color:transparent;
+ -webkit-text-stroke:1.5px rgba(217,179,106,.2);pointer-events:none;z-index:-1;transition:transform 1.4s var(--ease),opacity 1.4s;opacity:0;transform:translateY(60px)}
+.slide.active .bignum{opacity:1;transform:none}
+.slide{isolation:isolate}
+
+/* side rail */
+#rail{position:fixed;left:30px;top:50%;z-index:20;transform:translateY(-50%) rotate(-90deg);transform-origin:left center;display:flex;gap:14px;align-items:center;
+ font-family:"Reem Kufi";font-size:12px;letter-spacing:.25em;color:var(--muted);white-space:nowrap}
+#rail::before{content:"";width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+#rail b{color:var(--gold2);font-weight:500}
+
+/* image reveal masks */
+.frame{clip-path:inset(0 0 0 0 round 22px)}
+.slide .frame.rv,.slide .gal .frame{clip-path:inset(100% 0 0 0 round 22px);transition:clip-path 1.4s cubic-bezier(.77,0,.18,1) .35s,transform .6s var(--ease)}
+.slide.active .frame.rv,.slide.active .gal .frame{clip-path:inset(0 0 0 0 round 22px)}
+.slide.active .gal .frame:nth-child(2){transition-delay:.5s}.slide.active .gal .frame:nth-child(3){transition-delay:.65s}
+.slide.active .gal .frame:nth-child(4){transition-delay:.8s}.slide.active .gal .frame:nth-child(5){transition-delay:.95s}
+.frame figcaption{transform:translateY(100%);transition:transform .6s var(--ease)}
+.frame:hover figcaption,.slide.active .frame figcaption{transform:none}
+
+/* cards: stagger + shine */
+.slide .card{opacity:0;transform:translateY(60px) rotateX(18deg)}
+.slide.active .card{opacity:1;transform:none;transition:transform 1s cubic-bezier(.19,1,.22,1),opacity .8s}
+.slide.active .card.flip{transform:rotateY(180deg)}
+.face::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,240,200,.25) 50%,transparent 60%);background-size:250% 100%;background-position:150% 0;transition:background-position 1.1s var(--ease)}
+.card:hover .face::before{background-position:-50% 0}
+.card:hover{z-index:2}
+
+/* marquee */
+.marquee{display:none;position:absolute;bottom:0;left:0;right:0;overflow:hidden;border-block:1px solid var(--line);padding:10px 0;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.marquee div{display:flex;gap:48px;width:max-content;animation:mq 40s linear infinite;font-family:Amiri;font-size:20px;color:rgba(243,220,164,.55)}
+.marquee span::after{content:"✦";margin-right:48px;color:var(--gold3);font-size:12px}
+@keyframes mq{to{transform:translateX(50%)}}
+.hero-wrap{position:static}
+
+/* magnetic */
+.mag{transition:transform .35s var(--ease)}
+
+/* nicer stat + chips hover */
+.stat{position:relative;overflow:hidden;transition:.4s var(--ease)}
+.stat::after{content:"";position:absolute;inset:auto 0 0 0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);transition:transform .6s var(--ease)}
+.stat:hover{transform:translateY(-4px);border-color:rgba(217,179,106,.5)}
+.stat:hover::after{transform:scaleX(1)}
+.chip{transition:.3s}.chip:hover{background:var(--gold);color:var(--ink)}
+
+/* timeline year odometer feel */
+.tl-card .y{background:linear-gradient(180deg,var(--gold2),var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:clamp(48px,6vw,92px)}
+.tl-pt.cur{width:26px;height:26px;margin-right:-13px;box-shadow:0 0 0 8px rgba(217,179,106,.15),0 0 30px var(--gold)}
+.tl-pt.cur span{color:var(--gold2);font-size:15px;bottom:32px}
+
+@media (min-height:1000px) and (min-width:981px){.marquee{display:block;bottom:96px}}
+@media (max-width:980px){#rail,.marquee{display:none}.bignum{font-size:46vw;bottom:auto;top:12vh}}
+@media (prefers-reduced-motion:reduce){.sw>span,.card,.frame{transform:none!important;clip-path:none!important;opacity:1!important}#loader{display:none}}
 </style>
 </head>
 <body>
@@ -233,6 +334,13 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
 <div id="glow"></div>
 <div class="vignette"></div>
 <div id="progress"></div>
+<div class="grain"></div>
+<div id="sweep"></div>
+<div id="cur"></div><div id="ring"></div>
+<div id="rail"><b id="railN">٠١</b><span id="railT"></span></div>
+<div id="loader"><div class="half l"></div><div class="half r"></div><div class="core">
+ <svg viewBox="0 0 100 100"><path d="M50 4 L61 39 L96 50 L61 61 L50 96 L39 61 L4 50 L39 39 Z" fill="none" stroke="#f3dca4" stroke-width="1.2"/><path d="M20 20h60v60H20z" fill="none" stroke="#d9b36a" stroke-width=".8" transform="rotate(45 50 50)"/></svg>
+ <div class="pct" id="ldp">٠٪</div><div class="bar"><i id="ldb"></i></div></div></div>
 
 <div class="brand">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
@@ -267,6 +375,7 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
     </div>
     <div class="rv"><button class="start" onclick="go(1)">ابدأ الرحلة <span>←</span></button></div>
   </div>
+  <div class="marquee"><div id="mq"></div></div>
 </section>
 
 <!-- 1 RISE -->
@@ -499,11 +608,11 @@ document.querySelectorAll('.s').forEach(el=>el.addEventListener('mousemove',e=>{
 /* timeline */
 const track=document.getElementById('tlTrack'),fill=document.getElementById('tlFill'),tlCard=document.getElementById('tlCard');
 const y0=740,y1=1268;let tlI=0;
-TL.forEach((e,i)=>{const p=document.createElement('button');p.className='tl-pt';p.style.right=((e.y-y0)/(y1-y0)*100)+'%';
+TL.forEach((e,i)=>{const p=document.createElement('button');p.className='tl-pt';p.style.right=(i/(TL.length-1)*100)+'%';p.setAttribute('aria-label',e.h);
   p.innerHTML=`<span>${AR(e.y)}</span>`;p.onmouseenter=p.onclick=()=>setTL(i);track.appendChild(p)});
 function setTL(i){tlI=Math.max(0,Math.min(TL.length-1,i));const e=TL[tlI];
   track.querySelectorAll('.tl-pt').forEach((p,k)=>p.classList.toggle('on',k<=tlI));
-  fill.style.width=((e.y-y0)/(y1-y0)*100)+'%';
+  fill.style.width=(tlI/(TL.length-1)*100)+'%';
   tlCard.classList.remove('swap');void tlCard.offsetWidth;tlCard.classList.add('swap');
   tlCard.innerHTML=`<div class="y">${AR(e.y)}</div><div><h3>${e.h}</h3><p>${e.d}</p></div>`}
 setTL(0);
@@ -591,6 +700,59 @@ function confetti(){const c=document.createElement('canvas');c.style.cssText='po
   if(++f<180)requestAnimationFrame(L);else c.remove()})()}
 
 go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+
+/* ================= v2 polish layer ================= */
+{
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* split headings into masked words */
+document.querySelectorAll('.slide h2, .hero h1').forEach(h=>{
+  const out=[];[...h.childNodes].forEach(n=>{
+    if(n.nodeType===3){n.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w))out.push(document.createTextNode(w));else{const a=document.createElement('span');a.className='sw';a.innerHTML='<span></span>';a.firstChild.textContent=w;out.push(a)}})}
+    else{const a=document.createElement('span');a.className='sw';const b=document.createElement('span');b.appendChild(n.cloneNode(true));a.appendChild(b);out.push(a)}});
+  h.replaceChildren(...out);
+  h.querySelectorAll('.sw>span').forEach((s,i)=>s.style.transitionDelay=(.25+i*.09)+'s');
+});
+/* giant numerals */
+slides.forEach((s,i)=>{if(i===0)return;const b=document.createElement('div');b.className='bignum';b.textContent=AR(String(i).padStart(2,'0'));s.prepend(b)});
+/* marquee */
+const words=['بغداد','بيت الحكمة','الخوارزمي','هارون الرشيد','سامراء','المستنصرية','الدينار الذهبي','ألف ليلة وليلة','الرازي','الكندي','المأمون','دجلة'];
+document.getElementById('mq').innerHTML=[...words,...words].map(w=>`<span>${w}</span>`).join('');
+/* card stagger */
+document.querySelectorAll('.card').forEach((c,i)=>{c.style.transitionDelay=(.35+i*.1)+'s';c.addEventListener('click',()=>c.style.transitionDelay='0s')});
+/* rail + direction-aware wipe + sweep (wrap go) */
+const _go=go,sw=document.getElementById('sweep');
+window.go=go=function(n){
+  n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)return;const fwd=n>cur,first=cur<0;
+  slides.forEach(s=>s.classList.remove('fromL'));
+  if(!fwd)slides[n].classList.add('fromL');
+  _go(n);
+  if(!first&&!reduce){sw.className='';void sw.offsetWidth;sw.className=fwd?'go':'back'}
+  document.getElementById('railN').textContent=AR(String(n+1).padStart(2,'0'));
+  document.getElementById('railT').textContent=slides[n].dataset.title;
+  if(n===4)setTL(tlI);
+};
+/* timeline current marker */
+const _setTL=setTL;window.setTL=setTL=function(i){_setTL(i);track.querySelectorAll('.tl-pt').forEach((p,k)=>p.classList.toggle('cur',k===tlI))};
+setTL(0);
+/* custom cursor */
+const cdot=document.getElementById('cur'),ring=document.getElementById('ring');let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cdot.style.transform=`translate(${mx}px,${my}px)`});
+(function f(){rx+=(mx-rx)*.16;ry+=(my-ry)*.16;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(f)})();
+addEventListener('mouseover',e=>ring.classList.toggle('big',!!e.target.closest('button,a,.card,.frame,.coin,.s,.stat,.chip')));
+addEventListener('mousedown',()=>ring.classList.add('press'));addEventListener('mouseup',()=>ring.classList.remove('press'));
+/* magnetic buttons */
+document.querySelectorAll('.start,.controls .arrow,.tools button').forEach(b=>{b.classList.add('mag');
+  b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.3}px,${(e.clientY-r.top-r.height/2)*.4}px)`});
+  b.addEventListener('mouseleave',()=>b.style.transform='')});
+/* giant numeral parallax */
+addEventListener('mousemove',e=>{const x=(e.clientX/innerWidth-.5)*-30,y=(e.clientY/innerHeight-.5)*-20;const b=slides[cur]?.querySelector('.bignum');if(b)b.style.transform=`translate(${x}px,${y}px)`});
+/* loader: preload images */
+const ld=document.getElementById('loader'),imgs=[...new Set([...document.images].map(i=>i.src).concat(CALIPHS.map(c=>new URL('img/'+c.img,location.href).href)))];
+let got=0;const tick=()=>{got++;const p=Math.round(got/imgs.length*100);document.getElementById('ldp').textContent=AR(p)+'٪';document.getElementById('ldb').style.width=p+'%';if(got>=imgs.length)finish()};
+let done=false;function finish(){if(done)return;done=true;setTimeout(()=>{ld.classList.add('done');const c=cur;cur=-1;slides.forEach(s=>s.classList.remove('active'));requestAnimationFrame(()=>go(c));setTimeout(()=>ld.remove(),1400)},450)}
+if(reduce)finish();else{imgs.forEach(u=>{const i=new Image();i.onload=i.onerror=tick;i.src=u});setTimeout(finish,6000)}
+}
+
 </script>
 </body>
 </html>
