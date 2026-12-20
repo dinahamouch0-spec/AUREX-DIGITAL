@@ -129,6 +129,7 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
 .face h3{font-family:Amiri;font-size:26px;margin-top:auto}
 .face .yr{color:var(--gold);font-size:13px;font-family:"Reem Kufi"}
 .face .tap{font-size:11px;color:var(--muted);margin-top:8px}
+.face.back{overflow-y:auto;scrollbar-width:none}.face.back::-webkit-scrollbar{display:none}
 .face.back p{font-size:14px;line-height:1.85;color:#e7dcc4}
 .face.back h4{font-family:Amiri;color:var(--gold2);font-size:20px;margin-bottom:8px}
 
@@ -215,7 +216,7 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
 @media (max-width:980px){
   html,body{overflow:hidden}
   .split{grid-template-columns:1fr}
-  .cards{grid-template-columns:repeat(2,1fr)}.card{height:230px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{height:300px}.face{padding:16px 12px}.face.back p{font-size:12.5px;line-height:1.7}.face.back h4{font-size:17px}.face h3{font-size:21px}.face .num{font-size:44px}
   .sch{grid-template-columns:1fr 1fr}
   .gal{grid-template-columns:1fr;grid-template-rows:auto;height:auto}.gal .frame:first-child{grid-row:auto}
   .stats{grid-template-columns:1fr 1fr 1fr}
@@ -316,7 +317,7 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
   <div class="inner">
     <div class="kicker rv">٠٣ · الحكّام</div>
     <h2 class="rv">أبرز <span class="g">الخلفاء</span> <small class="muted" style="font-size:.35em;font-family:Cairo">— اضغط على البطاقة لقلبها</small></h2>
-    <p class="rv muted" style="font-size:13px">لا توجد صور حقيقية للخلفاء، لذلك نعرض لكل خليفة عملته أو منمنمة عنه أو أبرز ما بناه.</p>
+    <p class="rv muted" style="font-size:13px">الصور رسومات تخيّلية رسمها فنانون في عصور لاحقة، إذ لا توجد صور حقيقية للخلفاء.</p>
     <div class="cards rv" id="cards"></div>
   </div>
 </section>
@@ -453,11 +454,11 @@ p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-widt
 <script>
 /* ============ data ============ */
 const CALIPHS=[
- {img:"map.jpg",cap:"خريطة الدولة التي أسسها",n:"أبو العباس السفّاح",y:"٧٥٠ – ٧٥٤م",t:"المؤسس",d:"أول خليفة عباسي، قضى على بقايا الأمويين وثبّت أركان الدولة الناشئة، واتخذ الأنبار مقراً."},
- {img:"baghdad.jpg",cap:"مخطط بغداد التي بناها",n:"أبو جعفر المنصور",y:"٧٥٤ – ٧٧٥م",t:"الباني الحقيقي",d:"المؤسس الفعلي للدولة؛ بنى بغداد، ونظّم الدواوين والبريد، وأرسى إدارة مركزية قوية."},
- {img:"c_harun2.jpg",cap:"منمنمة «هارون الرشيد والحلّاق» للفنان بهزاد",n:"هارون الرشيد",y:"٧٨٦ – ٨٠٩م",t:"العصر الذهبي",d:"أشهر الخلفاء؛ بلغت الدولة في عهده ذروة الثراء، وارتبط اسمه بألف ليلة وليلة وبتبادل السفارات مع شارلمان."},
- {img:"mamun.jpg",cap:"عملة ضُربت باسمه",n:"المأمون",y:"٨١٣ – ٨٣٣م",t:"راعي العلم",d:"وسّع بيت الحكمة، ورعى الترجمة والفلك، وأمر بقياس محيط الأرض، وجمع العلماء من كل الملل."},
- {img:"samarra.jpg",pos:"85% 90%",cap:"سامراء، المدينة التي بناها",n:"المعتصم بالله",y:"٨٣٣ – ٨٤٢م",t:"القائد العسكري",d:"اعتمد على الجند الأتراك، وبنى سامراء، واشتهر بفتح عمّورية سنة ٨٣٨م استجابةً لنداء «وامعتصماه»."}
+ {img:"p_saffah.jpg",pos:"center 15%",cap:"رسم تخيّلي متأخر",n:"أبو العباس السفّاح",y:"٧٥٠ – ٧٥٤م",t:"المؤسس",d:"أول خليفة عباسي، قضى على بقايا الأمويين وثبّت أركان الدولة الناشئة، واتخذ الأنبار مقراً."},
+ {img:"p_mansur.jpg",pos:"center 10%",cap:"رسم تخيّلي متأخر",n:"أبو جعفر المنصور",y:"٧٥٤ – ٧٧٥م",t:"الباني الحقيقي",d:"المؤسس الفعلي للدولة؛ بنى بغداد، ونظّم الدواوين والبريد، وأرسى إدارة مركزية قوية."},
+ {img:"p_harun.jpg",pos:"center 20%",cap:"رسم تخيّلي متأخر",n:"هارون الرشيد",y:"٧٨٦ – ٨٠٩م",t:"العصر الذهبي",d:"أشهر الخلفاء؛ بلغت الدولة في عهده ذروة الثراء، وارتبط اسمه بألف ليلة وليلة وبتبادل السفارات مع شارلمان."},
+ {img:"p_mamun.jpg",pos:"center 20%",cap:"رسم تخيّلي متأخر",n:"المأمون",y:"٨١٣ – ٨٣٣م",t:"راعي العلم",d:"وسّع بيت الحكمة، ورعى الترجمة والفلك، وأمر بقياس محيط الأرض، وجمع العلماء من كل الملل."},
+ {img:"p_mutasim.jpg",pos:"center 20%",cap:"رسم تخيّلي متأخر",n:"المعتصم بالله",y:"٨٣٣ – ٨٤٢م",t:"القائد العسكري",d:"اعتمد على الجند الأتراك، وبنى سامراء، واشتهر بفتح عمّورية سنة ٨٣٨م استجابةً لنداء «وامعتصماه»."}
 ];
 const TL=[
  {y:750,h:"معركة الزاب",d:"انتصار العباسيين على مروان بن محمد آخر الخلفاء الأمويين وقيام الدولة العباسية."},
