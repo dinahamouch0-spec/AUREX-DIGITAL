@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>العصر العباسي | عرض تفاعلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Reem+Kufi:wght@500;700&family=Cairo:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#070b14; --ink2:#0d1424; --panel:rgba(18,26,44,.62);
+  --gold:#d9b36a; --gold2:#f3dca4; --gold3:#8c6a2e;
+  --lapis:#1f4e8c; --teal:#2a8a86; --text:#efe6d2; --muted:#a79f8c;
+  --line:rgba(217,179,106,.22);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--text);font-family:Cairo,system-ui,sans-serif;overflow:hidden}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- background layers ---------- */
+#stars{position:fixed;inset:0;z-index:0}
+.pattern{position:fixed;inset:-20%;z-index:0;opacity:.07;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d9b36a' stroke-width='1.2'%3E%3Cpath d='M60 6l15 39 39 15-39 15-15 39-15-39L6 60l39-15z'/%3E%3Crect x='32' y='32' width='56' height='56' transform='rotate(45 60 60)'/%3E%3Crect x='32' y='32' width='56' height='56'/%3E%3Ccircle cx='60' cy='60' r='12'/%3E%3C/g%3E%3C/svg%3E");
+  animation:drift 120s linear infinite}
+@keyframes drift{to{transform:translate(120px,120px)}}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.75))}
+#glow{position:fixed;width:520px;height:520px;border-radius:50%;z-index:1;pointer-events:none;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(217,179,106,.10),transparent 60%);transition:opacity .3s}
+
+/* ---------- deck ---------- */
+#deck{position:relative;z-index:2;height:100vh;height:100dvh}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(70px,8vh,100px) clamp(20px,6vw,110px) 90px;
+  opacity:0;visibility:hidden;transform:translateX(-60px) scale(.98);transition:opacity .8s var(--ease),transform .9s var(--ease),visibility 0s .9s}
+.slide.prev{transform:translateX(60px) scale(.98)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .8s var(--ease),transform .9s var(--ease),visibility 0s}
+.inner{width:100%;max-width:1280px;max-height:100%;overflow-y:auto;scrollbar-width:none}
+.inner::-webkit-scrollbar{display:none}
+
+/* reveal choreography */
+.rv{opacity:0;transform:translateY(28px);filter:blur(6px);transition:all .9s var(--ease)}
+.slide.active .rv{opacity:1;transform:none;filter:none}
+.slide.active .rv:nth-child(1){transition-delay:.15s}.slide.active .rv:nth-child(2){transition-delay:.3s}
+.slide.active .rv:nth-child(3){transition-delay:.45s}.slide.active .rv:nth-child(4){transition-delay:.6s}
+.slide.active .rv:nth-child(5){transition-delay:.75s}.slide.active .rv:nth-child(6){transition-delay:.9s}
+
+/* ---------- typography ---------- */
+.kicker{font-family:"Reem Kufi";color:var(--gold);letter-spacing:.08em;font-size:clamp(13px,1.3vw,16px);display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.kicker::before{content:"";width:42px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+h1,h2{font-family:Amiri,serif;font-weight:700;line-height:1.15}
+h2{font-size:clamp(34px,4.6vw,64px);margin-bottom:18px}
+h2 .g,.g{background:linear-gradient(100deg,var(--gold3),var(--gold2) 40%,var(--gold) 60%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+p.lead{font-size:clamp(16px,1.45vw,20px);line-height:1.95;color:#d9d1bf;max-width:62ch}
+.muted{color:var(--muted)}
+
+/* presenter badge */
+.presenter{position:fixed;top:22px;right:24px;z-index:20;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border:1px solid var(--line);
+  border-radius:40px;background:rgba(10,15,27,.7);backdrop-filter:blur(10px);font-size:14px;transition:all .5s var(--ease)}
+.presenter .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:"Reem Kufi";font-weight:700;color:var(--ink);background:linear-gradient(135deg,var(--gold2),var(--gold3))}
+.presenter small{display:block;color:var(--muted);font-size:11px}
+.presenter.hide{opacity:0;transform:translateY(-20px)}
+.brand{position:fixed;top:26px;left:26px;z-index:20;font-family:"Reem Kufi";color:var(--gold);font-size:15px;display:flex;align-items:center;gap:8px;opacity:.85}
+
+/* ---------- chrome ---------- */
+#progress{position:fixed;top:0;right:0;height:3px;z-index:30;background:linear-gradient(90deg,var(--gold3),var(--gold2));box-shadow:0 0 14px var(--gold);transition:width .7s var(--ease)}
+.controls{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:14px;padding:8px 12px;border:1px solid var(--line);border-radius:40px;background:rgba(10,15,27,.7);backdrop-filter:blur(10px)}
+.controls button.arrow{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);transition:.3s}
+.controls button.arrow:hover{background:var(--gold);color:var(--ink)}
+.dots{display:flex;gap:7px}
+.dots button{width:8px;height:8px;border-radius:8px;background:rgba(217,179,106,.3);transition:all .4s var(--ease)}
+.dots button.on{width:26px;background:var(--gold)}
+.counter{font-family:"Reem Kufi";font-size:13px;color:var(--muted);min-width:46px;text-align:center}
+.tools{position:fixed;bottom:26px;left:26px;z-index:20;display:flex;gap:8px}
+.tools button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(10,15,27,.7);display:grid;place-items:center;transition:.3s}
+.tools button:hover{border-color:var(--gold);color:var(--gold)}
+.hint{position:fixed;bottom:30px;right:26px;z-index:20;font-size:12px;color:var(--muted)}
+.hint kbd{border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-family:inherit;margin:0 2px}
+
+/* ---------- HERO ---------- */
+.hero{text-align:center;position:relative}
+.medallion{width:clamp(150px,20vw,230px);aspect-ratio:1;margin:0 auto 26px;position:relative}
+.medallion svg{width:100%;height:100%;overflow:visible}
+.medallion .ring{animation:spin 40s linear infinite;transform-origin:center}
+.medallion .ring2{animation:spin 26s linear infinite reverse;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.draw{stroke-dasharray:1400;stroke-dashoffset:1400}
+.slide.active .draw{animation:draw 3s var(--ease) forwards .2s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero h1{font-size:clamp(56px,10vw,138px);letter-spacing:-.01em}
+.hero .sub{font-family:"Reem Kufi";color:var(--gold);font-size:clamp(16px,2vw,24px);margin:28px 0 34px;letter-spacing:.05em}
+.team{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.team .m{padding:10px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(6px);transition:all .4s var(--ease);font-weight:600}
+.team .m:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 14px 30px -14px var(--gold)}
+.team .m span{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.start{margin-top:36px;display:inline-flex;align-items:center;gap:10px;padding:14px 30px;border-radius:40px;background:linear-gradient(135deg,var(--gold2),var(--gold3));color:var(--ink);font-weight:800;box-shadow:0 10px 40px -10px var(--gold);transition:.4s var(--ease)}
+.start:hover{transform:translateY(-3px) scale(1.03)}
+
+/* ---------- layout helpers ---------- */
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,64px);align-items:center}
+.frame{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 80px -30px #000}
+.frame img{width:100%;height:100%;object-fit:cover;transition:transform 8s ease}
+.slide.active .frame img{transform:scale(1.08)}
+.frame figcaption{position:absolute;bottom:0;inset-inline:0;padding:30px 18px 14px;font-size:12.5px;color:#e8dcc0;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.frame::after{content:"";position:absolute;inset:10px;border:1px solid rgba(243,220,164,.25);border-radius:14px;pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.stat{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.stat b{display:block;font-family:"Reem Kufi";font-size:clamp(26px,3vw,40px);color:var(--gold2)}
+.stat span{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:13px;padding:6px 14px;border-radius:30px;border:1px solid var(--line);color:var(--gold2)}
+
+/* ---------- caliphs cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:26px;perspective:1400px}
+.card{height:270px;position:relative;transform-style:preserve-3d;transition:transform .8s var(--ease);cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;padding:20px 16px;backface-visibility:hidden;border:1px solid var(--line);display:flex;flex-direction:column;
+  background:linear-gradient(160deg,rgba(31,78,140,.25),rgba(13,20,36,.9));overflow:hidden}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,rgba(140,106,46,.35),rgba(13,20,36,.95))}
+.face .num{font-family:"Reem Kufi";font-size:64px;line-height:1;color:rgba(217,179,106,.14);position:absolute;top:8px;left:12px}
+.face h3{font-family:Amiri;font-size:26px;margin-top:auto}
+.face .yr{color:var(--gold);font-size:13px;font-family:"Reem Kufi"}
+.face .tap{font-size:11px;color:var(--muted);margin-top:8px}
+.face.back p{font-size:14px;line-height:1.85;color:#e7dcc4}
+.face.back h4{font-family:Amiri;color:var(--gold2);font-size:20px;margin-bottom:8px}
+
+/* ---------- timeline ---------- */
+.tl{margin-top:34px;position:relative}
+.tl-track{position:relative;height:4px;background:rgba(217,179,106,.18);border-radius:4px;margin:56px 10px 0}
+.tl-fill{position:absolute;right:0;top:0;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold3));border-radius:4px;transition:width .8s var(--ease);box-shadow:0 0 12px var(--gold)}
+.tl-pt{position:absolute;top:50%;width:18px;height:18px;margin-right:-9px;border-radius:50%;transform:translateY(-50%);background:var(--ink);border:2px solid var(--gold);transition:.4s var(--ease)}
+.tl-pt span{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-family:"Reem Kufi";font-size:13px;color:var(--muted);white-space:nowrap;transition:.3s}
+.tl-pt.on{background:var(--gold);box-shadow:0 0 0 6px rgba(217,179,106,.2)}
+.tl-pt.on span{color:var(--gold2)}
+.tl-pt:hover{transform:translateY(-50%) scale(1.3)}
+.tl-card{margin-top:38px;padding:26px 30px;border:1px solid var(--line);border-radius:20px;background:var(--panel);min-height:150px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.tl-card .y{font-family:"Reem Kufi";font-size:clamp(40px,5vw,70px);color:var(--gold2);line-height:1}
+.tl-card h3{font-family:Amiri;font-size:28px;margin-bottom:6px}
+.tl-card p{line-height:1.9;color:#d9d1bf}
+.tl-card.swap{animation:swap .6s var(--ease)}
+@keyframes swap{from{opacity:0;transform:translateY(14px)}}
+
+/* ---------- scholars grid ---------- */
+.sch{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.s{padding:16px 16px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);transition:.4s var(--ease);position:relative;overflow:hidden}
+.s::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(217,179,106,.18),transparent 55%);opacity:0;transition:.3s}
+.s:hover::before{opacity:1}
+.s:hover{border-color:var(--gold);transform:translateY(-3px)}
+.s b{font-family:Amiri;font-size:20px;color:var(--gold2)}
+.s i{font-style:normal;display:block;font-size:12px;color:var(--gold);margin:2px 0 6px}
+.s p{font-size:13.5px;line-height:1.75;color:#d4ccb9}
+
+/* ---------- gallery ---------- */
+.gal{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:14px;height:min(62vh,560px)}
+.gal .frame:first-child{grid-row:span 2}
+.gal .frame{cursor:zoom-in}
+
+/* ---------- economy ---------- */
+.route{width:100%;height:auto;margin-top:10px}
+.route .path{stroke-dasharray:8 10;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-36}}
+.coin{width:min(280px,70%);aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0 auto;box-shadow:0 0 0 8px rgba(217,179,106,.12),0 30px 80px -20px var(--gold);animation:float 6s ease-in-out infinite}
+.coin img{width:100%;height:100%;object-fit:cover}
+@keyframes float{50%{transform:translateY(-14px) rotate(4deg)}}
+
+/* ---------- fall ---------- */
+.fall{background:radial-gradient(ellipse at 50% 100%,rgba(140,30,20,.35),transparent 60%)}
+.steps{display:grid;gap:12px;margin-top:22px}
+.step{display:flex;gap:16px;align-items:flex-start;padding:14px 18px;border-inline-start:3px solid var(--gold3);background:rgba(18,26,44,.5);border-radius:10px}
+.step b{font-family:"Reem Kufi";color:var(--gold2);min-width:58px}
+.ember{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffb35c;box-shadow:0 0 10px #ff7a2a;animation:rise linear infinite;opacity:0}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}10%{opacity:1}100%{opacity:0;transform:translateY(-100vh) translateX(40px)}}
+
+/* ---------- quiz ---------- */
+.quiz{max-width:760px;margin:0 auto;text-align:center}
+.q-box{margin-top:24px;padding:30px;border:1px solid var(--line);border-radius:22px;background:var(--panel)}
+.q-box h3{font-family:Amiri;font-size:clamp(22px,2.4vw,30px);margin-bottom:22px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{padding:14px;border:1px solid var(--line);border-radius:14px;transition:.3s;font-weight:600}
+.opt:hover{border-color:var(--gold);background:rgba(217,179,106,.08)}
+.opt.ok{background:rgba(42,138,134,.35);border-color:#4fd1c5}
+.opt.no{background:rgba(160,40,40,.35);border-color:#e57373;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.q-meta{display:flex;justify-content:space-between;margin-top:18px;font-size:13px;color:var(--muted)}
+.q-next{color:var(--gold);font-weight:700}
+
+/* ---------- end ---------- */
+.end{text-align:center}
+.end h2{font-size:clamp(50px,8vw,110px)}
+.end .team{margin-top:28px}
+
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:100;background:rgba(3,5,10,.92);display:grid;place-items:center;opacity:0;pointer-events:none;transition:.4s;backdrop-filter:blur(8px)}
+#lb.on{opacity:1;pointer-events:auto}
+#lb img{max-width:92vw;max-height:84vh;border-radius:14px;transform:scale(.9);transition:.5s var(--ease);box-shadow:0 30px 80px #000}
+#lb.on img{transform:none}
+#lb p{position:absolute;bottom:26px;color:var(--gold2);font-size:14px}
+
+/* overview */
+#ov{position:fixed;inset:0;z-index:90;background:rgba(5,8,15,.94);backdrop-filter:blur(10px);padding:80px 6vw;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-content:start;overflow:auto;opacity:0;pointer-events:none;transition:.4s}
+#ov.on{opacity:1;pointer-events:auto}
+#ov button{text-align:right;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);transition:.3s}
+#ov button:hover,#ov button.cur{border-color:var(--gold)}
+#ov button b{font-family:"Reem Kufi";color:var(--gold);display:block;font-size:12px;margin-bottom:6px}
+#ov button span{font-family:Amiri;font-size:20px}
+
+@media (max-width:980px){
+  html,body{overflow:hidden}
+  .split{grid-template-columns:1fr}
+  .cards{grid-template-columns:repeat(2,1fr)}.card{height:230px}
+  .sch{grid-template-columns:1fr 1fr}
+  .gal{grid-template-columns:1fr;grid-template-rows:auto;height:auto}.gal .frame:first-child{grid-row:auto}
+  .stats{grid-template-columns:1fr 1fr 1fr}
+  .hint,.brand{display:none}.presenter{top:12px;right:12px;font-size:12px}
+  .tl-card{grid-template-columns:1fr}.tl-pt span{font-size:10px}
+  .opts{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="pattern"></div>
+<div id="glow"></div>
+<div class="vignette"></div>
+<div id="progress"></div>
+
+<div class="brand">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
+  العصر العباسي
+</div>
+<div class="presenter hide" id="presenter"><div class="av" id="pAv">أ</div><div><small>يقدّم هذا القسم</small><b id="pName">—</b></div></div>
+
+<main id="deck">
+
+<!-- 0 HERO -->
+<section class="slide" data-title="الافتتاح">
+  <div class="inner hero">
+    <div class="medallion rv">
+      <svg viewBox="0 0 200 200">
+        <g class="ring"><circle cx="100" cy="100" r="96" fill="none" stroke="#d9b36a" stroke-opacity=".35" stroke-dasharray="2 6"/></g>
+        <g class="ring2" fill="none" stroke="#d9b36a" stroke-width="1.3">
+          <rect x="45" y="45" width="110" height="110" class="draw"/>
+          <rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)" class="draw"/>
+        </g>
+        <path class="draw" d="M100 30 L118 82 L170 100 L118 118 L100 170 L82 118 L30 100 L82 82 Z" fill="none" stroke="#f3dca4" stroke-width="1.6"/>
+        <circle cx="100" cy="100" r="22" fill="#0d1424" stroke="#d9b36a"/>
+        <text x="100" y="108" text-anchor="middle" font-family="Reem Kufi" font-size="22" fill="#f3dca4">١٣٢</text>
+      </svg>
+    </div>
+    <div class="rv"><h1><span class="g">العصر العباسي</span></h1></div>
+    <div class="sub rv">٧٥٠ – ١٢٥٨ م · خمسة قرون صنعت العصر الذهبي للحضارة الإسلامية</div>
+    <div class="team rv">
+      <div class="m">أحمد الحاج<span>قيام الدولة وبغداد</span></div>
+      <div class="m">علي قانصو<span>الخلفاء والتسلسل الزمني</span></div>
+      <div class="m">مهدي الأسعد<span>العلوم والفنون</span></div>
+      <div class="m">حسن نجم<span>الاقتصاد والسقوط</span></div>
+    </div>
+    <div class="rv"><button class="start" onclick="go(1)">ابدأ الرحلة <span>←</span></button></div>
+  </div>
+</section>
+
+<!-- 1 RISE -->
+<section class="slide" data-title="قيام الدولة" data-p="أحمد الحاج">
+  <div class="inner split">
+    <div>
+      <div class="kicker rv">٠١ · البداية</div>
+      <h2 class="rv">قيام <span class="g">الدولة العباسية</span></h2>
+      <p class="lead rv">نُسبت الدولة إلى <b>العباس بن عبد المطلب</b> عمّ النبي ﷺ. انطلقت الدعوة سرّاً من <b>الحُمَيمة</b> وانفجرت ثورةً في <b>خراسان</b> بقيادة <b>أبي مسلم الخراساني</b> رافعةً الرايات السود، حتى انتصرت على الأمويين في <b>معركة الزاب</b> سنة ٧٥٠م، وبويع <b>أبو العباس السفّاح</b> أول خليفة.</p>
+      <div class="stats rv">
+        <div class="stat"><b data-count="750">0</b><span>سنة التأسيس (م)</span></div>
+        <div class="stat"><b data-count="37">0</b><span>خليفة في بغداد</span></div>
+        <div class="stat"><b data-count="508">0</b><span>سنة من الحكم</span></div>
+      </div>
+    </div>
+    <figure class="frame rv" style="aspect-ratio:16/10" data-lb>
+      <img src="img/map.jpg" alt="خريطة الدولة العباسية">
+      <figcaption>امتداد الدولة العباسية نحو سنة ٨٥٠م — من شمال إفريقيا حتى آسيا الوسطى</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 2 BAGHDAD -->
+<section class="slide" data-title="بغداد المدوّرة" data-p="أحمد الحاج">
+  <div class="inner split">
+    <figure class="frame rv" style="aspect-ratio:1/1;max-height:70vh" data-lb>
+      <img src="img/baghdad.jpg" alt="مخطط بغداد">
+      <figcaption>مخطط بغداد بين ١٥٠ و٣٠٠ هـ — المدينة المدوّرة في القلب</figcaption>
+    </figure>
+    <div>
+      <div class="kicker rv">٠٢ · العاصمة</div>
+      <h2 class="rv">بغداد <span class="g">مدينة السلام</span></h2>
+      <p class="lead rv">أسّسها <b>أبو جعفر المنصور</b> سنة ٧٦٢م على ضفة دجلة، وصمّمها <b>مدينةً مدوّرة</b> فريدة: أسوار مزدوجة، وأربعة أبواب، وقصر الخليفة والجامع في المركز. خلال عقود أصبحت أكبر مدن العالم وملتقى التجار والعلماء.</p>
+      <div class="chips rv">
+        <span class="chip">باب خراسان</span><span class="chip">باب الشام</span><span class="chip">باب الكوفة</span><span class="chip">باب البصرة</span><span class="chip">قصر الذهب</span>
+      </div>
+      <div class="stats rv">
+        <div class="stat"><b data-count="762">0</b><span>سنة التأسيس</span></div>
+        <div class="stat"><b data-count="4">0</b><span>أبواب رئيسية</span></div>
+        <div class="stat"><b>+<span data-count="1">0</span>م</b><span>نسمة تقريباً في أوجها</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 CALIPHS -->
+<section class="slide" data-title="أبرز الخلفاء" data-p="علي قانصو">
+  <div class="inner">
+    <div class="kicker rv">٠٣ · الحكّام</div>
+    <h2 class="rv">أبرز <span class="g">الخلفاء</span> <small class="muted" style="font-size:.35em;font-family:Cairo">— اضغط على البطاقة لقلبها</small></h2>
+    <div class="cards rv" id="cards"></div>
+  </div>
+</section>
+
+<!-- 4 TIMELINE -->
+<section class="slide" data-title="الخط الزمني" data-p="علي قانصو">
+  <div class="inner">
+    <div class="kicker rv">٠٤ · المسار</div>
+    <h2 class="rv">خمسة قرون <span class="g">في لحظات</span></h2>
+    <p class="lead rv muted">مرّر على النقاط أو استخدم الأسهم داخل الخط.</p>
+    <div class="tl rv">
+      <div class="tl-track" id="tlTrack"><div class="tl-fill" id="tlFill"></div></div>
+      <div class="tl-card" id="tlCard"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 SCIENCE -->
+<section class="slide" data-title="بيت الحكمة" data-p="مهدي الأسعد">
+  <div class="inner split">
+    <div>
+      <div class="kicker rv">٠٥ · العلم</div>
+      <h2 class="rv">بيت الحكمة <span class="g">ونهضة العلوم</span></h2>
+      <p class="lead rv">في عهد <b>هارون الرشيد</b> و<b>المأمون</b> تحوّلت بغداد إلى أكبر مركز للترجمة والبحث في العالم؛ نُقلت كتب اليونان والفرس والهند إلى العربية، ثم أُضيف إليها إبداع أصيل غيّر وجه العلم.</p>
+      <div class="sch rv" id="sch"></div>
+    </div>
+    <figure class="frame rv" style="aspect-ratio:1/1;max-height:72vh" data-lb>
+      <img src="img/maqamat.jpg" alt="مكتبة عباسية">
+      <figcaption>علماء في مكتبة — من مقامات الحريري، رسوم يحيى الواسطي، ١٢٣٧م</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 6 ART -->
+<section class="slide" data-title="العمارة والفنون" data-p="مهدي الأسعد">
+  <div class="inner">
+    <div class="kicker rv">٠٦ · العمارة</div>
+    <h2 class="rv">حضارة <span class="g">من حجر وضوء</span></h2>
+    <div class="gal rv">
+      <figure class="frame" data-lb><img src="img/samarra.jpg" alt="ملوية سامراء"><figcaption>الملوية — مئذنة جامع سامراء الكبير (٨٤٨–٨٥٢م) بارتفاع ٥٢ متراً، بأمر المتوكّل</figcaption></figure>
+      <figure class="frame" data-lb><img src="img/mustansiriya.jpg" alt="المدرسة المستنصرية"><figcaption>المدرسة المستنصرية في بغداد (١٢٣٣م) — من أقدم الجامعات في العالم</figcaption></figure>
+      <figure class="frame" data-lb><img src="img/mamun.jpg" alt="عملة المأمون"><figcaption>عملة من عهد الخليفة المأمون</figcaption></figure>
+    </div>
+    <div class="chips rv"><span class="chip">الخط الكوفي والنسخ</span><span class="chip">الزخارف الهندسية</span><span class="chip">الخزف ذو البريق المعدني</span><span class="chip">شعر أبي نواس والمتنبي</span><span class="chip">ألف ليلة وليلة</span></div>
+  </div>
+</section>
+
+<!-- 7 ECONOMY -->
+<section class="slide" data-title="الاقتصاد والحياة" data-p="حسن نجم">
+  <div class="inner split">
+    <div>
+      <div class="kicker rv">٠٧ · الاقتصاد</div>
+      <h2 class="rv">ذهبٌ وورق <span class="g">وطرق تجارة</span></h2>
+      <p class="lead rv">كانت الدولة قلب التجارة العالمية بين الصين والهند وأوروبا وإفريقيا. ضُرب <b>الدينار الذهبي</b> و<b>الدرهم الفضي</b>، وظهرت <b>الصكوك</b> كوسيلة دفع، وأُنشئ أول <b>مصنع للورق</b> في بغداد نحو ٧٩٤م فانتشرت الكتب كما لم يحدث من قبل.</p>
+      <svg class="route rv" viewBox="0 0 600 140">
+        <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#8c6a2e"/><stop offset="1" stop-color="#f3dca4"/></linearGradient></defs>
+        <path class="path" d="M20 90 Q150 20 300 70 T580 60" fill="none" stroke="url(#rg)" stroke-width="2.5"/>
+        <g font-family="Cairo" font-size="13" fill="#efe6d2" text-anchor="middle">
+          <circle cx="20" cy="90" r="6" fill="#d9b36a"/><text x="30" y="122">الصين</text>
+          <circle cx="160" cy="45" r="6" fill="#d9b36a"/><text x="160" y="25">سمرقند</text>
+          <circle cx="300" cy="70" r="9" fill="#f3dca4"/><text x="300" y="102" font-weight="700" fill="#f3dca4">بغداد</text>
+          <circle cx="440" cy="85" r="6" fill="#d9b36a"/><text x="440" y="118">دمشق</text>
+          <circle cx="580" cy="60" r="6" fill="#d9b36a"/><text x="565" y="40">القاهرة</text>
+        </g>
+      </svg>
+    </div>
+    <div class="rv" style="text-align:center">
+      <div class="coin" data-lb data-src="img/dinar.jpg"><img src="img/dinar.jpg" alt="دينار هارون الرشيد"></div>
+      <p class="muted" style="margin-top:22px;font-size:13px">دينار ذهبي من عهد هارون الرشيد (١٧٠–١٩٣هـ)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 FALL -->
+<section class="slide fall" data-title="الضعف والسقوط" data-p="حسن نجم">
+  <div id="embers"></div>
+  <div class="inner split">
+    <div>
+      <div class="kicker rv">٠٨ · النهاية</div>
+      <h2 class="rv">من الضعف <span class="g">إلى السقوط</span></h2>
+      <p class="lead rv">تراجعت سلطة الخلفاء تدريجياً أمام نفوذ القادة الأتراك ثم البويهيين والسلاجقة، وانفصلت الأطراف في دول مستقلة، حتى جاءت الضربة القاضية من المغول.</p>
+    </div>
+    <div class="steps">
+      <div class="step rv"><b>٨٣٦م</b><span>نقل العاصمة إلى سامراء وبداية نفوذ الجند الأتراك</span></div>
+      <div class="step rv"><b>٩٤٥م</b><span>البويهيون يسيطرون على بغداد ويبقى الخليفة رمزاً</span></div>
+      <div class="step rv"><b>١٠٥٥م</b><span>السلاجقة يدخلون بغداد بقيادة طُغرُل بك</span></div>
+      <div class="step rv"><b>١٢٥٨م</b><span>هولاكو يجتاح بغداد ويُقتل الخليفة المستعصم بالله، وتُدمَّر المكتبات</span></div>
+      <div class="step rv"><b>١٥١٧م</b><span>نهاية الخلافة العباسية الرمزية في القاهرة مع دخول العثمانيين</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 QUIZ -->
+<section class="slide" data-title="اختبر نفسك">
+  <div class="inner quiz">
+    <div class="kicker rv" style="justify-content:center">٠٩ · تفاعل</div>
+    <h2 class="rv">اختبر <span class="g">معلوماتك</span></h2>
+    <div class="q-box rv" id="quiz"></div>
+  </div>
+</section>
+
+<!-- 10 END -->
+<section class="slide" data-title="الختام">
+  <div class="inner end">
+    <div class="kicker rv" style="justify-content:center">الخاتمة</div>
+    <h2 class="rv"><span class="g">شكراً لكم</span></h2>
+    <p class="lead rv" style="margin:16px auto 0">ترك العصر العباسي إرثاً من العلم والفكر ما زال العالم يبني عليه حتى اليوم — من الجبر والخوارزميات إلى الطب والبصريات.</p>
+    <div class="team rv">
+      <div class="m">أحمد الحاج</div><div class="m">علي قانصو</div><div class="m">مهدي الأسعد</div><div class="m">حسن نجم</div>
+    </div>
+    <p class="rv muted" style="margin-top:30px;font-size:12px">مصادر الصور: Wikimedia Commons</p>
+  </div>
+</section>
+
+</main>
+
+<div class="controls">
+  <button class="arrow" onclick="go(cur-1)" aria-label="السابق">→</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter"></span>
+  <button class="arrow" onclick="go(cur+1)" aria-label="التالي">←</button>
+</div>
+<div class="tools">
+  <button onclick="toggleFs()" title="ملء الشاشة (F)">⛶</button>
+  <button onclick="ov.classList.toggle('on')" title="كل الشرائح (O)">▦</button>
+</div>
+<div class="hint"><kbd>←</kbd><kbd>→</kbd> للتنقل · <kbd>F</kbd> ملء الشاشة · <kbd>O</kbd> الفهرس</div>
+<div id="lb" onclick="this.classList.remove('on')"><img alt=""><p></p></div>
+<div id="ov"></div>
+
+<script>
+/* ============ data ============ */
+const CALIPHS=[
+ {n:"أبو العباس السفّاح",y:"٧٥٠ – ٧٥٤م",t:"المؤسس",d:"أول خليفة عباسي، قضى على بقايا الأمويين وثبّت أركان الدولة الناشئة، واتخذ الأنبار مقراً."},
+ {n:"أبو جعفر المنصور",y:"٧٥٤ – ٧٧٥م",t:"الباني الحقيقي",d:"المؤسس الفعلي للدولة؛ بنى بغداد، ونظّم الدواوين والبريد، وأرسى إدارة مركزية قوية."},
+ {n:"هارون الرشيد",y:"٧٨٦ – ٨٠٩م",t:"العصر الذهبي",d:"أشهر الخلفاء؛ بلغت الدولة في عهده ذروة الثراء، وارتبط اسمه بألف ليلة وليلة وبتبادل السفارات مع شارلمان."},
+ {n:"المأمون",y:"٨١٣ – ٨٣٣م",t:"راعي العلم",d:"وسّع بيت الحكمة، ورعى الترجمة والفلك، وأمر بقياس محيط الأرض، وجمع العلماء من كل الملل."},
+ {n:"المعتصم بالله",y:"٨٣٣ – ٨٤٢م",t:"القائد العسكري",d:"اعتمد على الجند الأتراك، وبنى سامراء، واشتهر بفتح عمّورية سنة ٨٣٨م استجابةً لنداء «وامعتصماه»."}
+];
+const TL=[
+ {y:750,h:"معركة الزاب",d:"انتصار العباسيين على مروان بن محمد آخر الخلفاء الأمويين وقيام الدولة العباسية."},
+ {y:762,h:"تأسيس بغداد",d:"المنصور يضع حجر الأساس لمدينة السلام، العاصمة الجديدة على نهر دجلة."},
+ {y:786,h:"خلافة هارون الرشيد",d:"بداية مرحلة الازدهار الكبرى سياسياً واقتصادياً وثقافياً."},
+ {y:830,h:"ازدهار بيت الحكمة",d:"في عهد المأمون يصبح بيت الحكمة أكبر مؤسسة علمية في العالم آنذاك."},
+ {y:836,h:"الانتقال إلى سامراء",d:"المعتصم ينقل العاصمة إلى سامراء التي بقيت عاصمةً حتى ٨٩٢م."},
+ {y:945,h:"دخول البويهيين",d:"البويهيون يسيطرون على بغداد، ويصبح الخليفة صاحب سلطة رمزية."},
+ {y:1055,h:"العهد السلجوقي",d:"طغرل بك السلجوقي يدخل بغداد ويُنهي النفوذ البويهي."},
+ {y:1258,h:"سقوط بغداد",d:"المغول بقيادة هولاكو يجتاحون بغداد وتنتهي الخلافة العباسية فيها."}
+];
+const SCH=[
+ {n:"الخوارزمي",f:"الرياضيات",d:"مؤسس علم الجبر، ومن اسمه جاءت كلمة «خوارزمية»."},
+ {n:"الرازي",f:"الطب والكيمياء",d:"صاحب «الحاوي»، وأول من ميّز بين الجدري والحصبة."},
+ {n:"الكِندي",f:"الفلسفة",d:"«فيلسوف العرب»، كتب في البصريات والتشفير والموسيقى."},
+ {n:"حُنين بن إسحاق",f:"الترجمة",d:"شيخ المترجمين، نقل أعمال جالينوس وأبقراط."},
+ {n:"الجاحظ",f:"الأدب",d:"صاحب «البيان والتبيين» و«الحيوان»."},
+ {n:"بنو موسى",f:"الهندسة",d:"ثلاثة إخوة ألّفوا «كتاب الحِيَل» في الآلات الذكية."}
+];
+const QUIZ=[
+ {q:"من الخليفة الذي أسّس مدينة بغداد؟",o:["هارون الرشيد","أبو جعفر المنصور","المأمون","المعتصم"],a:1},
+ {q:"في أي سنة سقطت بغداد بيد المغول؟",o:["١٠٥٥م","٩٤٥م","١٢٥٨م","١٥١٧م"],a:2},
+ {q:"أي عالم يُنسب إليه تأسيس علم الجبر؟",o:["الرازي","الكندي","الجاحظ","الخوارزمي"],a:3},
+ {q:"ما اسم المئذنة الحلزونية الشهيرة في سامراء؟",o:["الملوية","الحدباء","المنارة البيضاء","الخضراء"],a:0}
+];
+const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+
+/* ============ build dynamic parts ============ */
+document.getElementById('cards').innerHTML=CALIPHS.map((c,i)=>`
+ <div class="card" onclick="this.classList.toggle('flip')">
+  <div class="face"><span class="num">${AR(i+1)}</span><span class="yr">${c.y}</span><h3>${c.n}</h3><span class="tap">${c.t} · اضغط ↻</span></div>
+  <div class="face back"><h4>${c.n}</h4><p>${c.d}</p></div>
+ </div>`).join('');
+
+document.getElementById('sch').innerHTML=SCH.map(s=>`<div class="s"><b>${s.n}</b><i>${s.f}</i><p>${s.d}</p></div>`).join('');
+document.querySelectorAll('.s').forEach(el=>el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+
+/* timeline */
+const track=document.getElementById('tlTrack'),fill=document.getElementById('tlFill'),tlCard=document.getElementById('tlCard');
+const y0=740,y1=1268;let tlI=0;
+TL.forEach((e,i)=>{const p=document.createElement('button');p.className='tl-pt';p.style.right=((e.y-y0)/(y1-y0)*100)+'%';
+  p.innerHTML=`<span>${AR(e.y)}</span>`;p.onmouseenter=p.onclick=()=>setTL(i);track.appendChild(p)});
+function setTL(i){tlI=Math.max(0,Math.min(TL.length-1,i));const e=TL[tlI];
+  track.querySelectorAll('.tl-pt').forEach((p,k)=>p.classList.toggle('on',k<=tlI));
+  fill.style.width=((e.y-y0)/(y1-y0)*100)+'%';
+  tlCard.classList.remove('swap');void tlCard.offsetWidth;tlCard.classList.add('swap');
+  tlCard.innerHTML=`<div class="y">${AR(e.y)}</div><div><h3>${e.h}</h3><p>${e.d}</p></div>`}
+setTL(0);
+
+/* quiz */
+let qi=0,score=0;const qb=document.getElementById('quiz');
+function renderQ(){
+  if(qi>=QUIZ.length){qb.innerHTML=`<h3>النتيجة: <span class="g">${AR(score)} / ${AR(QUIZ.length)}</span></h3><p class="muted">${score===QUIZ.length?'ممتاز! أنت مؤرخ عباسي حقيقي 🏆':'أحسنت! راجع الشرائح وحاول مجدداً'}</p><button class="start" onclick="qi=0;score=0;renderQ()">إعادة الاختبار ↻</button>`;if(score===QUIZ.length)confetti();return}
+  const q=QUIZ[qi];
+  qb.innerHTML=`<h3>${q.q}</h3><div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>
+  <div class="q-meta"><span>السؤال ${AR(qi+1)} من ${AR(QUIZ.length)}</span><span>النقاط: ${AR(score)}</span></div>`;
+  qb.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(qb.dataset.lock)return;qb.dataset.lock=1;const k=+b.dataset.k;
+    if(k===q.a){b.classList.add('ok');score++}else{b.classList.add('no');qb.querySelector(`[data-k="${q.a}"]`).classList.add('ok')}
+    setTimeout(()=>{delete qb.dataset.lock;qi++;renderQ()},1300)})
+}
+renderQ();
+
+/* embers */
+const em=document.getElementById('embers');
+for(let i=0;i<34;i++){const s=document.createElement('i');s.className='ember';s.style.left=Math.random()*100+'%';s.style.animationDuration=(6+Math.random()*8)+'s';s.style.animationDelay=(Math.random()*8)+'s';em.appendChild(s)}
+
+/* ============ deck engine ============ */
+const slides=[...document.querySelectorAll('.slide')],dots=document.getElementById('dots'),ov=document.getElementById('ov');
+let cur=-1;
+slides.forEach((s,i)=>{
+  const d=document.createElement('button');d.onclick=()=>go(i);d.title=s.dataset.title;dots.appendChild(d);
+  const o=document.createElement('button');o.innerHTML=`<b>${AR(String(i+1).padStart(2,'0'))}</b><span>${s.dataset.title}</span>`;o.onclick=()=>{go(i);ov.classList.remove('on')};ov.appendChild(o)});
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)return;
+  slides.forEach((s,i)=>{s.classList.toggle('active',i===n);s.classList.toggle('prev',i<n)});
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===n));
+  [...ov.children].forEach((d,i)=>d.classList.toggle('cur',i===n));
+  document.getElementById('counter').textContent=AR(n+1)+' / '+AR(slides.length);
+  document.getElementById('progress').style.width=((n)/(slides.length-1)*100)+'%';
+  const p=slides[n].dataset.p,pr=document.getElementById('presenter');
+  if(p){pr.classList.remove('hide');document.getElementById('pName').textContent=p;document.getElementById('pAv').textContent=p[0]}else pr.classList.add('hide');
+  slides[n].querySelectorAll('[data-count]').forEach(countUp);
+  cur=n;history.replaceState(null,'','#'+(n+1));
+}
+function countUp(el){const t=+el.dataset.count,st=performance.now(),dur=1600;
+  (function f(now){const k=Math.min(1,(now-st)/dur),e=1-Math.pow(1-k,3);el.textContent=AR(Math.round(t*e));if(k<1)requestAnimationFrame(f)})(st)}
+
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1)}
+  else if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='f'||e.key==='F'||e.key==='ب')toggleFs();
+  else if(e.key==='o'||e.key==='O'||e.key==='خ')ov.classList.toggle('on');
+  else if(e.key==='Escape'){ov.classList.remove('on');lb.classList.remove('on')}
+  if(cur===4){if(e.key==='ArrowUp')setTL(tlI+1);if(e.key==='ArrowDown')setTL(tlI-1)}
+});
+let wl=0;addEventListener('wheel',e=>{if(ov.classList.contains('on'))return;const now=Date.now();if(now-wl<900||Math.abs(e.deltaY)<30)return;
+  const inn=slides[cur].querySelector('.inner');if(inn.scrollHeight>inn.clientHeight+4){const atEnd=inn.scrollTop+inn.clientHeight>=inn.scrollHeight-2,atTop=inn.scrollTop<=0;if((e.deltaY>0&&!atEnd)||(e.deltaY<0&&!atTop))return}
+  wl=now;go(cur+(e.deltaY>0?1:-1))},{passive:true});
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)go(cur+(dx>0?1:-1));tx=null});
+function toggleFs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+
+/* lightbox */
+const lb=document.getElementById('lb');
+document.querySelectorAll('[data-lb]').forEach(f=>f.addEventListener('click',()=>{const img=f.querySelector('img');
+  lb.querySelector('img').src=img.src;lb.querySelector('p').textContent=f.querySelector('figcaption')?.textContent||img.alt;lb.classList.add('on')}));
+
+/* cursor glow + parallax */
+const glow=document.getElementById('glow');
+addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';
+  const mx=(e.clientX/innerWidth-.5),my=(e.clientY/innerHeight-.5);
+  document.querySelectorAll('.slide.active .frame').forEach(f=>f.style.transform=`perspective(1200px) rotateY(${mx*5}deg) rotateX(${-my*5}deg)`)});
+
+/* starfield / gold dust */
+const cv=document.getElementById('stars'),cx=cv.getContext('2d');let W,H,P=[];
+function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;
+  P=Array.from({length:Math.min(160,innerWidth/8)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,v:Math.random()*.25+.05,a:Math.random()*Math.PI*2}))}
+rs();addEventListener('resize',rs);
+(function loop(t){cx.clearRect(0,0,W,H);
+  for(const p of P){p.y-=p.v*devicePixelRatio;if(p.y<0){p.y=H;p.x=Math.random()*W}
+    const al=.35+.35*Math.sin(t/900+p.a);cx.beginPath();cx.arc(p.x,p.y,p.r*devicePixelRatio,0,7);cx.fillStyle=`rgba(243,220,164,${al})`;cx.fill()}
+  requestAnimationFrame(loop)})(0);
+
+/* confetti */
+function confetti(){const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;z-index:200;pointer-events:none';document.body.appendChild(c);
+  const g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const ps=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:Math.random()*-14-4,s:Math.random()*6+3,c:['#f3dca4','#d9b36a','#2a8a86','#1f4e8c'][Math.random()*4|0],r:Math.random()*6}));
+  let f=0;(function L(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});
+  if(++f<180)requestAnimationFrame(L);else c.remove()})()}
+
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script>
+</body>
+</html>
