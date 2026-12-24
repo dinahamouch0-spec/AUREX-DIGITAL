@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import monaUrl from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url';
+import Mark from '../components/Mark.astro';
+import { site, nav } from '../data/site';
+
+interface Props { title?: string; description?: string; index?: boolean }
+const { title = site.title, description = site.description, index = true } = Astro.props;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+const image = Astro.site ? new URL('/og.png', Astro.site).href : null;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: site.name,
+  description: site.description,
+  ...(Astro.site && { url: Astro.site.href, image }),
+  ...(site.email && { email: site.email }),
+  makesOffer: ['Websites', 'E-commerce', 'Digital experiences'].map((name) => ({
+    '@type': 'Offer', itemOffered: { '@type': 'Service', name },
+  })),
+};
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#09090b" />
+    {!index && <meta name="robots" content="noindex" />}
+    {canonical && index && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {image && <meta property="og:image" content={image} />}
+    {image && <meta property="og:image:alt" content="The word ARQENFOLD printed on a folded lime sheet" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={monaUrl} as="font" type="font/woff2" crossorigin />
+    {index && <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="brand" href="/" aria-label="ARQENFOLD home"><Mark /><span>ARQENFOLD</span></a>
+      <nav class="top-nav" aria-label="Main">
+        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      </nav>
+      <a class="top-cta" href="/#contact">Start a project</a>
+      <button class="menu-open" type="button" aria-haspopup="dialog" aria-controls="menu">Menu</button>
+    </header>
+
+    <dialog id="menu" aria-label="Menu">
+      <div class="menu-bar">
+        <span class="brand"><Mark /><span>ARQENFOLD</span></span>
+        <button class="menu-close" type="button">Close</button>
+      </div>
+      <nav aria-label="Mobile">
+        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+        <a href="/#contact">Start a project</a>
+      </nav>
+    </dialog>
+
+    <main id="main" tabindex="-1"><slot /></main>
+
+    <footer class="foot">
+      <p class="foot-line">Independent studio for websites, e-commerce and digital experiences.</p>
+      <ul>
+        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+      <p class="foot-legal">© {year} ARQENFOLD</p>
+    </footer>
+    <script>import '../scripts/menu';</script>
+  </body>
+</html>

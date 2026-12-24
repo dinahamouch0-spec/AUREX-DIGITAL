@@ -1,0 +1,39 @@
+---
+import { site } from '../data/site';
+const needs = [['website', 'A website'], ['shop', 'An online shop'], ['experience', 'A digital experience'], ['unsure', 'Not sure yet']];
+---
+<section class="contact" id="contact" aria-labelledby="contact-h">
+  <div class="contact-text">
+    <h2 id="contact-h">Tell us what you’re making</h2>
+    <p>A few honest sentences are enough. We’ll read them properly and reply with questions, a suggestion, or a straight no if we’re the wrong people.</p>
+    {(site.email || site.whatsapp) && (
+      <p class="direct">
+        {site.email && <a class="link" href={`mailto:${site.email}`}>{site.email}</a>}
+        {site.whatsapp && <a class="link" href={`https://wa.me/${site.whatsapp}`} rel="noopener">WhatsApp</a>}
+      </p>
+    )}
+  </div>
+  <form id="brief" name="brief" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company-site">
+    <input type="hidden" name="form-name" value="brief" />
+    <p class="trap" aria-hidden="true"><label>Leave this empty <input name="company-site" tabindex="-1" autocomplete="off" /></label></p>
+    <fieldset>
+      <legend>I need</legend>
+      <div class="pick">
+        {needs.map(([v, l], i) => <label><input type="radio" name="need" id={`need-${v}`} value={v} checked={i === 0} /><span>{l}</span></label>)}
+      </div>
+    </fieldset>
+    <div class="row">
+      <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required maxlength="100" aria-describedby="name-e" /><p class="err" id="name-e"></p></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="email-e" /><p class="err" id="email-e"></p></div>
+    </div>
+    <div class="field"><label for="project">About the project</label><textarea id="project" name="project" rows="5" required maxlength="4000" aria-describedby="project-e"></textarea><p class="err" id="project-e"></p></div>
+    <div class="field"><label for="budget">Budget <small>if you have one in mind</small></label><input id="budget" name="budget" maxlength="100" autocomplete="off" /></div>
+    <div class="send">
+      <button class="btn" type="submit">Send the brief</button>
+      <p>We use these details only to reply. <a href="/privacy/">Privacy</a></p>
+    </div>
+    <div id="form-status" role="status"></div>
+  </form>
+  <div id="sent" tabindex="-1" hidden><h3>Your brief is in.</h3><p>Thank you. We’ll reply to the email address you gave us.</p></div>
+  <script>import '../scripts/contact';</script>
+</section>

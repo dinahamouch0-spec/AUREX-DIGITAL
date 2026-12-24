@@ -1,0 +1,92 @@
+---
+const colours = [['Tomato', '#e2452b'], ['Butter', '#f3c74a'], ['Bottle', '#1f6b4f'], ['Ink', '#27304f']];
+const drafts = [['twill', 'Twill'], ['herringbone', 'Herringbone'], ['diamond', 'Diamond'], ['basket', 'Basket']];
+const yarns = [['Madder', '#d9482f'], ['Marigold', '#f0b13c'], ['Lichen', '#8fb58a'], ['Rose', '#eaa6b4']];
+---
+<section class="work" id="work" aria-labelledby="work-h">
+  <header class="work-head">
+    <h2 id="work-h">Three concepts. Every one works.</h2>
+    <p>We made these to show how differently we treat different problems. They are studio concepts with no client behind them, so nothing is really for sale. Please touch everything.</p>
+  </header>
+
+  <article class="study lamp" id="lamp" aria-labelledby="lamp-h">
+    <div class="lamp-stage">
+      <svg viewBox="0 0 520 600" role="img" aria-label="A pleated table lamp in the chosen colour">
+        <g id="lamp-art"></g>
+      </svg>
+      <button type="button" class="lamp-switch" id="lamp-switch" aria-pressed="false">Turn the light on</button>
+    </div>
+    <div class="lamp-buy">
+      <h3 id="lamp-h">A shop for one good lamp</h3>
+      <p>One product, sold well: every choice changes the lamp in front of you, and the price stays in plain view.</p>
+      <fieldset>
+        <legend>Shade</legend>
+        <div class="swatches">
+          {colours.map(([name, hex], i) => (
+            <label style={`--c:${hex}`}><input type="radio" name="shade" id={`shade-${i}`} value={hex} data-name={name} checked={i === 0} /><span>{name}</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Height</legend>
+        <div class="pick">
+          <label><input type="radio" name="height" id="height-t" value="table" checked /><span>Table, 48 cm</span></label>
+          <label><input type="radio" name="height" id="height-f" value="floor" /><span>Floor, 140 cm</span></label>
+        </div>
+      </fieldset>
+      <div class="lamp-total">
+        <output id="lamp-price" for="height-t height-f">$180</output>
+        <button type="button" id="lamp-add">Add to bag</button>
+      </div>
+      <div class="bag" aria-live="polite"><p id="bag-empty">Your bag is empty.</p><ul id="bag-list"></ul><p id="bag-sum" hidden></p></div>
+    </div>
+  </article>
+
+  <article class="study salt" id="salt" aria-labelledby="salt-h">
+    <svg class="salt-art" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g id="salt-sky"></g>
+      <g id="salt-stars"></g>
+      <circle id="salt-sun" r="46" />
+      <path class="salt-hill" d="M0 420 150 388l120 14 170-44 190 40 150-22 210 34 210-30v60H0z" />
+      <g id="salt-pans"></g>
+      <g class="salt-house">
+        <path d="M770 430v-86l70-44 70 44v86z" /><path d="M910 430v-60h150v60z" /><path d="M900 372l24-26h122l24 26z" class="roof" />
+        <g class="win"><path d="M800 362h22v30h-22z" /><path d="M856 362h22v30h-22z" /><path d="M936 386h18v22h-18z" /><path d="M976 386h18v22h-18z" /><path d="M1016 386h18v22h-18z" /></g>
+      </g>
+    </svg>
+    <div class="salt-copy">
+      <h3 id="salt-h">Six rooms on the salt flats</h3>
+      <p>A guesthouse whose real attraction is the light, so the website keeps its hours.</p>
+    </div>
+    <div class="salt-clock">
+      <p aria-live="polite"><strong id="salt-time">18:30</strong> <span id="salt-note">The pans turn copper. Dinner is at one long table.</span></p>
+      <label for="salt-hour">Time of day</label>
+      <input type="range" id="salt-hour" min="4" max="23" step="0.25" value="18.5" aria-valuetext="18:30" />
+    </div>
+  </article>
+
+  <article class="study loom" id="loom" aria-labelledby="loom-h">
+    <div class="loom-panel">
+      <h3 id="loom-h">A loom for a museum wall</h3>
+      <p>Visitors set the four shafts and the cloth follows. The weave is calculated the way a real loom makes it.</p>
+      <fieldset>
+        <legend>Draft</legend>
+        <div class="pick">
+          {drafts.map(([v, name], i) => <label><input type="radio" name="draft" id={`draft-${v}`} value={v} checked={i === 1} /><span>{name}</span></label>)}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Weft</legend>
+        <div class="swatches">
+          {yarns.map(([name, hex], i) => <label style={`--c:${hex}`}><input type="radio" name="weft" id={`weft-${i}`} value={hex} checked={i === 0} /><span>{name}</span></label>)}
+        </div>
+      </fieldset>
+      <div class="tie" role="group" aria-label="Shafts lifted by each treadle">
+        <p>Lift plan: tap a square</p>
+        <div id="tie-grid"></div>
+      </div>
+    </div>
+    <canvas id="cloth" role="img" aria-label="Woven cloth produced by the current draft"></canvas>
+  </article>
+  <script>import '../scripts/studies';</script>
+</section>

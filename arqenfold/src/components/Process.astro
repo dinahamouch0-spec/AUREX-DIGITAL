@@ -1,0 +1,14 @@
+---
+import { process } from '../data/site';
+---
+<section class="process" id="process" aria-labelledby="process-h">
+  <div class="process-head">
+    <h2 id="process-h">How a project unfolds</h2>
+    <p>Four stages, each ending with something you can hold us to.</p>
+  </div>
+  <ol class="panels">
+    {process.map((p) => (
+      <li><div><h3>{p.name}</h3><p>{p.text}</p><p class="out">{p.out}</p></div></li>
+    ))}
+  </ol>
+</section>

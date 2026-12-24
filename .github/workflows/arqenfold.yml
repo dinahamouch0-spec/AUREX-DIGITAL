@@ -1,0 +1,24 @@
+name: ARQENFOLD
+
+on:
+  pull_request:
+    paths: ['arqenfold/**', '.github/workflows/arqenfold.yml']
+  push:
+    branches: [main]
+    paths: ['arqenfold/**', '.github/workflows/arqenfold.yml']
+
+defaults:
+  run:
+    working-directory: arqenfold
+
+jobs:
+  check:
+    name: Typecheck, build, browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: arqenfold/package-lock.json }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check

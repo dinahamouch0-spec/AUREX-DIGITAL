@@ -1,0 +1,21 @@
+---
+import { services } from '../data/site';
+---
+<section class="services" id="services" aria-labelledby="services-h">
+  <h2 id="services-h">What we make</h2>
+  <div class="folds">
+    {services.map((s, i) => (
+      <details name="service" open={i === 0}>
+        <summary><h3>{s.name}</h3><span class="crease" aria-hidden="true"></span></summary>
+        <div class="fold-body">
+          <p class="fold-line">{s.line}</p>
+          <ul>{s.get.map((g) => <li>{g}</li>)}</ul>
+          <div class="fold-when">
+            <p><strong>The right time</strong> {s.when}</p>
+            <a class="link" href="#contact" data-need={s.id}>Ask about {s.name.toLowerCase()}</a>
+          </div>
+        </div>
+      </details>
+    ))}
+  </div>
+</section>
