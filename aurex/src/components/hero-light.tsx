@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
   is missing, or motion is unwelcome, the still image is already correct.
 */
 const PASSES = ["key", "rim", "near", "mid", "far"] as const;
-export const REST = [1, 0.75, 0.55, 0.6, 0.7];
+export const REST = [1, 0.75, 0.8, 1.2, 0.5];
 
 const VERT = `attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}`;
 const FRAG = `precision highp float;varying vec2 v;
@@ -124,8 +124,8 @@ export function HeroLight() {
         const w = [
           REST[0] * (1 - 0.28 * Math.max(x, 0) - 0.45 * out),
           REST[1] * (1 + 0.95 * x),
-          REST[2] + ramp * 0.95 * bump(c - 3.6),
-          REST[3] + ramp * 1.1 * bump(c - 2.3),
+          REST[2] + ramp * 1.3 * bump(c - 3.6),
+          REST[3] + ramp * 2.4 * bump(c - 2.3),
           REST[4] + ramp * 0.8 * bump(c - 1) + 0.9 * out,
         ];
         gl.uniform1fv(uW, w.map((n) => Math.max(n, 0)));

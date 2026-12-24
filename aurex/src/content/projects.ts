@@ -91,14 +91,14 @@ export const projects: Project[] = [
     answer: "What is on tonight, what it costs, and whether there is a table. Lowfire answers all three on one page, in the colour of the tablecloth, with nothing to download and nothing to pinch.",
     decisions: [
       { title: "The menu is the homepage", body: "Dishes are set as large type, directly on the page. Never a PDF." },
-      { title: "One colour, committed", body: "The whole site is the table. The background is sampled from the cloth in the photograph, so image and page become one surface." },
+      { title: "One colour, committed", body: "The whole site is the table. The background is matched to the cloth in the image, so picture and page become one surface." },
       { title: "Reserve with a thumb", body: "Guests, day and time are three taps, sized for one hand on a pavement outside." },
     ],
     images: [
       { src: lowPlate, alt: "Three seared scallops in a bright orange sauce with small green leaves, seen from above." },
       { src: lowWide, alt: "The table from a low angle, long shadows falling across the red-orange cloth." },
     ],
-    palette: [{ name: "Cloth", hex: "#C93A12" }, { name: "Ember", hex: "#7A1C06" }, { name: "Porcelain", hex: "#F6E9DC" }, { name: "Bay leaf", hex: "#2F3A1C" }],
+    palette: [{ name: "Cloth", hex: "#B8330F" }, { name: "Ember", hex: "#7A1C06" }, { name: "Porcelain", hex: "#F6E9DC" }, { name: "Bay leaf", hex: "#2F3A1C" }],
     type: { name: "Bricolage Grotesque", note: "Heavy and slightly irregular, like letters cut by hand for a kitchen wall." },
   },
 ];

@@ -14,7 +14,7 @@ function Scene({ p, className, sizes, amount = 5 }: { p: Project; className: str
       <ViewTransition name={`scene-${p.slug}`} default="none" share="auto">
         <div className="scene h-full">
           <Parallax amount={amount} className="h-full">
-            <Image src={p.scene.src} alt={p.scene.alt} sizes={sizes} placeholder="blur" className="h-full w-full scale-[1.12] object-cover" />
+            <Image src={p.scene.src} alt={p.scene.alt} sizes={sizes} placeholder="blur" style={{ transform: `scale(${1.02 + amount / 50})` }} className="h-full w-full object-cover" />
           </Parallax>
         </div>
       </ViewTransition>
@@ -56,7 +56,7 @@ export function Work() {
 
       {/* Corvane: the car sits in the same darkness as the page */}
       <article className="project relative mt-[var(--section)]">
-        <Scene p={corvane} className="h-[44svh] md:h-auto md:aspect-[2/1]" sizes="100vw" amount={3} />
+        <Scene p={corvane} className="h-[44svh] md:h-auto md:aspect-[2.3/1]" sizes="100vw" amount={2} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink to-transparent" />
         <div className="gutter relative grid md:-mt-[9vw] md:grid-cols-12 md:items-end">
           <Caption p={corvane} className="order-2 pt-12 md:order-1 md:col-span-5 md:pt-0" />

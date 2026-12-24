@@ -8,7 +8,7 @@ def grade(im):
     """AgX lets bright gold drift to cream. Pull the highlights back to the brand hue."""
     c = np.asarray(im)/255.; l = c.mean(2, keepdims=True); t = np.clip((l-.3)/.6, 0, 1); t = t*t*(3-2*t)
     return Image.fromarray((c*(1-t*(1-np.array([.99,.87,.52])))*255+.5).astype('uint8'))
-REST = {'key': 1, 'rim': .75, 'near': .55, 'mid': .6, 'far': .7}   # keep in step with hero-light.tsx
+REST = {'key': 1, 'rim': .75, 'near': .8, 'mid': 1.2, 'far': .5}   # keep in step with hero-light.tsx
 for shape in ('wide', 'tall'):
     acc = 0
     for k, w in REST.items():
@@ -23,7 +23,11 @@ N = {'c-rear':('corvane-rear',1760,990),'c-side':('corvane-side',1920,806),'c-fr
      't-wide':('lowfire-wide',1760,990),'t-tall':('lowfire-tall',1100,1540),'t-plate':('lowfire-plate',960,960),'tower':('tower',1280,1600)}
 for k, (n, w, h) in N.items():
     p = f'{raw}/{k}.png'
-    if os.path.exists(p): Image.open(p).convert('RGB').save(f'{A}/{n}.jpg', quality=90, subsampling=0)
+    if os.path.exists(p):
+        im = Image.open(p).convert('RGB')
+        if k == 'c-rear':   # the showroom wall ends inside this frame; let it fall into shadow
+            f = np.clip((np.arange(im.width)/im.width-.05)/.13, 0, 1)[None, :, None]; im = Image.fromarray((np.asarray(im)*(f*f*(3-2*f))).astype('uint8'))
+        im.save(f'{A}/{n}.jpg', quality=90, subsampling=0)
     else: print('missing', p); os.path.exists(f'{A}/{n}.jpg') or Image.new('RGB', (w, h), (60, 60, 60)).save(f'{A}/{n}.jpg')
 for s in ('serac', 'corvane', 'lowfire'):
     for d, sz in (('desktop', (1440, 4000)), ('phone', (780, 3400))):

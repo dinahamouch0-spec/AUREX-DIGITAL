@@ -29,7 +29,7 @@ export default function Serac() {
         <main id="top">
           <section className="relative">
             <Image src={wide} alt="Ivory pleated gown and black handbag among pale stone blocks." sizes="100vw" loading="eager" fetchPriority="high" placeholder="blur" className="h-[calc(100svh-6.5rem)] w-full object-cover object-[62%_50%]" />
-            <h1 className={`${serif} pointer-events-none absolute bottom-[-0.14em] left-[0.04em] text-[29vw] leading-[0.8] tracking-[-0.05em] text-[#F2EFE8] mix-blend-normal md:text-[24vw]`}>Sérac</h1>
+            <h1 className={`${serif} pointer-events-none absolute bottom-[0.02em] left-[0.04em] text-[27vw] leading-[0.8] tracking-[-0.05em] text-[#F2EFE8] mix-blend-normal md:text-[19vw]`}>Sérac</h1>
           </section>
           <section className="grid gap-8 px-5 py-24 md:grid-cols-12 md:px-10 md:py-40">
             <p className={`${serif} text-[clamp(1.75rem,3.4vw,3.5rem)] leading-[1.12] tracking-[-0.02em] md:col-span-9`} data-reveal="rise">
