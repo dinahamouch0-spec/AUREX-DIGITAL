@@ -29,6 +29,8 @@ The inquiry form checks the answers, then opens WhatsApp with the message alread
 
 This folder is self-contained. When deploying from this repository, set the project root to `aurex/`. The `netlify.toml` at the repository root belongs to a different project.
 
+For a static host with no build step, run `npm run export` and upload the contents of `out/`. Set `NEXT_PUBLIC_SITE_URL` first (see `.env.example`) so link previews, canonical URLs and the sitemap use the real address.
+
 ## Where things live
 
 | Path | Contents |

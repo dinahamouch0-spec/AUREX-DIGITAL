@@ -17,16 +17,24 @@ const csp = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// `npm run export` builds plain files for any static host. Image sizes are then
+// written ahead of time by scripts/export.mjs instead of by a server.
+const isStatic = process.env.STATIC_EXPORT === "1";
+const sizes = { deviceSizes: [640, 828, 1200, 1920], imageSizes: [256, 384] };
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  images: { formats: ["image/avif", "image/webp"], qualities: [75, 85] },
+  ...(isStatic && { output: "export" as const, trailingSlash: true }),
+  images: isStatic
+    ? { ...sizes, qualities: [75, 85], loader: "custom", loaderFile: "./src/lib/static-image-loader.ts" }
+    : { ...sizes, qualities: [75, 85], formats: ["image/avif", "image/webp"] },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
     },
   },
-  async headers() {
-    return [
+  // Static hosts read the same rules from the _headers file that the export writes.
+  ...(!isStatic && { headers: async () => [
       {
         source: "/(.*)",
         headers: [
@@ -40,8 +48,8 @@ const nextConfig: NextConfig = {
         source: "/hero/(.*)",
         headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
       },
-    ];
-  },
+    ],
+  }),
 };
 
 export default nextConfig;
