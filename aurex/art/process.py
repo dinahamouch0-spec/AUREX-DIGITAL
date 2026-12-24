@@ -1,7 +1,7 @@
 """Turn raw renders into web assets. usage: process.py RAW_DIR PROJECT_DIR
 Missing renders fall back to a flat placeholder so the site always builds."""
 import sys, os, numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 raw, out = sys.argv[1], sys.argv[2]
 A = f'{out}/src/assets'; H = f'{out}/public/hero'; os.makedirs(A, exist_ok=True); os.makedirs(H, exist_ok=True)
 def grade(im):
@@ -16,8 +16,9 @@ for shape in ('wide', 'tall'):
         if not os.path.exists(p): print('missing', p); continue
         im = grade(Image.open(p).convert('RGB')); im.save(f'{H}/{shape}-{k}.webp', quality=74, method=6)
         acc = acc + (np.asarray(im)/255.)**2.2*w
+    k = acc.max(2, keepdims=True); acc = np.where(k > .6, acc*(.6+.4*(1-np.exp((.6-k)/.4)))/np.maximum(k, 1e-6), acc)   # same roll-off as the shader
     Image.fromarray((np.clip(acc, 0, 1)**(1/2.2)*255+.5).astype('uint8')).save(f'{A}/hero-{shape}.jpg', quality=92, subsampling=0)
-    Image.open(f'{raw}/h-{shape}-depth.png').convert('RGB').save(f'{H}/{shape}-depth.webp', quality=70, method=6)
+    Image.open(f'{raw}/h-{shape}-depth.png').convert('RGB').filter(ImageFilter.GaussianBlur(18)).save(f'{H}/{shape}-depth.webp', quality=70, method=6)
 N = {'c-rear':('corvane-rear',1760,990),'c-side':('corvane-side',1920,806),'c-front':('corvane-front',1600,900),'c-detail':('corvane-detail',960,1200),
      'f-wide':('serac-wide',1760,990),'f-detail':('serac-detail',960,1200),'f-gown':('serac-gown',1000,1250),'f-bag':('serac-bag',960,1200),
      't-wide':('lowfire-wide',1760,990),'t-tall':('lowfire-tall',1100,1540),'t-plate':('lowfire-plate',960,960),'tower':('tower',1280,1600)}

@@ -27,7 +27,7 @@ export function Approach() {
     <LazyMotion features={domAnimation} strict>
       <section className="bg-coal" aria-labelledby="approach-h">
         <div ref={ref} className="gutter md:grid md:grid-cols-12">
-          <div className="sticky top-0 z-10 flex h-[46svh] items-end bg-coal pb-4 pt-20 md:col-span-6 md:h-svh md:items-center md:pb-0">
+          <div className="sticky top-0 z-10 flex h-[46svh] items-end bg-coal pb-4 pt-20 md:col-span-6 md:h-[min(100svh,54rem)] md:items-center md:pb-0">
             <svg viewBox="-34 -30 260 218" className="h-full w-full md:h-[72%]" fill="none" role="img" aria-label="The AUREX monogram being surveyed, outlined and finally built in solid gold.">
               <defs>
                 <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F0D27A" /><stop offset=".45" stopColor="#D4AF37" /><stop offset="1" stopColor="#A67C22" /></linearGradient>
@@ -48,7 +48,7 @@ export function Approach() {
             <h2 id="approach-h" className="sr-only">Our approach</h2>
             <ol>
               {stages.map((s) => (
-                <li key={s.title} className="flex min-h-[52svh] flex-col justify-center py-10 md:min-h-svh">
+                <li key={s.title} className="flex min-h-[52svh] flex-col justify-center py-10 md:min-h-[min(100svh,54rem)]">
                   <h3 className="display text-[clamp(2.75rem,5.6vw,6rem)]" data-reveal="rise">{s.title}</h3>
                   <p className="lead mt-6 max-w-[34ch] text-paper/80" data-reveal="rise">{s.body}</p>
                 </li>

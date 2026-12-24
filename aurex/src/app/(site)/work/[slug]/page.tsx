@@ -98,5 +98,5 @@ export default async function Case({ params }: Props) {
 
 function light(hex: string) {
   const n = parseInt(hex.slice(1), 16);
-  return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 120;
+  return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 100;
 }

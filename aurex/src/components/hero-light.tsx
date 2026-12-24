@@ -18,6 +18,7 @@ uniform sampler2D t0,t1,t2,t3,t4,td;uniform float w[5];uniform vec2 o,s,m;
 vec3 L(sampler2D t,vec2 u){return pow(texture2D(t,u).rgb,vec3(2.2));}
 void main(){vec2 u=o+v*s;float d=texture2D(td,u).r;u+=m*(d-.7);d=texture2D(td,u).r;u=clamp(o+v*s+m*(d-.7),.001,.999);
 vec3 c=L(t0,u)*w[0]+L(t1,u)*w[1]+L(t2,u)*w[2]+L(t3,u)*w[3]+L(t4,u)*w[4];
+float k=max(c.r,max(c.g,c.b));if(k>.6)c*=(.6+.4*(1.-exp((.6-k)/.4)))/k; // roll off highlights without shifting hue
 c=pow(c,vec3(1./2.2));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}`;
 
 const load = (src: string) =>
@@ -42,7 +43,18 @@ export function HeroLight() {
     let raf = 0;
     let stop = () => {};
 
+    // Without a real GPU the browser would draw this on the CPU and the page would
+    // stutter, so those visitors keep the still image.
+    const opts: WebGLContextAttributes = { alpha: false, antialias: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true };
+
     const start = async () => {
+      const probe = document.createElement("canvas").getContext("webgl", opts);
+      if (!probe) return;
+      // Not every browser reports software rendering as a caveat, so check the name too.
+      const info = probe.getExtension("WEBGL_debug_renderer_info");
+      const gpu = String(probe.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : probe.RENDERER));
+      probe.getExtension("WEBGL_lose_context")?.loseContext();
+      if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu)) return;
       const tall = window.matchMedia("(max-aspect-ratio: 1/1)").matches;
       const shape = tall ? "tall" : "wide";
       let imgs: HTMLImageElement[];
@@ -52,7 +64,7 @@ export function HeroLight() {
         return;
       }
       if (dead) return;
-      const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+      const gl = canvas.getContext("webgl", opts);
       if (!gl) return;
 
       const shader = (type: number, src: string) => {
@@ -100,6 +112,7 @@ export function HeroLight() {
       ro.observe(canvas.parentElement!);
       size();
 
+      let frames = 0, spent = 0;
       let tx = 0, ty = 0, x = 0, y = 0, shown = true, t = 0, last = 0;
       const move = (e: PointerEvent) => {
         if (e.pointerType === "touch") return;
@@ -111,6 +124,16 @@ export function HeroLight() {
       const frame = (now: number) => {
         raf = 0;
         if (dead || !shown || document.hidden) return;
+        // Same rule for hardware that turns out to be too slow: average every 40 frames.
+        spent += Math.min(now - last, 1000);
+        if (++frames === 40) {
+          if (spent / frames > 36) {
+            dead = true;
+            delete canvas.dataset.live;
+            return;
+          }
+          frames = spent = 0;
+        }
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
         t += dt;
@@ -123,13 +146,13 @@ export function HeroLight() {
         const ramp = Math.min(t / 1.5, 1);
         const w = [
           REST[0] * (1 - 0.28 * Math.max(x, 0) - 0.45 * out),
-          REST[1] * (1 + 0.95 * x),
+          REST[1] * (1 + 0.6 * x),
           REST[2] + ramp * 1.3 * bump(c - 3.6),
           REST[3] + ramp * 2.4 * bump(c - 2.3),
           REST[4] + ramp * 0.8 * bump(c - 1) + 0.9 * out,
         ];
         gl.uniform1fv(uW, w.map((n) => Math.max(n, 0)));
-        gl.uniform2f(uM, x * 0.016, y * 0.007 - out * 0.03);
+        gl.uniform2f(uM, x * 0.004, y * 0.002 - out * 0.012);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         canvas.dataset.live = "";
         raf = requestAnimationFrame(frame);
@@ -137,6 +160,7 @@ export function HeroLight() {
       const wake = () => {
         if (raf || dead) return;
         last = performance.now();
+        frames = spent = 0;
         raf = requestAnimationFrame(frame);
       };
       const io = new IntersectionObserver(([e]) => {
