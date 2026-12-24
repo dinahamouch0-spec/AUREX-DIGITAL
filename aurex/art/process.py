@@ -7,7 +7,7 @@ A = f'{out}/src/assets'; H = f'{out}/public/hero'; os.makedirs(A, exist_ok=True)
 def grade(im):
     """AgX lets bright gold drift to cream. Pull the highlights back to the brand hue."""
     c = np.asarray(im)/255.; l = c.mean(2, keepdims=True); t = np.clip((l-.3)/.6, 0, 1); t = t*t*(3-2*t)
-    return Image.fromarray((c*(1-t*(1-np.array([.98,.80,.46])))*255+.5).astype('uint8'))
+    return Image.fromarray((c*(1-t*(1-np.array([.99,.87,.52])))*255+.5).astype('uint8'))
 REST = {'key': 1, 'rim': .75, 'near': .55, 'mid': .6, 'far': .7}   # keep in step with hero-light.tsx
 for shape in ('wide', 'tall'):
     acc = 0
