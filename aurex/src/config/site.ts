@@ -9,7 +9,8 @@ export const site = {
   url: clean(process.env.NEXT_PUBLIC_SITE_URL)?.replace(/\/+$/, "") ?? null,
   contact: {
     email: clean(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
-    whatsapp: clean(process.env.NEXT_PUBLIC_WHATSAPP)?.replace(/\D/g, "") || null,
+    /** Inquiries open a chat with this number. International format, digits only. */
+    whatsapp: (clean(process.env.NEXT_PUBLIC_WHATSAPP) ?? "96176906738").replace(/\D/g, ""),
     instagram: clean(process.env.NEXT_PUBLIC_INSTAGRAM_URL),
   },
 };

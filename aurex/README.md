@@ -22,11 +22,10 @@ Copy `.env.example` to `.env.local`, or set the same variables on your host. `NE
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, social cards | No canonical or sitemap entries |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Shown in contact and footer | Hidden |
-| `NEXT_PUBLIC_WHATSAPP` | Digits only, international format | Hidden |
+| `NEXT_PUBLIC_WHATSAPP` | Digits only. Inquiries open a chat with this number | Uses the number in `src/config/site.ts` |
 | `NEXT_PUBLIC_INSTAGRAM_URL` | Shown in contact and footer | Hidden |
-| `INQUIRY_WEBHOOK_URL` | Server only. Receives inquiries as JSON | The form says nothing was sent and offers a copy of the brief |
 
-The form shows a thank-you only after the webhook answers with a 2xx status. The built-in rate limit is per server instance, so add a platform limit if spam becomes a problem.
+The inquiry form checks the answers, then opens WhatsApp with the message already written. The visitor presses send there, so the site never claims a message was delivered. Nothing typed in the form is stored.
 
 This folder is self-contained. When deploying from this repository, set the project root to `aurex/`. The `netlify.toml` at the repository root belongs to a different project.
 
