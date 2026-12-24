@@ -23,7 +23,7 @@ export const viewport: Viewport = { themeColor: "#080808", colorScheme: "dark" }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={aurex.variable} data-scroll-behavior="smooth">
+    <html lang="en" className={aurex.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

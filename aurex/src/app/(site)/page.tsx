@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { About } from "@/components/about";
 import { Approach } from "@/components/approach";
 import { Hero } from "@/components/hero";
+import { Intro } from "@/components/intro";
 import { Pricing } from "@/components/pricing";
 import { Services } from "@/components/services";
 import { Start } from "@/components/start";
@@ -31,6 +32,7 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <Intro />
       <Hero />
       <Work />
       <Services />
