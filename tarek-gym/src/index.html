@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarek Gym | نادي طارق</title>
+<meta name="description" content="Tarek Gym في بريقع، النبطية. اشتراك شهري 30$، تدريب شخصي ابتداءً من 10$ للجلسة، وعلاج فيزيائي مع حسين مراد بـ30$ للجلسة.">
+<meta property="og:title" content="Tarek Gym | نعيش لنرفع">
+<meta property="og:description" content="اشتراك النادي، التدريب الشخصي والعلاج الفيزيائي في بريقع، النبطية.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.jpg">
+<meta name="theme-color" content="#1b1a1c">
+<link rel="icon" href="{{favicon}}">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ExerciseGym","name":"Tarek Gym","slogan":"We Live To Lift","telephone":"+9613653718","address":{"@type":"PostalAddress","streetAddress":"Braiqaa main road","addressLocality":"Nabatieh","addressCountry":"LB"},"sameAs":["https://www.instagram.com/tarek_gym_"]}</script>
+<style>{{css}}</style>
+</head>
+<body>
+<a class="skip" href="#shop" data-en="Skip to the shop">إلى المتجر</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="fig" viewBox="130 85 570 530"><path class="d" fill-rule="evenodd" d="{{dark}}"/><path class="a" fill-rule="evenodd" d="{{amber}}"/></symbol>
+  <symbol id="word" viewBox="252 620 216 98"><path class="d" fill-rule="evenodd" d="{{tarek}}"/><path class="a" fill-rule="evenodd" d="{{gym}}"/></symbol>
+  <symbol id="i-bar" viewBox="0 0 28 28"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M2 14h24M7 6v16M11.5 9v10M21 6v16M16.5 9v10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 8h18M3 16h18"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#home" aria-label="Tarek Gym"><svg class="f"><use href="#fig"/></svg><svg class="w"><use href="#word"/></svg></a>
+  <nav id="nav" popover aria-label="القائمة" data-en-aria-label="Main menu">
+    <a href="#shop" data-en="Shop">المتجر</a>
+    <a href="#plan" data-en="Plan your month">خطّط شهرك</a>
+    <a href="#physio" data-en="Physiotherapy">العلاج الفيزيائي</a>
+    <a href="#coaches" data-en="Coaches">المدرّبون</a>
+    <a href="#visit" data-en="Visit us">زورونا</a>
+  </nav>
+  <button id="lang" class="ghost" type="button" lang="en">English</button>
+  <button id="open-cart" class="cartbtn" type="button" aria-label="السلة" data-en-aria-label="Cart"><svg><use href="#i-bar"/></svg><b id="count">0</b></button>
+  <button id="menu" class="ghost burger" type="button" popovertarget="nav" aria-label="القائمة" data-en-aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+</header>
+
+<main id="home">
+<section class="hero" id="hero">
+  <div class="field" aria-hidden="true"></div>
+  <img class="poster" src="{{plate-barbell}}" alt="" hidden>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="say">
+    <h1 data-en="We live to lift">نعيش لنرفع</h1>
+    <p data-en="Your gym in Braiqaa, Nabatieh. Train on your own, train with a coach, or recover with a physiotherapist, all under one roof.">ناديك في بريقع، النبطية. تمرّن وحدك، أو مع مدرّب، أو تعافَ مع معالج فيزيائي، والكل تحت سقف واحد.</p>
+    <div class="row">
+      <button class="btn amber" type="button" data-add="gym" data-en="Join for $30 a month">اشترك بـ30$ بالشهر</button>
+      <a class="btn line" href="#coaches" data-en="Book a session">احجز جلسة</a>
+    </div>
+  </div>
+</section>
+
+<section class="shop" id="shop">
+  <div class="wrap">
+    <div class="head"><h2 data-en="Load your bar">حمّل البار</h2>
+    <p data-en="Every service is a plate, and its price is its weight. Add what you need and send the order in one go.">كل خدمة قرص، ووزنه هو سعره. ضيف اللي بدك ياه وابعت طلبك دفعة وحدة.</p></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="plan" id="plan">
+  <div class="wrap">
+    <div class="head"><h2 data-en="Plan your month">خطّط شهرك</h2>
+    <p data-en="Pick your rhythm and see what four weeks add up to.">اختار إيقاعك وشوف قدّيش بيطلع الشهر، على حساب أربع أسابيع.</p></div>
+    <div class="rig"><div class="bar big" id="plan-bar"></div>
+      <output class="sum" id="plan-sum" for="p-gym p-hussein p-abbas p-physio"><bdi id="plan-total">$0</bdi><span data-en="a month">بالشهر</span></output></div>
+    <div class="dials">
+      <label class="dial sw"><span data-en="Gym membership">اشتراك النادي</span><input type="checkbox" role="switch" id="p-gym" checked></label>
+      <div class="dial"><span id="l1" data-en="Hussein, sessions a week">حسين، جلسات بالأسبوع</span><div class="step" data-plan="hussein" aria-labelledby="l1" role="group"></div></div>
+      <div class="dial"><span id="l2" data-en="Abbas, sessions a week">عباس، جلسات بالأسبوع</span><div class="step" data-plan="abbas" aria-labelledby="l2" role="group"></div></div>
+      <div class="dial"><span id="l3" data-en="Physio, sessions a month">علاج فيزيائي، جلسات بالشهر</span><div class="step" data-plan="physio" aria-labelledby="l3" role="group"></div></div>
+    </div>
+    <button class="btn amber" id="plan-add" type="button" data-en="Put this plan in the cart">حط هالخطة بالسلة</button>
+  </div>
+</section>
+
+<section class="physio" id="physio">
+  <svg class="ghostfig" aria-hidden="true"><use href="#fig"/></svg>
+  <div class="wrap">
+    <div class="head"><h2 data-en="Where does it hurt?">وين الوجع؟</h2>
+    <p data-en="Pick the area and it goes with your booking, so Hussein Mourad knows what to expect before you walk in.">اختار المكان وبيوصل مع حجزك، ليكون حسين مراد عارف شو ناطره قبل ما توصل.</p></div>
+    <div class="areas" id="areas" role="group" aria-label="مكان الوجع" data-en-aria-label="Pain area"></div>
+    <div class="ask"><p id="area-say" aria-live="polite"></p><button class="btn ink" type="button" data-add="physio" data-en="Book physiotherapy, $30 a session">احجز علاج فيزيائي، 30$ للجلسة</button></div>
+    <p class="fine" data-en="Severe pain, numbness or a recent accident? See a doctor or the emergency room first.">وجع قوي، خدر، أو حادث جديد؟ راجع الطبيب أو الطوارئ أولاً.</p>
+  </div>
+</section>
+
+<section class="coaches" id="coaches">
+  <div class="wrap">
+    <h2 data-en="Who you train with">مين رح يدرّبك</h2>
+    <article class="coach one">
+      <div class="disc"><img src="{{hussein}}" width="900" height="900" loading="lazy" alt="حسين مراد" data-en-alt="Hussein Mourad"></div>
+      <div class="bio">
+        <h3 data-en="Hussein Mourad">حسين مراد</h3>
+        <p class="lead" data-en="Physiotherapist, personal trainer and football player.">معالج فيزيائي، مدرّب شخصي ولاعب كرة قدم.</p>
+        <p data-en="The same person who treats the injury can coach you back under the bar. Book him for recovery, for training, or for both.">نفس الشخص اللي بيعالج الإصابة فيه يرجّعك للحديد. احجز معه للعلاج، للتدريب، أو للاثنين.</p>
+        <div class="offers">
+          <button type="button" data-add="physio"><span data-en="Physiotherapy">علاج فيزيائي</span><bdi>$30</bdi><small data-en="per session, add to cart">للجلسة، أضف للسلة</small></button>
+          <button type="button" data-add="hussein"><span data-en="Personal training">تدريب شخصي</span><bdi>$15</bdi><small data-en="per session, add to cart">للجلسة، أضف للسلة</small></button>
+        </div>
+        <a class="link" href="https://www.instagram.com/_hussein_mourad" target="_blank" rel="noopener"><bdi>@_hussein_mourad</bdi></a>
+      </div>
+    </article>
+    <article class="coach two">
+      <div class="bio">
+        <h3 data-en="Abbas Hojeij">عباس حجيج</h3>
+        <p class="lead" data-en="Personal training, one on one.">تدريب شخصي، واحد لواحد.</p>
+        <p data-en="Ten dollars a session: the lightest plate on the rack, and an easy way to start with a coach beside you.">عشر دولارات للجلسة: أخف قرص على الرف، وأسهل بداية مع مدرّب حدّك.</p>
+        <div class="offers"><button type="button" data-add="abbas"><span data-en="Personal training">تدريب شخصي</span><bdi>$10</bdi><small data-en="per session, add to cart">للجلسة، أضف للسلة</small></button></div>
+      </div>
+      <div class="disc art" aria-hidden="true"><svg><use href="#fig"/></svg></div>
+    </article>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <h2 data-en="From cart to gym floor">من السلة للنادي</h2>
+    <ol>
+      <li><h3 data-en="Load">حمّل</h3><p data-en="Add your membership and sessions, and choose the days that suit you.">ضيف الاشتراك والجلسات، واختار الأيام اللي بتناسبك.</p></li>
+      <li><h3 data-en="Send">ابعت</h3><p data-en="Your order opens in WhatsApp, written and ready. You press send.">طلبك بيفتح على واتساب مكتوب وجاهز، وأنت بتكبس إرسال.</p></li>
+      <li><h3 data-en="Lift">ارفع</h3><p data-en="The gym confirms your times and how to pay. Nothing is charged on this site.">النادي بيأكّد معك المواعيد وطريقة الدفع. ما في أي دفع على الموقع.</p></li>
+    </ol>
+    <div class="faq">
+      <details><summary data-en="Can I mix coaches and services in one order?">فيني اطلب أكتر من خدمة ومدرّب سوا؟</summary><p data-en="Yes. Add any combination to the cart and it goes to the gym as a single order.">أكيد. ضيف اللي بدك ياه عالسلة وبيوصل للنادي كطلب واحد.</p></details>
+      <details><summary data-en="Are my session times confirmed when I order?">موعدي بيتأكّد بمجرّد ما اطلب؟</summary><p data-en="Not yet. You send the days and time you prefer, and the gym replies on WhatsApp with the exact appointment.">لسّا لأ. بتبعت الأيام والوقت المفضّل، والنادي بيردّ على واتساب بالموعد المحدّد.</p></details>
+      <details><summary data-en="Do you offer nutrition advice?">في عندكم استشارة تغذية؟</summary><p><span data-en="Yes, the gym has nutrition support. Ask about it and its price on">نعم، النادي بيقدّم متابعة غذائية. اسأل عنها وعن سعرها على</span> <a class="wa" href="#" target="_blank" rel="noopener" data-en="WhatsApp">واتساب</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="visit" id="visit">
+  <div class="wrap">
+    <img class="seal" src="{{logo-original}}" width="768" height="766" loading="lazy" alt="Tarek Gym">
+    <div>
+      <h2 data-en="Come lift with us">تعال ارفع معنا</h2>
+      <a class="tel" href="tel:+9613653718" dir="ltr">+961 3 653 718</a>
+      <p data-en="Braiqaa main road, Nabatieh, Lebanon">طريق بريقع العام، النبطية، لبنان</p>
+      <div class="row">
+        <a class="btn amber wa" href="#" target="_blank" rel="noopener" data-en="Message on WhatsApp">راسلنا على واتساب</a>
+        <a class="btn line" href="https://www.google.com/maps/search/?api=1&amp;query=Tarek+Gym+Braiqaa+Nabatieh+Lebanon" target="_blank" rel="noopener" data-en="Find on the map">شوف الخريطة</a>
+        <a class="btn line" href="https://www.instagram.com/tarek_gym_" target="_blank" rel="noopener" data-en="Instagram">إنستغرام</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><svg class="w" role="img" aria-label="Tarek Gym"><use href="#word"/></svg><span>© <span id="year">2026</span> Tarek Gym</span><a href="#home" data-en="Back to top">لفوق</a></div></footer>
+
+<dialog id="cart" aria-labelledby="cart-h">
+  <div class="sheet">
+    <div class="chead"><h2 id="cart-h" data-en="Your bar">البار تبعك</h2><button class="ghost" id="close-cart" type="button" aria-label="إغلاق" data-en-aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+    <div class="bar" id="cart-bar"></div>
+    <div id="empty"><p data-en="The bar is empty. Start with a membership, or go straight to a session.">البار فاضي. بلّش بالاشتراك، أو روح دغري على جلسة.</p><button class="btn amber" type="button" data-add="gym" data-en="Add membership, $30">أضف الاشتراك، 30$</button></div>
+    <ul id="lines"></ul>
+    <form id="order" novalidate>
+      <fieldset id="f-days"><legend data-en="Days that suit you">الأيام اللي بتناسبك</legend><div class="chips" id="days"></div></fieldset>
+      <fieldset id="f-time"><legend data-en="Preferred time">الوقت المفضّل</legend><div class="chips" id="times"></div></fieldset>
+      <div class="field2"><label for="o-name" data-en="Your name">اسمك</label><input id="o-name" name="name" autocomplete="name" aria-describedby="e-name"><small class="err" id="e-name"></small></div>
+      <div class="field2"><label for="o-phone" data-en="Phone number">رقم هاتفك</label><input id="o-phone" name="tel" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" aria-describedby="e-phone"><small class="err" id="e-phone"></small></div>
+      <div class="field2"><label for="o-note" data-en="Anything we should know? (optional)">شي لازم نعرفه؟ (اختياري)</label><textarea id="o-note" rows="2"></textarea></div>
+      <div class="pay"><span data-en="Total">المجموع</span><bdi id="total">$0</bdi></div>
+      <a class="btn amber full" id="send" href="#" target="_blank" rel="noopener" data-en="Send order on WhatsApp">ابعت الطلب على واتساب</a>
+      <p class="fine" data-en="You pay at the gym, not here.">الدفع بالنادي، مش هون.</p>
+    </form>
+    <div id="sent" hidden tabindex="-1">
+      <h3 data-en="One step left">بقي خطوة وحدة</h3>
+      <p data-en="Press send in WhatsApp so the order reaches the gym. If WhatsApp did not open, copy the order and send it to:">اكبس إرسال بواتساب ليوصل طلبك للنادي. إذا ما فتح واتساب، انسخ الطلب وابعته على:</p>
+      <a class="tel" href="tel:+9613653718" dir="ltr">+961 3 653 718</a>
+      <pre id="msg"></pre>
+      <div class="row"><button class="btn amber" id="copy" type="button" data-en="Copy the order">انسخ الطلب</button><button class="btn line" id="edit" type="button" data-en="Edit the order">عدّل الطلب</button><button class="btn line" id="done" type="button" data-en="I sent it, empty the cart">بعتّه، فضّي السلة</button></div>
+    </div>
+  </div>
+</dialog>
+<div id="toast" role="status" popover="manual"><span></span><button type="button" id="undo" data-en="Undo">تراجع</button></div>
+
+<script type="module">{{app}}</script>
+<script type="module">{{stage}}</script>
+</body>
+</html>

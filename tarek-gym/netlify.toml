@@ -1,0 +1,4 @@
+# Netlify: set "Base directory" to tarek-gym. dist/ is committed and self-contained, so nothing needs building.
+[build]
+  publish = "dist"
+  command = "echo prebuilt"
