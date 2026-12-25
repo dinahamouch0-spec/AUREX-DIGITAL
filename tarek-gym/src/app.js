@@ -1,252 +1,239 @@
-import { GYM, ITEMS, AREAS } from './data.js';
+import { GYM, SERVICES, PRODUCTS, CATS, AREAS, SLOTS, SAMPLE_SHOP } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const money = (n) => '$' + n.toLocaleString('en-US');
-const item = (id) => ITEMS.find((i) => i.id === id);
-const MAX = 40;
+const IMG = window.IMG, usd = (n) => '$' + n.toLocaleString('en-US');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const ALL = [...SERVICES, ...PRODUCTS], find = (id) => ALL.find((x) => x.id === id);
+const ic = (n) => `<svg class="ic" aria-hidden="true"><use href="#${n}"/></svg>`;
 
-const DAYS = [['mon', 'الاثنين', 'Mon'], ['tue', 'الثلاثاء', 'Tue'], ['wed', 'الأربعاء', 'Wed'], ['thu', 'الخميس', 'Thu'], ['fri', 'الجمعة', 'Fri'], ['sat', 'السبت', 'Sat'], ['sun', 'الأحد', 'Sun']];
-const TIMES = [['am', 'الصبح', 'Morning'], ['pm', 'بعد الظهر', 'Afternoon'], ['eve', 'المسا', 'Evening']];
-const SAY = {
-  ar: {
-    per: (u) => 'لكل ' + u, add: 'أضف للسلة', in: (n) => `بالسلة: ${n}`, less: 'أقل', more: 'أكثر', remove: 'شيل',
-    added: (n) => `انضاف: ${n}`, removed: (n) => `انشال: ${n}`, planned: 'خطتك صارت بالسلة', emptied: 'السلة فضيت', copied: 'انسخ الطلب', nocopy: 'ما زبط النسخ. حدّد النص وانسخه.',
-    noarea: 'ما اخترت مكان بعد. فيك تحجز وتحكي التفاصيل بالجلسة.', area: (a) => `رح نبعت مع الحجز: ${a}.`,
-    name: 'اكتب اسمك لنعرف مين عم يحجز.', phone: 'اكتب رقم صحيح، مثلاً 03 123 456.',
-    msg: { hi: 'مرحبا Tarek Gym، بدي احجز:', total: 'المجموع', days: 'الأيام', time: 'الوقت', area: 'مكان الوجع', name: 'الاسم', phone: 'الهاتف', note: 'ملاحظة' },
-    ask: 'مرحبا Tarek Gym، عندي سؤال:', bar: (t) => `البار محمّل بـ${t}`, sep: '، ',
+/* State lives in this browser, so a refresh never loses the cart */
+const KEY = 'tarek-gym-v2';
+let st = { lang: 'ar', cart: [], areas: [], orders: [], day: '', slot: 2, coach: 'hussein', name: '', phone: '' };
+try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* private mode: works, just forgets */ }
+st.cart = st.cart.filter((l) => find(l.id) && l.n > 0);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* same */ } };
+const L = (ar, en) => (st.lang === 'ar' ? ar : en);
+const T = (o) => o[st.lang];
+const pair = (p) => p[st.lang === 'ar' ? 0 : 1];
+
+/* Dates: the next seven days, in local time */
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const week = () => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i + 1); return d; });
+const fmt = (s, o) => { const [y, m, d] = s.split('-'); return new Intl.DateTimeFormat(L('ar-LB-u-nu-latn', 'en-GB'), o).format(new Date(y, m - 1, d, 12)); };
+const longDay = (s) => fmt(s, { weekday: 'long', day: 'numeric', month: 'long' });
+
+/* Cart */
+const price = (l) => find(l.id).optPrice?.[l.opt] ?? find(l.id).price;
+const total = (c) => c.reduce((a, l) => a + price(l) * l.n, 0);
+const count = () => st.cart.reduce((a, l) => a + l.n, 0);
+const title = (x) => T(x) + (x.coach ? L(' مع ', ' with ') + T(x.coach) : '');
+const ltr = (x) => `\u2066${x}\u2069`; // keeps '10 kg' and '$90' in order inside Arabic
+const detail = (l) => [l.opt && ltr(l.opt), l.day && longDay(l.day), l.day && pair(SLOTS[l.slot])].filter(Boolean).join(L('، ', ', '));
+const same = (a, b) => a.id === b.id && a.opt === b.opt && a.day === b.day && a.slot === b.slot;
+function add(line, open = true) {
+  const hit = st.cart.find((l) => same(l, line));
+  if (hit && line.day) { toast(L('هالموعد موجود بالسلة', 'That session is already in your cart')); return; }
+  if (hit) hit.n = Math.min(20, hit.n + line.n); else st.cart.push(line);
+  drawCart();
+  if (open) openCart(); else toast(L('انضاف للسلة', 'Added to cart'));
+}
+const lineHTML = (l, i) => { const x = find(l.id); return `<div class="line"><img src="${IMG[x.img]}" alt=""><div><b>${title(x)}</b><small>${detail(l) || (x.per ? T(x.per) : '')}</small>
+  <div class="ctl">${l.day ? '' : `<span class="step"><button type="button" data-n="-1" data-i="${i}" id="l${i}" aria-label="${L('أقل', 'Less')}">−</button><output>${l.n}</output><button type="button" data-n="1" data-i="${i}" id="m${i}" aria-label="${L('أكثر', 'More')}">+</button></span>`}<button type="button" class="rm" data-rm="${i}">${L('شيل', 'Remove')}</button></div></div><strong>${usd(price(l) * l.n)}</strong></div>`; };
+function drawCart() {
+  const focus = document.activeElement?.id, n = count();
+  $('#count').textContent = n; $('#count').hidden = !n;
+  $('#lines').innerHTML = n ? st.cart.map(lineHTML).join('') : `<p class="empty">${L('سلتك فاضية. احجز جلسة، اشترك، أو شوف المتجر.', 'Your cart is empty. Book a session, join, or browse the shop.')}</p>`;
+  $('#cfoot').innerHTML = n ? `<div class="sum"><span>${L('المجموع', 'Total')}</span><b>${usd(total(st.cart))}</b></div><a class="btn full" href="#/checkout">${L('كمّل الطلب', 'Checkout')}</a>` : `<a class="btn full" href="#/shop">${L('للمتجر', 'Go to the shop')}</a>`;
+  if (/^[lm]\d+$/.test(focus)) document.getElementById(focus)?.focus();
+  save();
+  if (route() === 'checkout') drawSummary();
+}
+function openCart() { if (!$('#cart').open) $('#cart').showModal(); }
+let timer;
+function toast(text) {
+  const t = $('#toast');
+  if (t.matches(':popover-open')) t.hidePopover();
+  ($('#cart').open ? $('#cart') : document.body).append(t);
+  t.textContent = text; t.showPopover();
+  clearTimeout(timer); timer = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), 2800);
+}
+
+/* Home sections */
+const card = (p) => `<a class="good" href="#/p/${p.id}"><span class="pic"><img src="${IMG[p.img]}" alt="" loading="lazy" width="720" height="800"></span><span class="meta"><b>${T(p)}</b><span>${p.optPrice ? L('من ', 'from ') : ''}<strong><bdi>${usd(p.price)}</bdi></strong></span></span></a>`;
+function drawHome() {
+  const words = [L('نعيش لنرفع', 'We live to lift'), L('التزام', 'Discipline'), L('قوة', 'Strength'), L('بلا أعذار', 'No excuses'), L('تدريب شخصي', 'Personal training'), L('علاج فيزيائي', 'Physiotherapy')];
+  $('#tape').innerHTML = [0, 1, 2, 3].map(() => `<span>${words.map((w) => `<b>${w}</b><svg><use href="#fig"/></svg>`).join('')}</span>`).join('');
+  $('#programs').innerHTML = SERVICES.map((s) => `<button type="button" class="prog" ${s.kind === 'member' ? 'data-join' : `data-pick="${s.id}"`}><img src="${IMG[s.img]}" alt="" loading="lazy"><span class="arrow">${ic('go')}</span><span class="cap"><b>${T(s)}</b>${s.coach ? `<i>${L('مع ', 'with ')}${T(s.coach)}</i>` : ''}<span>${T(s.text)}</span><strong>${usd(s.price)} <small>${T(s.per)}</small></strong></span></button>`).join('');
+  $('#featured').innerHTML = PRODUCTS.slice(0, 4).map(card).join('');
+  drawBook(); drawAreas(); drawPlans();
+}
+function drawBook() {
+  const days = week().map(iso);
+  if (!days.includes(st.day)) st.day = days[0];
+  $('#days').innerHTML = days.map((d) => `<button type="button" id="d-${d}" data-day="${d}" aria-pressed="${d === st.day}"><b>${fmt(d, { weekday: 'long' })}</b><small>${fmt(d, { day: 'numeric', month: 'short' })}</small></button>`).join('');
+  $('#slots').innerHTML = SLOTS.map((s, i) => `<button type="button" id="s-${i}" data-slot="${i}" aria-pressed="${i === st.slot}">${pair(s)}</button>`).join('');
+  $('#classes').innerHTML = SERVICES.filter((s) => s.kind === 'session').map((s) => {
+    const on = st.cart.some((l) => same(l, { id: s.id, day: st.day, slot: st.slot }));
+    return `<article class="class" id="c-${s.id}"><div class="when"><b>${pair(SLOTS[st.slot])}</b><span>${usd(s.price)}</span></div><h3>${T(s)}</h3><p>${T(s.text)}</p><div class="who"><img src="${IMG[s.face]}" alt=""><span><small>${L('مع', 'with')}</small>${T(s.coach)}</span></div><button type="button" class="btn ${on ? 'dark' : ''}" data-book="${s.id}">${on ? L('بالسلة', 'In your cart') : L('احجز مكانك', 'Secure spot')}</button></article>`;
+  }).join('');
+  save();
+}
+function drawAreas() { $('#areas').innerHTML = AREAS.map((a, i) => `<button type="button" id="a-${i}" data-area="${i}" aria-pressed="${st.areas.includes(i)}">${pair(a)}</button>`).join(''); save(); }
+function drawPlans() {
+  $$('#seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.coach === st.coach));
+  const g = find('gym'), c = find(st.coach), p = find('physio');
+  const plan = (cls, s, tag, list, btn) => `<article class="planc ${cls}">${tag ? `<span class="tag">${tag}</span>` : ''}<h3>${T(s)}</h3><p class="amount"><b>${usd(s.price)}</b> <span>${T(s.per)}</span></p><ul>${list.map((x) => `<li>${x}</li>`).join('')}</ul>${btn}</article>`;
+  const pick = (id, k) => `<button type="button" class="btn ${k}" data-pick="${id}">${L('اختار موعد', 'Choose a time')}</button>`;
+  $('#plans').innerHTML = plan('', c, '', [L('مع ', 'With ') + T(c.coach), L('واحد لواحد', 'One on one'), L('بتختار اليوم والفترة', 'You choose the day and time')], pick(c.id, 'dark'))
+    + plan('main', g, L('الأساس', 'Start here'), [L('دخول النادي شهر كامل', 'A full month of gym access'), L('بتتمرّن على راحتك', 'Train at your own pace'), L('فيك تضيف جلسات مدرّب', 'Add coached sessions any time'), L('الدفع بالنادي', 'Pay at the gym')], `<button type="button" class="btn" data-join>${L('اشترك', 'Join')}</button>`)
+    + plan('gold', p, '', [L('مع ', 'With ') + T(p.coach), L('للإصابات والأوجاع', 'For injuries and pain'), L('متابعة للرجعة للتمرين', 'Guidance back into training')], pick('physio', ''));
+}
+
+/* Pages: #/shop, #/p/<id>, #/checkout, #/orders, #/done/<no>. Anything else is the home page. */
+const route = () => (location.hash.match(/^#\/(\w+)/) || [])[1] || '';
+let filter = { cat: '', q: '', sort: '' };
+const sample = () => (SAMPLE_SHOP ? `<p class="note">${L('منتجات وأسعار تجريبية لعرض المتجر.', 'Sample products and prices, for preview.')}</p>` : '');
+function grid() {
+  const q = filter.q.trim().toLowerCase();
+  const list = PRODUCTS.filter((p) => (!filter.cat || p.cat === filter.cat) && (!q || (p.ar + ' ' + p.en).toLowerCase().includes(q)));
+  if (filter.sort) list.sort((a, b) => (a.price - b.price) * (filter.sort === 'up' ? 1 : -1));
+  $('#grid').innerHTML = list.map(card).join('') || `<p class="empty">${L('ما لقينا شي بهالاسم. جرّب كلمة تانية.', 'Nothing matches. Try another word.')}</p>`;
+  $$('#cats button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === filter.cat));
+}
+const PAGES = {
+  shop() {
+    $('#view').innerHTML = `<div class="head"><h1><span class="script">${L('تجهّز من', 'Gear up at')}</span><span>${L('متجر النادي', 'The gym shop')}</span></h1>${sample()}</div>
+      <div class="tools"><div class="chips" id="cats"><button type="button" data-cat="">${L('الكل', 'All')}</button>${Object.entries(CATS).map(([k, c]) => `<button type="button" data-cat="${k}">${T(c)}</button>`).join('')}</div>
+      <input id="q" type="search" value="${esc(filter.q)}" placeholder="${L('دوّر على منتج', 'Search products')}" aria-label="${L('بحث', 'Search')}"><select id="sort" aria-label="${L('ترتيب', 'Sort')}"><option value="">${L('الترتيب: المختارات', 'Sort: featured')}</option><option value="up">${L('الأرخص أولاً', 'Price, low to high')}</option><option value="down">${L('الأغلى أولاً', 'Price, high to low')}</option></select></div><div class="goods" id="grid"></div>`;
+    $('#sort').value = filter.sort; grid();
+    $('#q').oninput = (e) => { filter.q = e.target.value; grid(); };
+    $('#sort').onchange = (e) => { filter.sort = e.target.value; grid(); };
+    $('#cats').onclick = (e) => { const b = e.target.closest('button'); if (b) { filter.cat = b.dataset.cat; grid(); } };
   },
-  en: {
-    per: (u) => 'per ' + u, add: 'Add to cart', in: (n) => `In cart: ${n}`, less: 'Less', more: 'More', remove: 'Remove',
-    added: (n) => `Added: ${n}`, removed: (n) => `Removed: ${n}`, planned: 'Your plan is in the cart', emptied: 'Cart emptied', copied: 'Order copied', nocopy: 'Copying failed. Select the text and copy it.',
-    noarea: 'No area picked yet. You can book and explain at the session.', area: (a) => `Going with your booking: ${a}.`,
-    name: 'Add your name so we know who is booking.', phone: 'Enter a valid number, for example 03 123 456.',
-    msg: { hi: 'Hello Tarek Gym, I would like to book:', total: 'Total', days: 'Days', time: 'Time', area: 'Pain area', name: 'Name', phone: 'Phone', note: 'Note' },
-    ask: 'Hello Tarek Gym, I have a question:', bar: (t) => `Bar loaded with ${t}`, sep: ', ',
+  p(id) {
+    const p = PRODUCTS.find((x) => x.id === id);
+    if (!p) { location.replace('#/shop'); return; }
+    let opt = p.opts?.[0], n = 1;
+    $('#view').innerHTML = `<p class="crumb"><a href="#/shop">${L('المتجر', 'Shop')}</a> / ${T(CATS[p.cat])}</p><div class="pdp"><div class="frame"><img src="${IMG[p.img]}" alt="${T(p)}" width="720" height="800"></div><div><h1>${T(p)}</h1><p class="amount"><b id="pp"></b></p><p>${T(p.text)}</p>
+      ${p.opts ? `<div class="chips" id="opts" role="group" aria-label="${L('الخيار', 'Option')}">${p.opts.map((o) => `<button type="button" data-o="${o}" dir="ltr">${o}</button>`).join('')}</div>` : ''}
+      <div class="buy"><span class="step"><button type="button" data-q="-1" aria-label="${L('أقل', 'Less')}">−</button><output id="qn">1</output><button type="button" data-q="1" aria-label="${L('أكثر', 'More')}">+</button></span><button type="button" class="btn" id="buy">${L('أضف للسلة', 'Add to cart')}</button></div>
+      <ul class="facts"><li>${L('الاستلام من النادي', 'Collect at the gym')}</li><li>${L('الدفع عند الاستلام', 'Pay when you collect')}</li></ul>${sample()}</div></div>
+      <div class="head"><h2>${L('كمان ممكن يلزمك', 'You may also need')}</h2></div><div class="goods">${PRODUCTS.filter((x) => x !== p).sort((a, b) => (b.cat === p.cat) - (a.cat === p.cat)).slice(0, 4).map(card).join('')}</div>`;
+    const paint = () => { $('#pp').textContent = usd(price({ id, opt })); $('#qn').textContent = n; $$('#opts button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.o === opt)); };
+    $('.pdp').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.o) opt = b.dataset.o; if (b.dataset.q) n = Math.min(20, Math.max(1, n + +b.dataset.q)); if (b.id === 'buy') add({ id, opt, n }); paint(); };
+    paint();
+  },
+  checkout() {
+    $('#view').innerHTML = `<div class="head"><h1><span class="script">${L('آخر خطوة', 'One last step')}</span><span>${L('إتمام الطلب', 'Checkout')}</span></h1></div><div class="check"><form id="order" novalidate>
+      <fieldset><legend>${L('معلوماتك', 'Your details')}</legend>
+      <label for="o-name">${L('الاسم الكامل', 'Full name')}</label><input id="o-name" autocomplete="name" value="${esc(st.name)}" aria-describedby="e-name"><small class="err" id="e-name"></small>
+      <label for="o-phone">${L('رقم الهاتف', 'Phone number')}</label><input id="o-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="${esc(st.phone)}" placeholder="03 123 456" aria-describedby="e-phone"><small class="err" id="e-phone"></small>
+      <label for="o-note">${L('ملاحظة (اختياري)', 'Note (optional)')}</label><textarea id="o-note" rows="3"></textarea></fieldset>
+      <fieldset><legend>${L('الاستلام والدفع', 'Collection and payment')}</legend><p class="choice"><b>${L('بالنادي', 'At the gym')}</b><span>${L('بتستلم وبتدفع على طريق بريقع العام. ما في دفع أونلاين.', 'Collect and pay on the Braiqaa main road. Nothing is charged online.')}</span></p></fieldset>
+      <a class="btn full" id="send" href="#" target="_blank" rel="noopener">${L('أكّد الطلب على واتساب', 'Confirm on WhatsApp')}</a></form><aside id="osum"></aside></div>`;
+    for (const k of ['name', 'phone']) $('#o-' + k).oninput = (e) => { st[k] = e.target.value; save(); if ($('#e-' + k).textContent) valid(k); };
+    $('#order').onsubmit = (e) => { e.preventDefault(); $('#send').click(); };
+    $('#send').onclick = place;
+    drawSummary();
+  },
+  orders() {
+    $('#view').innerHTML = `<div class="head"><h1>${L('طلباتي', 'My orders')}</h1><p>${L('الطلبات اللي عملتها من هالجهاز.', 'Orders you placed from this device.')}</p></div>${st.orders.length ? st.orders.map((o) => `<article class="order"><div><b dir="ltr">${o.no}</b><small>${longDay(o.date)}</small></div><ul>${o.lines.map((l) => `<li>${title(find(l.id))}${detail(l) ? `, ${detail(l)}` : ''} × ${l.n}</li>`).join('')}</ul><strong>${usd(o.total)}</strong><a class="btn dark" href="#/done/${o.no}">${L('التفاصيل', 'Details')}</a></article>`).join('') : `<p class="empty">${L('ما في طلبات بعد.', 'No orders yet.')}</p><a class="btn" href="#/shop">${L('للمتجر', 'Go to the shop')}</a>`}`;
+  },
+  done(no) {
+    const o = st.orders.find((x) => x.no === no);
+    if (!o) { location.replace('#/orders'); return; }
+    $('#view').innerHTML = `<div class="done"><h1><span class="script">${L('بقي تكبس إرسال', 'Just press send')}</span><span>${L('طلبك جاهز', 'Your order is ready')}</span></h1><p>${L('الطلب بيوصل للنادي لما تبعت الرسالة على واتساب. إذا ما فتح، افتحه من هون أو انسخ الرسالة.', 'The gym receives your order once you send the WhatsApp message. If it did not open, open it here or copy the text.')}</p><pre id="msg">${esc(o.text)}</pre><div class="row"><a class="btn" target="_blank" rel="noopener" href="${wa(o.text)}">${L('افتح واتساب', 'Open WhatsApp')}</a><button type="button" class="btn dark" id="copy">${L('انسخ الرسالة', 'Copy message')}</button><a class="btn dark" href="#/">${L('الرئيسية', 'Home')}</a></div></div>`;
+    $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(o.text); toast(L('انتسخت الرسالة', 'Message copied')); } catch { toast(L('ما زبط النسخ. حدّد النص وانسخه.', 'Copying failed. Select the text instead.')); } };
   },
 };
-SAY.ar.copied = 'انتسخ الطلب';
-
-/* State, kept in this browser so a refresh does not lose the cart */
-const KEY = 'tarek-gym-v1';
-const fresh = () => ({ lang: 'ar', cart: {}, areas: [], days: [], time: '', plan: { gym: 1, hussein: 2, abbas: 0, physio: 1 } });
-let st = fresh();
-try {
-  const old = JSON.parse(localStorage.getItem(KEY)) || {};
-  st = { ...st, ...old, plan: { ...st.plan, ...old.plan } };
-  st.cart = Object.fromEntries(Object.entries(st.cart).filter(([k, n]) => item(k) && n > 0).map(([k, n]) => [k, Math.min(MAX, n | 0)]));
-} catch { /* private mode: the shop still works, it just forgets */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* same */ } };
-const t = () => SAY[st.lang];
-const sum = (c) => ITEMS.reduce((a, i) => a + i.price * (c[i.id] || 0), 0);
-
-/* The bar: heaviest plates go on first, like a real one */
-function drawBar(el, cart) {
-  const plates = ITEMS.flatMap((i) => Array.from({ length: cart[i.id] || 0 }, () => i.id));
-  const had = el.childElementCount - 3;
-  el.innerHTML = '<i class="rod"></i><i class="stop"></i>' + plates.map((id, n) => `<i class="pl ${id}${n >= had ? ' in' : ''}"></i>`).join('') + '<i class="cap"></i>';
-  el.setAttribute('role', 'img');
-  el.setAttribute('aria-label', t().bar(money(sum(cart))));
+function drawSummary() {
+  if (!$('#osum')) return;
+  $('#osum').innerHTML = `<h2>${L('طلبك', 'Your order')}</h2>${st.cart.map((l) => `<div class="mini"><img src="${IMG[find(l.id).img]}" alt=""><span><b>${title(find(l.id))}</b><small>${detail(l)}${l.n > 1 ? ` × ${l.n}` : ''}</small></span><strong>${usd(price(l) * l.n)}</strong></div>`).join('') || `<p class="empty">${L('السلة فاضية.', 'The cart is empty.')}</p>`}<div class="sum"><span>${L('المجموع', 'Total')}</span><b>${usd(total(st.cart))}</b></div><button type="button" class="more" data-open>${L('عدّل السلة', 'Edit cart')}</button>`;
+  $('#send').toggleAttribute('hidden', !st.cart.length);
 }
-
-/* Shop */
-function drawGrid() {
-  $('#grid').innerHTML = ITEMS.map((i) => `<article class="card ${i.id}">
-    <img src="${window.PLATES[i.id]}" alt="" width="900" height="960" loading="lazy">
-    <div><h3>${i[st.lang]}</h3><p class="price"><bdi>${money(i.price)}</bdi> <span>${t().per(i.unit[st.lang])}</span></p>
-    <div class="buy"><button class="btn" type="button" data-add="${i.id}">${t().add}</button><span class="in" data-in="${i.id}"></span></div></div></article>`).join('');
+const latin = (s) => s.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function valid(k) {
+  const v = latin($('#o-' + k).value.trim()), n = v.replace(/\D/g, '').length;
+  const ok = k === 'name' ? v.length > 1 : /^[\d\s()+-]+$/.test(v) && n >= 7 && n <= 15;
+  $('#e-' + k).textContent = ok ? '' : k === 'name' ? L('اكتب اسمك لنعرف لمين الطلب.', 'Add your name so we know whose order it is.') : L('اكتب رقم صحيح، مثلاً 03 123 456.', 'Enter a valid number, for example 03 123 456.');
+  $('#o-' + k).setAttribute('aria-invalid', !ok);
+  return ok;
 }
-const stepper = (n, name, id) => `<button type="button" data-d="-1" aria-label="${t().less}: ${name}" ${n <= 0 ? 'disabled' : ''} id="${id}-l">−</button><output>${n}</output><button type="button" data-d="1" aria-label="${t().more}: ${name}" id="${id}-m">+</button>`;
-
-/* Redrawing a stepper must not drop keyboard focus */
-function keepFocus(fn) {
-  const id = document.activeElement?.id;
-  fn();
-  if (id && document.activeElement?.id !== id) {
-    const el = document.getElementById(id);
-    (el?.disabled ? el.parentElement.querySelector('button:not(:disabled)') : el)?.focus({ preventScroll: true });
-  }
-}
-
-function drawCart() {
-  const n = Object.values(st.cart).reduce((a, b) => a + b, 0), any = n > 0;
-  $('#count').textContent = n;
-  $('#open-cart').classList.toggle('on', any);
-  $$('[data-in]').forEach((e) => { const q = st.cart[e.dataset.in]; e.textContent = q ? t().in(q) : ''; });
-  drawBar($('#cart-bar'), st.cart);
-  keepFocus(() => {
-    $('#lines').innerHTML = ITEMS.filter((i) => st.cart[i.id]).map((i) => `<li><img src="${window.PLATES[i.id]}" alt="">
-      <div><b>${i[st.lang]}</b><button type="button" class="rm" data-rm="${i.id}">${t().remove}</button></div>
-      <div class="step" data-line="${i.id}">${stepper(st.cart[i.id], i[st.lang], 'c-' + i.id)}</div><bdi>${money(i.price * st.cart[i.id])}</bdi></li>`).join('');
-  });
-  $('#empty').hidden = any;
-  $('#order').hidden = !any;
-  $('#lines').hidden = !any;
-  const sessions = ITEMS.some((i) => i.coach && st.cart[i.id]);
-  $('#f-days').hidden = $('#f-time').hidden = !sessions;
-  $('#total').textContent = money(sum(st.cart));
+const wa = (text) => `https://wa.me/${GYM.whatsapp}?text=${encodeURIComponent(text)}`;
+function place(e) {
+  const bad = ['name', 'phone'].filter((k) => !valid(k));
+  if (bad.length || !st.cart.length) { e.preventDefault(); if (bad[0]) $('#o-' + bad[0]).focus(); return; }
+  const date = iso(new Date()), no = `TG-${date.slice(2).replaceAll('-', '')}-${1000 + Math.floor(Math.random() * 9000)}`, note = $('#o-note').value.trim();
+  const rows = [L('مرحبا Tarek Gym، بدي أكّد هالطلب:', 'Hello Tarek Gym, I would like to confirm this order:'), no, '',
+    ...st.cart.map((l) => `• ${title(find(l.id))}${detail(l) ? ` (${detail(l)})` : ''} × ${l.n} = ${ltr(usd(price(l) * l.n))}`), `${L('المجموع', 'Total')}: ${ltr(usd(total(st.cart)))}`, ''];
+  if (st.areas.length && st.cart.some((l) => l.id === 'physio')) rows.push(`${L('مكان الوجع', 'Pain area')}: ${st.areas.map((i) => pair(AREAS[i])).join(L('، ', ', '))}`);
+  rows.push(`${L('الاسم', 'Name')}: ${st.name.trim()}`, `${L('الهاتف', 'Phone')}: ${latin(st.phone.trim())}`);
+  if (note) rows.push(`${L('ملاحظة', 'Note')}: ${note}`);
+  const text = rows.join('\n');
+  e.currentTarget.href = wa(text);
+  st.orders.unshift({ no, date, lines: st.cart, total: total(st.cart), text });
+  st.cart = [];
   save();
+  setTimeout(() => { drawCart(); drawBook(); location.hash = '#/done/' + no; }); // after the link has opened
 }
 
-/* Month planner */
-const planCart = () => ({ gym: st.plan.gym, hussein: st.plan.hussein * 4, abbas: st.plan.abbas * 4, physio: st.plan.physio });
-const PLAN_MAX = { hussein: 6, abbas: 6, physio: 12 };
-function drawPlan() {
-  $('#p-gym').checked = !!st.plan.gym;
-  keepFocus(() => $$('[data-plan]').forEach((e) => {
-    const id = e.dataset.plan;
-    e.innerHTML = stepper(st.plan[id], item(id)[st.lang], 'p-' + id);
-    e.lastElementChild.disabled = st.plan[id] >= PLAN_MAX[id];
-  }));
-  drawBar($('#plan-bar'), planCart());
-  $('#plan-total').textContent = money(sum(planCart()));
-  $('#plan-add').disabled = !sum(planCart());
-  save();
+let last = null;
+function go() {
+  const [, name, arg] = location.hash.match(/^#\/(\w+)\/?([\w-]*)/) || [];
+  const page = Object.hasOwn(PAGES, name || '') ? name : '';
+  $('#home').hidden = !!page; $('#view').hidden = !page;
+  if ($('#cart').open) $('#cart').close();
+  if ($('#toast').matches(':popover-open')) $('#toast').hidePopover();
+  if ($('#nav').matches(':popover-open')) $('#nav').hidePopover();
+  if (page) { PAGES[page](arg); if (last !== location.hash) { scrollTo({ top: 0, behavior: 'instant' }); $('#view').focus({ preventScroll: true }); } } else if (/^#\w/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView(); else if (last !== null && last !== location.hash) scrollTo({ top: 0, behavior: 'instant' });
+  $$('#nav a').forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === (location.hash || '#/')));
+  last = location.hash;
 }
-
-function drawAreas() {
-  $$('#areas button').forEach((b) => b.setAttribute('aria-pressed', st.areas.includes(b.dataset.area)));
-  const names = AREAS.filter((a) => st.areas.includes(a.id)).map((a) => a[st.lang]).join(t().sep);
-  $('#area-say').textContent = names ? t().area(names) : t().noarea;
-  save();
-}
-
-function chips() {
-  $('#areas').innerHTML = AREAS.map((a) => `<button type="button" data-area="${a.id}">${a[st.lang]}</button>`).join('');
-  const k = st.lang === 'ar' ? 1 : 2;
-  $('#days').innerHTML = DAYS.map((d) => `<label><input type="checkbox" id="d-${d[0]}" value="${d[0]}" ${st.days.includes(d[0]) ? 'checked' : ''}><span>${d[k]}</span></label>`).join('');
-  $('#times').innerHTML = TIMES.map((d) => `<label><input type="radio" name="time" id="t-${d[0]}" value="${d[0]}" ${st.time === d[0] ? 'checked' : ''}><span>${d[k]}</span></label>`).join('');
-}
+function jump(id) { if (location.hash !== '#' + id) location.hash = '#' + id; else document.getElementById(id).scrollIntoView(); }
 
 /* Arabic is written in the page; English sits beside it in data-en */
 function setLang(lang) {
   st.lang = lang;
-  const en = lang === 'en', root = document.documentElement;
+  const en = lang === 'en';
+  document.documentElement.lang = lang; document.documentElement.dir = en ? 'ltr' : 'rtl';
   $$('[data-en]').forEach((e) => { e._ar ??= e.textContent; e.textContent = en ? e.dataset.en : e._ar; });
-  for (const a of ['aria-label', 'alt']) $$(`[data-en-${a}]`).forEach((e) => {
-    e['_' + a] ??= e.getAttribute(a);
-    e.setAttribute(a, en ? e.getAttribute('data-en-' + a) : e['_' + a]);
-  });
-  root.lang = lang; root.dir = en ? 'ltr' : 'rtl';
-  const b = $('#lang'); b.textContent = en ? 'العربية' : 'English'; b.lang = en ? 'ar' : 'en';
-  $$('.err').forEach((e) => { e.textContent = ''; });
-  $$('.wa').forEach((e) => { e.href = `https://wa.me/${GYM.whatsapp}?text=${encodeURIComponent(t().ask + ' ')}`; });
-  drawGrid(); chips(); drawAreas(); drawPlan(); drawCart();
-  if (!$('#sent').hidden) $('#msg').textContent = message();
+  for (const a of ['aria-label', 'alt', 'placeholder']) $$(`[data-en-${a}]`).forEach((e) => { e['_' + a] ??= e.getAttribute(a); e.setAttribute(a, en ? e.getAttribute('data-en-' + a) : e['_' + a]); });
+  $('#lang').textContent = en ? 'عربي' : 'EN'; $('#lang').lang = en ? 'ar' : 'en';
+  drawHome(); drawCart(); go();
 }
 
-/* Toast with undo */
-let timer, back;
-function toast(text, undo) {
-  const el = $('#toast');
-  $('span', el).textContent = text;
-  back = undo; $('#undo').hidden = !undo;
-  if (el.matches(':popover-open')) el.hidePopover();
-  // Everything outside an open modal is inert, so Undo has to live inside it
-  ($('#cart').open ? $('#cart') : document.body).append(el);
-  el.showPopover();
-  clearTimeout(timer); timer = setTimeout(() => el.hidePopover(), 5000);
-}
-function change(next, text) {
-  const before = st.cart;
-  st.cart = next; showForm(); drawCart();
-  if (text) toast(text, () => { st.cart = before; drawCart(); });
-}
-
-function fly(from, id) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || $('#cart').open) return;
-  const a = from.getBoundingClientRect(), b = $('#open-cart').getBoundingClientRect();
-  const i = Object.assign(new Image(), { src: window.PLATES[id], className: 'fly', alt: '' });
-  document.body.append(i);
-  const x = a.left + a.width / 2 - 60, y = a.top - 60;
-  i.animate([
-    { transform: `translate(${x}px,${y}px) scale(1)` },
-    { transform: `translate(${(x + b.left) / 2}px,${Math.min(y, b.top) - 20}px) rotate(200deg) scale(.8)`, offset: 0.55 },
-    { transform: `translate(${b.left - 40}px,${b.top - 40}px) rotate(420deg) scale(.2)` },
-  ], { duration: 750, easing: 'cubic-bezier(.5,0,.3,1)' }).onfinish = () => {
-    i.remove();
-    $('#open-cart').animate([{ scale: 1 }, { scale: 1.18 }, { scale: 1 }], 260);
-  };
-}
-
-/* Order */
-function message() {
-  const m = t().msg, L = st.lang, k = L === 'ar' ? 1 : 2, c = st.cart;
-  const sessions = ITEMS.some((i) => i.coach && c[i.id]);
-  const rows = [m.hi, '', ...ITEMS.filter((i) => c[i.id]).map((i) => `• ${i[L]} × ${c[i.id]} = ${money(i.price * c[i.id])}`), `${m.total}: ${money(sum(c))}`, ''];
-  if (sessions && st.days.length) rows.push(`${m.days}: ${DAYS.filter((d) => st.days.includes(d[0])).map((d) => d[k]).join(t().sep)}`);
-  if (sessions && st.time) rows.push(`${m.time}: ${TIMES.find((d) => d[0] === st.time)[k]}`);
-  if (c.physio && st.areas.length) rows.push(`${m.area}: ${AREAS.filter((a) => st.areas.includes(a.id)).map((a) => a[L]).join(t().sep)}`);
-  rows.push(`${m.name}: ${$('#o-name').value.trim()}`, `${m.phone}: ${latin($('#o-phone').value.trim())}`);
-  const note = $('#o-note').value.trim();
-  if (note) rows.push(`${m.note}: ${note}`);
-  return rows.join('\n');
-}
-const latin = (s) => s.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-const RULES = {
-  name: () => $('#o-name').value.trim().length > 1,
-  phone: () => { const v = latin($('#o-phone').value), n = v.replace(/\D/g, '').length; return /^[\d\s()+-]+$/.test(v.trim()) && n >= 7 && n <= 15; },
-};
-function check(k) {
-  const ok = RULES[k]();
-  $('#e-' + k).textContent = ok ? '' : t()[k];
-  $('#o-' + k).setAttribute('aria-invalid', !ok);
-  return ok;
-}
-function showForm() { $('#sent').hidden = true; $('#cart').classList.remove('is-sent'); }
-function openCart() { if (!$('#cart').open) $('#cart').showModal(); }
-
-/* Events */
+const redraw = (fn) => { const id = document.activeElement?.id; fn(); if (id) document.getElementById(id)?.focus({ preventScroll: true }); };
 document.addEventListener('click', (e) => {
-  const q = (s) => e.target.closest(s);
-  let b;
-  if ((b = q('[data-add]'))) {
-    const id = b.dataset.add;
-    if ((st.cart[id] || 0) >= MAX) return;
-    fly(b, id);
-    change({ ...st.cart, [id]: (st.cart[id] || 0) + 1 }, t().added(item(id)[st.lang]));
-  } else if ((b = q('[data-rm]'))) {
-    const next = { ...st.cart }; delete next[b.dataset.rm];
-    change(next, t().removed(item(b.dataset.rm)[st.lang]));
-    ($('#lines .rm') || $('#empty button')).focus();
-  } else if ((b = q('[data-line] button'))) {
-    const id = b.parentElement.dataset.line, n = Math.min(MAX, st.cart[id] + +b.dataset.d), next = { ...st.cart, [id]: n };
-    if (n <= 0) { delete next[id]; change(next, t().removed(item(id)[st.lang])); ($('#lines .rm') || $('#empty button')).focus(); } else change(next);
-  } else if ((b = q('[data-plan] button'))) {
-    st.plan[b.parentElement.dataset.plan] += +b.dataset.d; drawPlan();
-  } else if ((b = q('[data-area]'))) {
-    const id = b.dataset.area;
-    st.areas = st.areas.includes(id) ? st.areas.filter((x) => x !== id) : [...st.areas, id]; drawAreas();
-  } else if (q('#nav a')) $('#nav').matches(':popover-open') && $('#nav').hidePopover();
+  const q = (s) => e.target.closest(s); let b;
+  if (q('[data-join]')) { if (!st.cart.some((l) => l.id === 'gym')) add({ id: 'gym', n: 1 }); else openCart(); }
+  else if ((b = q('[data-pick]'))) {
+    jump('book');
+    const c = $('#c-' + b.dataset.pick); $$('.class.hot').forEach((x) => x.classList.remove('hot')); c.classList.add('hot');
+    if (matchMedia('(max-width:760px)').matches) $('#classes').prepend(c);
+  } else if ((b = q('[data-book]'))) {
+    const l = { id: b.dataset.book, day: st.day, slot: st.slot, n: 1 };
+    if (st.cart.some((x) => same(x, l))) openCart(); else { add(l, false); drawBook(); }
+  } else if ((b = q('[data-day]'))) { st.day = b.dataset.day; redraw(drawBook); }
+  else if ((b = q('[data-slot]'))) { st.slot = +b.dataset.slot; redraw(drawBook); }
+  else if ((b = q('[data-area]'))) { const i = +b.dataset.area; st.areas = st.areas.includes(i) ? st.areas.filter((x) => x !== i) : [...st.areas, i]; redraw(drawAreas); }
+  else if ((b = q('[data-coach]'))) { st.coach = b.dataset.coach; drawPlans(); save(); }
+  else if ((b = q('[data-n]'))) { const l = st.cart[b.dataset.i]; l.n = Math.min(20, l.n + +b.dataset.n); if (l.n < 1) st.cart.splice(b.dataset.i, 1); drawCart(); }
+  else if ((b = q('[data-rm]'))) { st.cart.splice(b.dataset.rm, 1); drawCart(); drawBook(); $('#close-cart').focus(); }
+  else if (q('[data-open]')) openCart();
+  else if ((b = q('a[href^="#"]')) && b.getAttribute('href') === location.hash) { e.preventDefault(); go(); if (location.hash === '#/') scrollTo({ top: 0 }); }
 });
-$('#p-gym').addEventListener('change', (e) => { st.plan.gym = e.target.checked ? 1 : 0; drawPlan(); });
-$('#plan-add').addEventListener('click', () => {
-  change(Object.fromEntries(Object.entries(planCart()).filter(([, n]) => n)), t().planned);
-  openCart(); toast(t().planned, back);
-});
-$('#lang').addEventListener('click', () => setLang(st.lang === 'ar' ? 'en' : 'ar'));
-$('#open-cart').addEventListener('click', openCart);
-$('#close-cart').addEventListener('click', () => $('#cart').close());
-$('#cart').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-$('#undo').addEventListener('click', () => { back?.(); $('#toast').hidePopover(); });
-$('#days').addEventListener('change', () => { st.days = $$('#days input:checked').map((i) => i.value); save(); });
-$('#times').addEventListener('change', (e) => { st.time = e.target.value; save(); });
-for (const k of ['name', 'phone']) $('#o-' + k).addEventListener('input', () => { if ($('#e-' + k).textContent) check(k); });
-$('#order').addEventListener('submit', (e) => { e.preventDefault(); $('#send').click(); });
-$('#send').addEventListener('click', (e) => {
-  const bad = ['name', 'phone'].filter((k) => !check(k));
-  if (bad.length) { e.preventDefault(); $('#o-' + bad[0]).focus(); return; }
-  const text = message();
-  e.currentTarget.href = `https://wa.me/${GYM.whatsapp}?text=${encodeURIComponent(text)}`;
-  $('#msg').textContent = text;
-  // After the browser has followed the link
-  setTimeout(() => { $('#cart').classList.add('is-sent'); $('#sent').hidden = false; $('#sent').focus(); $('#cart .sheet').scrollTop = 0; });
-});
-$('#copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('#msg').textContent); toast(t().copied); } catch { toast(t().nocopy); }
-});
-$('#edit').addEventListener('click', () => { showForm(); $('#o-name').focus(); });
-$('#done').addEventListener('click', () => { $('#cart').close(); change({}, t().emptied); });
-
+$('#open-cart').onclick = openCart;
+$('#close-cart').onclick = () => $('#cart').close();
+$('#cart').onclick = (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+$('#lang').onclick = () => setLang(L('en', 'ar'));
+$('#lead').onsubmit = (e) => {
+  e.preventDefault();
+  const a = Object.assign(document.createElement('a'), { target: '_blank', rel: 'noopener', href: wa(L(`مرحبا Tarek Gym، أنا ${$('#lead-name').value.trim()} وبدي اسأل عن النادي.`, `Hello Tarek Gym, I am ${$('#lead-name').value.trim()} and I have a question.`)) });
+  document.body.append(a); a.click(); a.remove();
+};
+/* The light in the hero follows the pointer */
+$('#hero').onpointermove = (e) => { if (e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(), s = e.currentTarget.style; e.currentTarget.classList.add('led'); s.setProperty('--x', e.clientX - r.left + 'px'); s.setProperty('--y', e.clientY - r.top + 'px'); };
+$('#hero').onpointerleave = (e) => e.currentTarget.classList.remove('led');
 $('#year').textContent = new Date().getFullYear();
+addEventListener('hashchange', go);
 setLang(st.lang);

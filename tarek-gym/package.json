@@ -3,14 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "render": "node scripts/render.mjs"
+    "build": "node build.mjs"
   },
   "devDependencies": {
-    "@fontsource-variable/alexandria": "^5.3.1",
-    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
-    "esbuild": "^0.28.2",
-    "potrace": "^2.1.8",
-    "three": "^0.188.0"
+    "@fontsource-variable/cairo": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/aref-ruqaa": "^5.3.1",
+    "@fontsource/kaushan-script": "^5.3.1",
+    "esbuild": "^0.28.2"
   }
 }
