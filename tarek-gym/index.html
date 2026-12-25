@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarek Gym</title>
+<meta name="claude:search" content="Website for Tarek Gym in Nabatieh, Lebanon, in Arabic and English. Visitors see prices for membership, personal training and physical therapy, meet the two coaches, add up a monthly plan and send it to the gym on WhatsApp. Amber, charcoal and white, built around the lightning bolt in the gym's logo.">
+<meta name="description" content="نادي طارق الرياضي في النبطية، بريقع: اشتراك شهري 30$، تدريب شخصي من 10$ للجلسة، وعلاج فيزيائي مع حسين مراد. Tarek Gym, Nabatieh.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ExerciseGym","name":"Tarek Gym","slogan":"We Live To Lift","telephone":"+9613653718","address":{"@type":"PostalAddress","streetAddress":"Braiqaa main road","addressLocality":"Nabatieh","addressCountry":"LB"},"sameAs":["https://www.instagram.com/tarek_gym_"]}
+</script>
+</head>
+<body>
+<a class="skip" href="#prices" data-en="Skip to prices">انتقل إلى الأسعار</a>
+
+<header>
+  <a class="brand" href="#top" aria-label="Tarek Gym"><img src="img/logo.webp" alt="" width="52" height="52"><b dir="ltr">Tarek Gym</b></a>
+  <nav>
+    <a href="#prices" data-en="Prices">الأسعار</a>
+    <a href="#coaches" data-en="Coaches">المدرّبون</a>
+    <a href="#physio" data-en="Physical therapy">العلاج الفيزيائي</a>
+    <a href="#visit" data-en="Find us">موقعنا</a>
+  </nav>
+  <button id="lang" type="button" lang="en">English</button>
+  <a class="btn dark" href="https://wa.me/9613653718" data-wa data-en="WhatsApp">واتساب</a>
+</header>
+
+<main id="top">
+<section class="hero">
+  <svg class="stage" viewBox="258 598 522 410" role="img" aria-label="Tarek Gym: We Live To Lift">
+    <path fill="#f5a21b" d="M1669-1000 490 731 424 829.5 477 821 381 984 224 1250H-9000V-1000Z"/>
+    <path fill="#262628" d="M2032-1000 622 729 571 790.500H616L452 1008 269 1250H9000V-1000Z"/>
+    <image class="half a" href="img/figure-dark.webp" x="263.8" y="652.9" width="231.8" height="335.1"/>
+    <image class="half b" href="img/figure-amber.webp" x="445" y="607.5" width="331.1" height="413.4"/>
+    <text class="motto" transform="translate(484 903) rotate(-52.5)" text-anchor="middle" dominant-baseline="middle">We Live To Lift</text>
+  </svg>
+  <div class="say">
+    <h1 data-en="Train hard, with a physio beside you.">تمرّن بقوّة، ومعالجك حدّك.</h1>
+    <p data-en="Gym, personal training and physical therapy under one roof, on Braiqaa main road in Nabatieh.">نادي رياضي، تدريب شخصي وعلاج فيزيائي بمكان واحد، على طريق بريقع العام بالنبطية.</p>
+    <div class="acts">
+      <a class="btn main" href="#prices" data-en="Build your plan">ركّب خطّتك</a>
+      <a class="btn line" href="#coaches" data-en="Meet the coaches">تعرّف على المدرّبين</a>
+    </div>
+  </div>
+</section>
+
+<section id="prices" class="band white">
+  <div class="wrap">
+    <div class="head">
+      <h2 data-en="Clear prices. Add up your month.">أسعار واضحة، واحسب شهرك بنفسك.</h2>
+      <p data-en="Choose what you need and send it to the gym on WhatsApp.">اختار شو بدّك، وابعته للنادي عالواتساب.</p>
+    </div>
+    <div class="plan">
+      <ul id="rows"></ul>
+      <form class="total" id="form">
+        <p id="sumLabel" data-en="Your total">مجموعك</p>
+        <output id="sum" dir="ltr" aria-labelledby="sumLabel">$30</output>
+        <ul id="lines"></ul>
+        <label for="name" data-en="Your name">اسمك</label>
+        <input id="name" autocomplete="name" maxlength="60">
+        <label for="when" data-en="Best time for you">أنسب وقت إلك</label>
+        <select id="when">
+          <option value="0" data-en="Any time">أي وقت</option>
+          <option value="1" data-en="Morning">الصبح</option>
+          <option value="2" data-en="Afternoon">بعد الضهر</option>
+          <option value="3" data-en="Evening">المسا</option>
+        </select>
+        <a class="btn dark wide" id="send" href="https://wa.me/9613653718" data-en="Send on WhatsApp">ابعت عالواتساب</a>
+        <small data-en="Nothing is paid here. The gym confirms your times and the final price.">ما في دفع هون. النادي بيأكّد معك المواعيد والسعر النهائي.</small>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="coaches" class="band night">
+  <div class="wrap">
+    <h2 data-en="Two coaches. Your choice.">مدرّبان، والخيار إلك.</h2>
+    <div class="duo">
+      <article class="lead">
+        <img src="img/hussein-mourad.webp" width="1008" height="1260" alt="Hussein Mourad" loading="lazy">
+        <div>
+          <h3 data-en="Hussein Mourad">حسين مراد</h3>
+          <p data-en="Physiotherapist, personal trainer and football player. He can coach your training and treat your injury, so both plans come from the same person.">معالج فيزيائي، مدرّب شخصي ولاعب كرة قدم. بيدرّبك وبيعالج إصابتك، يعني خطّة التمرين وخطّة العلاج من نفس الشخص.</p>
+          <dl>
+            <div><dt data-en="Physical therapy session">جلسة علاج فيزيائي</dt><dd dir="ltr">$30</dd></div>
+            <div><dt data-en="Personal training session">جلسة تدريب شخصي</dt><dd dir="ltr">$15</dd></div>
+          </dl>
+          <div class="acts">
+            <button class="btn main" type="button" data-add="hussein" data-en="Train with Hussein">تدرّب مع حسين</button>
+            <a class="btn line" href="https://www.instagram.com/_hussein_mourad" data-en="Instagram">إنستغرام</a>
+          </div>
+        </div>
+      </article>
+      <article class="second">
+        <img src="img/figure-dark.webp" width="711" height="1027" alt="" loading="lazy">
+        <div>
+          <h3 data-en="Abbas Hojeij">عباس حجيج</h3>
+          <p data-en="Personal trainer. One-to-one sessions on the gym floor.">مدرّب شخصي. جلسات فرديّة معك بالنادي.</p>
+          <dl><div><dt data-en="Personal training session">جلسة تدريب شخصي</dt><dd dir="ltr">$10</dd></div></dl>
+          <button class="btn dark" type="button" data-add="abbas" data-en="Train with Abbas">تدرّب مع عباس</button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="physio" class="band amber">
+  <div class="wrap split">
+    <div>
+      <h2 data-en="Where does it hurt?">وين الوجع؟</h2>
+      <p data-en="Pick the area and Hussein gets a clear message before your session. Each physical therapy session is $30.">اختار المنطقة، وبتوصل لحسين رسالة واضحة قبل الجلسة. جلسة العلاج الفيزيائي بـ 30$.</p>
+      <p class="note" data-en="Severe pain after an accident, or numbness? Go to an emergency department first.">وجع قوي بعد حادث، أو تنميل؟ روح عالطوارئ أولاً.</p>
+    </div>
+    <div>
+      <div class="chips" id="chips" role="group" aria-label="وين الوجع؟"></div>
+      <a class="btn dark wide" id="ask" href="https://wa.me/9613653718"></a>
+    </div>
+  </div>
+</section>
+
+<section id="visit" class="visit">
+  <svg class="stage" viewBox="258 598 522 410" aria-hidden="true">
+    <path fill="#f5a21b" d="M1669-1000 490 731 424 829.5 477 821 381 984-1000 3323H-9000V-1000Z"/>
+    <path fill="#fff" d="M1669-1000 490 731 424 829.5 477 821 381 984-1000 3323-1300 3323 452 1008 616 790.500H571L622 729 2032-1000Z"/>
+  </svg>
+  <div class="say">
+    <h2 data-en="Come and train.">تعا تمرّن.</h2>
+    <a class="phone" href="tel:+9613653718" dir="ltr">+961 3 653 718</a>
+    <p data-en="Braiqaa main road, Nabatieh, Lebanon. Call for opening hours.">طريق بريقع العام، النبطية، لبنان. اتّصل لتعرف أوقات الدوام.</p>
+    <div class="acts">
+      <a class="btn main" href="https://www.google.com/maps/search/?api=1&amp;query=Tarek+Gym+Braiqaa+Nabatieh+Lebanon" data-en="Open in Google Maps">افتح على خرائط غوغل</a>
+      <a class="btn line" href="https://www.instagram.com/tarek_gym_" dir="ltr">@tarek_gym_</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer><span dir="ltr">Tarek Gym</span><span data-en="Nabatieh, Lebanon">النبطية، لبنان</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
