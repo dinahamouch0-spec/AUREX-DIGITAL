@@ -132,7 +132,7 @@ header button{min-height:48px;border:0;background:none;font-size:16px}
 /* visit */
 .visit{position:relative;min-height:100svh;display:flex;align-items:end;overflow:hidden}
 .visit>img{position:absolute;inset:-30% 0 auto;width:100%;height:122%;object-fit:cover}
-.visit::after{content:"";position:absolute;inset:0;background:linear-gradient(#08080800 20%,#080808e8 72%,#080808)}
+.visit::after{content:"";position:absolute;inset:0;background:linear-gradient(#08080800 18%,#080808d8 60%,#080808 75%)}
 .visit .in{position:relative;z-index:1;width:100%;padding:0 var(--g) 60px}
 .phone{display:block;font-size:clamp(34px,7.7vw,140px);font-weight:300;letter-spacing:-.035em;word-spacing:.06em;line-height:1.2;text-decoration:none;white-space:nowrap;transition:color .3s}.phone:hover{color:var(--gold)}[dir=rtl] .phone{text-align:right}
 .visit h2{margin-bottom:10px}.visit p{margin-block:8px 28px;color:#d6d0c6;font-size:20px}
@@ -158,7 +158,7 @@ footer{padding:0 var(--g) 24px;font-size:12.6vw;font-weight:600;line-height:.95;
   #steps h3{font-size:31px}.price b{font-size:100px;line-height:1}#steps p{margin-block:8px 18px;font-size:18px}#steps .btn{width:100%}
   #rows li{grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding-block:26px}#rows h3{font-size:26px}#rows p{grid-area:2/1;margin:2px 0 0}#rows .cell{grid-area:1/2/3/3;font-size:40px}
   #rows .step,#rows .tick{grid-area:3/1/4/3;width:100%;margin-top:18px}.step button{flex:1;height:66px;font-size:30px}.step b{width:90px;font-size:32px}.tick{height:66px;font-size:20px}
-  .visit>img{inset:0 0 auto;height:44svh;object-position:44% 50%}.visit::after{background:linear-gradient(#08080800 14%,#080808 46%)}
+  .visit>img{inset:0 0 auto;height:44svh;object-position:62% 50%}.visit::after{background:linear-gradient(#08080800 12%,#080808 37%)}
   .chips button{flex:1 1 28%;font-size:18px;min-height:58px;padding-inline:10px}#when button{flex-basis:44%}
 }
 @media(max-width:760px) and (max-height:740px){
