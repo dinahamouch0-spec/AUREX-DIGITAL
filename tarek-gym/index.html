@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tarek Gym</title>
-<meta name="claude:search" content="Animated website for Tarek Gym in Nabatieh, Lebanon, in Arabic and English. A lightning loader splits the screen open, visitors load a barbell with services to price a month, meet two coaches, turn a 3D particle body to mark where it hurts, and send it all on WhatsApp. Black, amber and white.">
+<meta name="claude:search" content="Animated website for Tarek Gym in Nabatieh, Lebanon, in Arabic and English. A lightning loader splits the screen open, a 3D metal sculpture of the logo turns and splits, visitors swipe 3D weight plates onto a barbell to price a month, meet two coaches, turn a 3D particle body to mark where it hurts, and send it all on WhatsApp. Black, amber and white.">
 <meta name="description" content="نادي طارق الرياضي في النبطية، بريقع: اشتراك شهري، تدريب شخصي وعلاج فيزيائي مع حسين مراد. Tarek Gym, Nabatieh.">
 <meta name="theme-color" content="#0c0c0d">
 <link rel="icon" href="img/icon.png">
@@ -32,8 +32,10 @@
 <div id="cursor" aria-hidden="true"></div>
 <a class="skip" href="#prices" data-en="Skip to prices">انتقل إلى الأسعار</a>
 
+<canvas id="world" aria-hidden="true"></canvas>
+
 <header>
-  <a class="brand" href="#top" aria-label="Tarek Gym"><img src="img/logo.webp" alt="" width="44" height="44"></a>
+  <a class="brand" href="#top" aria-label="Tarek Gym"><img src="img/logo.webp" alt="" width="48" height="48"></a>
   <nav id="nav">
     <a href="#prices" data-en="Load your bar">حمّل البار</a>
     <a href="#coaches" data-en="Coaches">المدرّبون</a>
@@ -42,19 +44,13 @@
   </nav>
   <button id="lang" type="button">EN</button>
   <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
+  <a class="tot" href="#order"><b id="dock" dir="ltr">$0</b><span data-en="Order">اطلب</span></a>
 </header>
 
 <main id="top">
 <section class="hero" id="hero">
   <div class="pin">
-    <canvas id="storm" aria-hidden="true"></canvas>
-    <p class="giant" aria-hidden="true"><span>TAREK</span> <span>GYM</span></p>
-    <svg class="stage" viewBox="258 598 522 410" role="img" aria-label="Tarek Gym">
-      <defs><radialGradient id="halo"><stop offset="0" stop-color="#ffc24d" stop-opacity=".85"/><stop offset=".45" stop-color="#f5a21b" stop-opacity=".28"/><stop offset="1" stop-color="#f5a21b" stop-opacity="0"/></radialGradient></defs>
-      <g id="left"><ellipse id="haloL" cx="390" cy="830" rx="270" ry="290" fill="url(#halo)"/><image href="img/figure-dark.webp" x="263.8" y="652.9" width="231.8" height="335.1"/></g>
-      <path id="bolt" fill="#fff" d="M800 210 490 731 424 829.5 477 821 330 1110 616 790.5H571Z"/>
-      <g id="right"><image href="img/figure-amber.webp" x="445" y="607.5" width="331.1" height="413.4"/></g>
-    </svg>
+    <img class="flat" src="img/logo.webp" alt="" width="400" height="400">
     <div class="say">
       <h1 data-en="Train hard, with a physio beside you.">تمرّن بقوّة، ومعالجك حدّك.</h1>
       <div class="acts">
@@ -69,64 +65,59 @@
   <p id="words" data-ar="نادي على طريق بريقع بالنبطية. حسين بيدرّبك وبيعالج إصابتك، وعباس بيدرّبك وجه لوجه. إنت عليك تحمل." data-en-words="A gym on Braiqaa main road in Nabatieh. Hussein trains you and treats your injury. Abbas works with you one to one. Your job is to lift."></p>
 </section>
 
-<div class="belts" aria-hidden="true"><div class="belt a"><p></p></div><div class="belt b"><p></p></div></div>
-
-<section id="prices" class="forge">
-  <div class="wrap">
-    <h2 data-r data-en="Load your bar.">حمّل البار.</h2>
-    <p class="sub" data-r data-en="Every service is a plate. Add what you need and watch your month add up.">كل خدمة وزن. زيد اللي بدّك ياه وشوف شهرك كيف بينحسب.</p>
-  </div>
-  <div class="rack" id="rack">
+<section id="prices" class="sheet forge">
+  <h2 data-r data-en="Load your bar.">حمّل البار.</h2>
+  <p class="sub" data-r data-en="Swipe the plates. Tap one and it flies onto the bar.">اسحب الأوزان. اكبس عالوزن وبيطير عالبار.</p>
+  <div class="stage" id="rack">
+    <canvas id="iron" aria-hidden="true"></canvas>
     <output id="sum" dir="ltr">$0</output>
-    <svg id="bell" aria-hidden="true"></svg>
+    <ul id="rows" tabindex="-1"></ul>
+    <button class="arrow prev" type="button" data-go="-1"></button>
+    <button class="arrow next" type="button" data-go="1"></button>
   </div>
-  <div class="wrap">
-    <ul id="rows"></ul>
-    <form id="form">
-      <div><label for="name" data-en="Your name">اسمك</label><input id="name" autocomplete="name" maxlength="60"></div>
-      <div><label for="when" data-en="Best time for you">أنسب وقت إلك</label>
-        <select id="when">
-          <option value="0" data-en="Any time">أي وقت</option><option value="1" data-en="Morning">الصبح</option>
-          <option value="2" data-en="Afternoon">بعد الضهر</option><option value="3" data-en="Evening">المسا</option>
-        </select></div>
-      <a class="btn" data-mag id="send" href="https://wa.me/9613653718" data-en="Send on WhatsApp">ابعت عالواتساب</a>
-    </form>
+  <div id="dots" aria-hidden="true"></div>
+  <form class="order" id="order">
+    <h3 data-en="Your order">طلبك</h3>
+    <ul id="lines"></ul>
+    <label for="name" data-en="Your name">اسمك</label>
+    <input id="name" autocomplete="name" maxlength="60">
+    <p class="lab" id="whenLab" data-en="Best time for you">أنسب وقت إلك</p>
+    <div class="chips" id="when" role="group" aria-labelledby="whenLab"></div>
+    <a class="btn big" id="send" href="https://wa.me/9613653718" data-en="Send on WhatsApp">ابعت عالواتساب</a>
     <p class="fine" data-en="Nothing is paid here. The gym confirms your times and the final price.">ما في دفع هون. النادي بيأكّد معك المواعيد والسعر النهائي.</p>
+  </form>
+</section>
+
+<section id="coaches" class="sheet coach hussein">
+  <div class="pic" id="pic"><img src="img/hussein-mourad.webp" width="1008" height="1260" alt=""></div>
+  <div class="bio">
+    <h2 data-r data-en="Hussein Mourad">حسين مراد</h2>
+    <p data-en="Physiotherapist, personal trainer and football player. Your training plan and your recovery plan come from the same person.">معالج فيزيائي، مدرّب شخصي ولاعب كرة قدم. خطّة تمرينك وخطّة علاجك من نفس الشخص.</p>
+    <dl>
+      <div><dd dir="ltr" data-p="hussein"></dd><dt data-en="training session">جلسة تدريب</dt></div>
+      <div><dd dir="ltr" data-p="physio"></dd><dt data-en="physical therapy">علاج فيزيائي</dt></div>
+    </dl>
+    <div class="acts"><button class="btn" data-mag type="button" data-add="hussein" data-en="Train with Hussein">تدرّب مع حسين</button>
+    <a class="btn ghost" data-mag href="https://www.instagram.com/_hussein_mourad" data-en="Instagram">إنستغرام</a></div>
   </div>
 </section>
 
-<section id="coaches" class="coaches">
-  <article class="coach hussein">
-    <div class="pic"><img src="img/hussein-mourad.webp" width="1008" height="1260" alt=""></div>
-    <h2 data-slide="-1" data-en="Hussein Mourad">حسين مراد</h2>
-    <div class="bio">
-      <p data-en="Physiotherapist, personal trainer and football player. Your training plan and your recovery plan come from the same person.">معالج فيزيائي، مدرّب شخصي ولاعب كرة قدم. خطّة تمرينك وخطّة علاجك من نفس الشخص.</p>
-      <dl>
-        <div><dd dir="ltr" data-p="hussein"></dd><dt data-en="training session">جلسة تدريب</dt></div>
-        <div><dd dir="ltr" data-p="physio"></dd><dt data-en="physical therapy session">جلسة علاج فيزيائي</dt></div>
-      </dl>
-      <div class="acts"><button class="btn" data-mag type="button" data-add="hussein" data-en="Train with Hussein">تدرّب مع حسين</button>
-      <a class="btn ghost" data-mag href="https://www.instagram.com/_hussein_mourad" data-en="Instagram">إنستغرام</a></div>
-    </div>
-  </article>
-  <article class="coach abbas">
-    <div class="pic"><img src="img/figure-dark.webp" width="711" height="1027" alt=""></div>
-    <h2 data-slide="1" data-en="Abbas Hojeij">عباس حجيج</h2>
-    <div class="bio">
-      <p data-en="Personal trainer. One-to-one sessions on the gym floor, all his attention on you.">مدرّب شخصي. جلسات فرديّة بالنادي، وكل تركيزه معك.</p>
-      <dl><div><dd dir="ltr" data-p="abbas"></dd><dt data-en="training session">جلسة تدريب</dt></div></dl>
-      <div class="acts"><button class="btn ink" data-mag type="button" data-add="abbas" data-en="Train with Abbas">تدرّب مع عباس</button></div>
-    </div>
-  </article>
+<section class="coach abbas" id="abbas">
+  <div class="bio">
+    <h2 data-r data-en="Abbas Hojeij">عباس حجيج</h2>
+    <p data-en="Personal trainer. One-to-one sessions on the gym floor, all his attention on you.">مدرّب شخصي. جلسات فرديّة بالنادي، وكل تركيزه معك.</p>
+    <dl><div><dd dir="ltr" data-p="abbas"></dd><dt data-en="training session">جلسة تدريب</dt></div></dl>
+    <div class="acts"><button class="btn" data-mag type="button" data-add="abbas" data-en="Train with Abbas">تدرّب مع عباس</button></div>
+  </div>
 </section>
 
-<section id="physio" class="scan">
+<section id="physio" class="sheet scan">
   <canvas id="body" aria-hidden="true"></canvas>
   <div class="ask">
     <h2 data-r data-en="Where does it hurt?">وين الوجع؟</h2>
     <p data-r data-en="Pick the spot, or drag the body to turn it. Hussein gets a clear message before your session.">اختار المكان، أو لفّ الجسم بإيدك. بتوصل لحسين رسالة واضحة قبل الجلسة.</p>
-    <div id="chips" role="group"></div>
-    <a class="btn" data-mag id="ask" href="https://wa.me/9613653718"></a>
+    <div class="chips" id="chips" role="group"></div>
+    <a class="btn big" id="ask" href="https://wa.me/9613653718"></a>
     <p class="fine" data-en="Severe pain after an accident, or numbness? Go to an emergency department first.">وجع قوي بعد حادث، أو تنميل؟ روح عالطوارئ أولاً.</p>
   </div>
 </section>
@@ -134,16 +125,16 @@
 <section id="visit" class="visit">
   <h2 data-r data-en="Your turn.">دورك.</h2>
   <a class="phone" href="tel:+9613653718" dir="ltr">+961 3 653 718</a>
-  <div class="foot">
-    <p data-en="Braiqaa main road, Nabatieh, Lebanon. Call for opening hours.">طريق بريقع العام، النبطية، لبنان. اتّصل لتعرف أوقات الدوام.</p>
-    <div class="acts">
-      <a class="btn ink" data-mag href="https://wa.me/9613653718" data-wa data-en="WhatsApp">واتساب</a>
-      <a class="btn ghost" data-mag href="https://www.google.com/maps/search/?api=1&amp;query=Tarek+Gym+Braiqaa+Nabatieh+Lebanon" data-en="Google Maps">خرائط غوغل</a>
-      <a class="btn ghost" data-mag href="https://www.instagram.com/tarek_gym_" dir="ltr">@tarek_gym_</a>
-    </div>
+  <p data-en="Braiqaa main road, Nabatieh, Lebanon. Call for opening hours.">طريق بريقع العام، النبطية، لبنان. اتّصل لتعرف أوقات الدوام.</p>
+  <div class="acts">
+    <a class="btn" data-mag href="https://wa.me/9613653718" data-wa data-en="WhatsApp">واتساب</a>
+    <a class="btn ghost" data-mag href="https://www.google.com/maps/search/?api=1&amp;query=Tarek+Gym+Braiqaa+Nabatieh+Lebanon" data-en="Google Maps">خرائط غوغل</a>
+    <a class="btn ghost" data-mag href="https://www.instagram.com/tarek_gym_" dir="ltr">@tarek_gym_</a>
   </div>
 </section>
 </main>
+<script src="vendor/three.min.js"></script>
+<script src="shapes.js"></script>
 <script src="app.js"></script>
 <script src="motion.js"></script>
 </body>
