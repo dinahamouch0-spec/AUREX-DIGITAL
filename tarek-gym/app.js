@@ -37,8 +37,15 @@ function build() {            // everything that depends on the language
       : `<button type="button" class="tick" id="n-${i.id}" data-id="${i.id}" data-d="0"></button>`}</li>`; }).join('');
   $('chips').innerHTML = AREAS[s.lang].map((a, i) => `<button type="button" data-area="${i}">${a}</button>`).join('');
   document.querySelectorAll('[data-wa]').forEach(a => a.href = wa(t.hi));
-  update();
+  update(); now();
 }
+// Marks the slot that is on now, by the clock in Lebanon.
+function now() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Beirut', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'}).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const h = +p.hour + p.minute / 60, open = !['Sat', 'Sun'].includes(p.weekday);
+  document.querySelectorAll('#slots li').forEach(li => { li.classList.toggle('now', open && h >= +li.dataset.from && h < +li.dataset.to); li.dataset.now = s.lang === 'ar' ? 'هلّق' : 'Now'; });
+}
+setInterval(now, 60000);
 function update() {           // everything that depends on the choices
   const t = T[s.lang], on = ITEMS.filter(i => s.n[i.id]);
   const sum = on.reduce((a, i) => a + i.price * s.n[i.id], 0);
