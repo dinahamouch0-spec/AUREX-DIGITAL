@@ -5,13 +5,10 @@ import { LOGO } from './src/logo.js';
 const root = new URL('.', import.meta.url).pathname;
 const read = (f) => readFileSync(root + f, 'utf8');
 const uri = (f, type) => `data:${type};base64,${readFileSync(root + f).toString('base64')}`;
-const AR = 'U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF';
-const face = (family, weight, file, range) => `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(${uri('node_modules/' + file, 'font/woff2')})${range ? `;unicode-range:${range}` : ''}}`;
+const face = (family, weight, file) => `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(${uri('node_modules/' + file, 'font/woff2')})}`;
 const fonts = [
   face('Cairo Variable', '200 1000', '@fontsource-variable/cairo/files/cairo-latin-wght-normal.woff2'),
-  face('Cairo Variable', '200 1000', '@fontsource-variable/cairo/files/cairo-arabic-wght-normal.woff2', AR),
   face('Anton', '400', '@fontsource/anton/files/anton-latin-400-normal.woff2'),
-  face('Aref Ruqaa', '700', '@fontsource/aref-ruqaa/files/aref-ruqaa-arabic-700-normal.woff2', AR),
   face('Kaushan Script', '400', '@fontsource/kaushan-script/files/kaushan-script-latin-400-normal.woff2'),
 ].join('');
 const img = Object.fromEntries(readdirSync(root + 'src/assets').map((f) => [f.replace('.webp', ''), uri('src/assets/' + f, 'image/webp')]));
