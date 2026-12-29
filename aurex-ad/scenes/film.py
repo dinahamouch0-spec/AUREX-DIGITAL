@@ -82,7 +82,7 @@ def gate():
         rim.data.energy = 1500*ss(seg(t, .05, .9)); key.data.energy = 1300*ss(seg(t, .35, 1.6))
         K = [(o, p) for o, p in ((side,'location'),(side,'rotation_euler'),(side.data,'energy'),(rim.data,'energy'),(key.data,'energy'))]
         for i, l in slots:
-            l.data.energy = (70 if l.name.startswith('t') else 60)*ss(seg(t, .5+i*.11, 1.0+i*.11)); K.append((l.data, 'energy'))
+            l.data.energy = (32*(1-ss(seg(t, 2.2, 2.7))) if l.name.startswith('t') else 60)*ss(seg(t, .5+i*.11, 1.0+i*.11)); K.append((l.data, 'energy'))
         # Slow push, then the plunge over the inner peak and down the nave.
         p = inn(seg(t, 2.02, 3.1), 2.6); drift = lerp(-20.5, -18.2, ss(seg(t, -.4, 2.6)))
         y = lerp(drift, 23.5, p); z = lerp(1.25, 4.35, ss(seg(t, 1.75, 2.72))); sx = lerp(-.9, 0, ss(seg(t, 0, 2.5)))
@@ -127,7 +127,7 @@ def type_():
         loc = lerp(loc, (ox, 1.6, za), p); tar = lerp(tar, (ox, 3 if p > 0 else 0, za), ss(seg(t, 5.42, 5.95)))
         if p > 0: tar = (tar[0], max(tar[1], loc[1]+3), tar[2])
         cam_pose(c, loc, tar, 32+4*0, lerp(-.10, 0, k))
-        wx = lerp(-13, 1.5, out(seg(t, 3.0, 5.2), 2)); wall.location = (wx, -15, 5.3); aim(wall, (wx*.35, 0, 2)); wall.data.energy = lerp(1100, 1650, ss(seg(t, 3.3, 4.7)))*(1-ss(seg(t, 5.7, 6.0))*.5)
+        wx = lerp(-13, 1.5, out(seg(t, 3.0, 4.75), 2)); wall.location = (wx, -15, 5.3); aim(wall, (wx*.35, 0, 2)); wall.data.energy = lerp(1300, 2150, ss(seg(t, 3.3, 4.7)))*(1-ss(seg(t, 5.7, 6.0))*.5)
         tube.location = (lerp(-4, 3, seg(t, 3, 6)), -8, 9)
         return CAMK(c)+[(wall,'location'),(wall,'rotation_euler'),(wall.data,'energy'),(tube,'location')]
     bake(fn)
@@ -186,7 +186,7 @@ def gallery():
         side = 1 if yaw > 0 else -1; pe.location = (x+side*1.55, -2.5, .11); pe.rotation_euler = (math.radians(-5), 0, -yaw*.62)
         for p in P: p.parent = pe
         items.append(pe)
-        area('top', (x-side*2.5, -1.5, 9), (x, 0, 1.5), (6,.6), 420, (1,.97,.93)); area('edge', (x+side*5.25, 3.4, 3), (x, 0, 2.4), (.4,6), 200, (1,.9,.74)); area('edge2', (x-side*5.25, 3.4, 3), (x, 0, 2.4), (.4,6), 160, (.88,.93,1))
+        area('top', (x-side*2.5, -1.5, 9), (x, 0, 1.5), (6,.6), 420, (1,.97,.93)); area('edge', (x+side*5.25, 3.4, 3), (x, 0, 2.4), (.4,6), 13, (1,.9,.74)); area('edge2', (x-side*5.25, 3.4, 3), (x, 0, 2.4), (.4,6), 10, (.88,.93,1))
     c = camera((0,-14,3), (0,0,3), 32)
     cut = (7.33, 8.66)
     def fn(t):
