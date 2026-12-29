@@ -9,7 +9,8 @@ from mathutils import Vector
 ap = argparse.ArgumentParser(); [ap.add_argument(a) for a in ('shot', 'rec', 'out')]
 ap.add_argument('--frames'); ap.add_argument('--scale', type=int, default=75); ap.add_argument('--spp', type=int, default=10); ap.add_argument('--track', action='store_true')
 A = ap.parse_args(); FPS = 30; SHUT = .45; A.rec = os.path.abspath(A.rec)
-SHOTS = {'wake': (0, 78), 'store': (78, 150), 'product': (150, 222), 'showroom': (222, 294), 'specs': (294, 348), 'booking': (348, 438), 'tower': (438, 540)}
+SHOTS = {'wake': (0, 78), 'store': (78, 150), 'product': (150, 222), 'showroom': (222, 294), 'specs': (294, 348), 'booking': (348, 438), 'tower': (438, 540),
+         'before': (0, 88), 'after': (160, 222), 'detail': (222, 276), 'pair': (276, 390)}   # the transformation film
 F0, F1 = SHOTS[A.shot]
 cl = lambda x: max(0., min(1., x)); seg = lambda f, a, b: cl((f-a)/(b-a)); ss = lambda x: x*x*(3-2*x)
 io = lambda x: 4*x**3 if x < .5 else 1-(-2*x+2)**3/2; out = lambda x, p=4: 1-(1-x)**p; inn = lambda x, p=3: x**p
@@ -96,6 +97,23 @@ if A.shot == 'tower':     # all three, then the lights go out and leave an empty
         k = out(seg(f, 436, 474), 3); q = ss(seg(f, 470, 534)); look((lerp(3.4, -.5, k)+.5*q, lerp(-8.4, -13.4, k)+1.2*q, lerp(2.2, 6.3, k)), (lerp(.4, 0, k), 0, lerp(2.6, 6.45, k)), 32, lerp(.07, 0, k))
         a.data.energy = lerp(20, 60, q); b.data.energy = lerp(18, 50, q); w.location = (lerp(-14, 13, ss(seg(f, 470, 540))), -12, 7); aim(w, (0,0,6)); w.data.energy = 520*ss(seg(f, 468, 482))
     bake(fn, [(a.data,'energy'),(b.data,'energy'),(w,'location'),(w,'rotation_euler'),(w.data,'energy')])
+if A.shot == 'before':    # push into the plain product photo until it fills the frame exactly as bottle.py starts
+    device('d', 'before-d', (0,0,1.05)); strip((-2.5,-1.5,9), (0,0,1.5), (6,.6), 420); strip((-5.6,3.2,3), (0,0,2.4), (.35,6), 12, cool); strip((5.6,3.2,3), (0,0,2.4), (.35,6), 12, cool)
+    px, pz = (400/1440-.5)*5.6, 1.05+3.5*(1-464.890625/900)
+    def fn(f):
+        k = seg(f, 0, 62); p = ss(seg(f, 48, 83)); d = math.exp(lerp(math.log(11.3-.5*k), math.log(1.848), p)); q = (d-1.848)/(11.3-.5*k-1.848); look((lerp(px, 0, q), -d-.0075, lerp(pz, 2.75, q)), (lerp(px, 0, q), 0, lerp(pz, 2.75, q)), 36)
+    bake(fn)
+if A.shot in ('after', 'detail'):
+    device('d', 'after-d', (0,0,1.05)); strip((-2.5,-1.5,9), (0,0,1.5), (6,.6), 420); strip((-5.6,3.2,3), (0,0,2.4), (.35,6), 14, warm); strip((5.6,3.2,3), (0,0,2.4), (.35,6), 14, warm)
+    def fn(f):
+        if A.shot == 'after': k = ss(seg(f, 160, 200)); look((1.0*ss(seg(f, 176, 224)), -math.exp(lerp(math.log(5.608), math.log(11.2), k)), 2.8), (0,0,lerp(2.8, 2.62, k)), 36)
+        else: k = ss(seg(f, 219, 279)); look(lerp((.35,-5.5,3.3), (2.85,-4.75,1.95), k), lerp((1.22,0,2.98), (1.48,0,2.80), k), 36, lerp(-.045, .045, k))
+    bake(fn)
+if A.shot == 'pair':      # the same bottle, twice
+    off = lambda a: (lambda f: 1-ss(seg(f, a, a+8))); device('m', 'before-m', (-.92,.1,.09), (0,0,-.16), level=off(336)); device('m', 'after-m', (.92,-.1,.09), (0,0,.16), level=off(341))
+    a = strip((-5,1.8,4), (0,0,1.5), (.3,7), 90, cool); b = strip((5,1.8,4), (0,0,1.5), (.3,7), 110, warm); strip((0,2.6,6.5), (0,0,2), (5,.4), 180)
+    def fn(f): k = out(seg(f, 274, 312), 3); q = seg(f, 300, 390); look((lerp(2.6, .0, k)-.35*q, lerp(-6.4, -9.2, k)+.6*q, 1.75), (lerp(.6, 0, k), 0, lerp(1.7, 2.46, k)), 40, lerp(.05, 0, k)); b.data.energy = 110+140*ss(seg(f, 340, 360))
+    bake(fn, [(b.data,'energy')])
 os.makedirs(A.out, exist_ok=True)
 if A.track:
     T = {}

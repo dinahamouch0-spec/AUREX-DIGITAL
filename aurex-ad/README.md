@@ -36,3 +36,11 @@ Copy and text timing are in `comp/type.html`. Changing words there does not need
 site transitions), `scene.py` renders the devices, and `comp.py` lays the recordings back in at native sharpness.
 Each site is captioned "Design concept". The small round pointer is the only thing added to the recordings, and the
 sites' own concept banner is hidden.
+
+# Website transformation film
+
+15 seconds, same format. Source in `transform/`, finished file `out/aurex-digital-transformation-1080x1920.mp4`.
+Halcère is a fictional perfume brand made for this film. Both websites (`before.html`, `after.html`) are design
+concepts and carry the same product, price and scent notes. The film says so on screen while they are shown.
+`bottle.py` models, photographs and relights the bottle; `render.sh` runs the whole pipeline.
+Fonts: Italiana and Instrument Sans, both under the SIL Open Font License (included).
