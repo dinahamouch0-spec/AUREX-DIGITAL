@@ -28,3 +28,11 @@ Copy and text timing are in `comp/type.html`. Changing words there does not need
 - Logo, typeface (SIL OFL, `assets/OFL.txt`), monogram geometry and page captures come from the AUREX website source.
 - The three portfolio projects are fictional studio concepts, and are captioned that way.
 - The score is synthesised in `audio/score.py`. No samples or licensed music.
+
+# Website showcase film
+
+20 seconds, same format. Source in `showcase/`, finished file `out/aurex-digital-showcase-1080x1920.mp4`.
+`showcase/render.sh` runs the whole pipeline. `record.mjs` films the live concept sites (real scrolling, clicks and
+site transitions), `scene.py` renders the devices, and `comp.py` lays the recordings back in at native sharpness.
+Each site is captioned "Design concept". The small round pointer is the only thing added to the recordings, and the
+sites' own concept banner is hidden.
