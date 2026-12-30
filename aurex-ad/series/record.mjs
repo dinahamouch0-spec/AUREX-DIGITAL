@@ -1,0 +1,8 @@
+// Films the before and after pages of one brand. usage: node record.mjs ring|cup|house|serum PHOTO_DIR OUT [quick]
+import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; let pw; try { pw = createRequire(import.meta.url)("playwright"); } catch { pw = createRequire("/opt/node22/lib/node_modules/")("playwright"); }
+const D = path.dirname(new URL(import.meta.url).pathname), [K, IMG, OUT, quick] = process.argv.slice(2), b = await pw.chromium.launch();
+await Promise.all([["before-d","before",[1440,900],3,0,1],["before-m","before",[390,844],3,0,1],["after-m","after",[390,844],3,400,401],["after-d","after",[1440,900],2,160,276]].map(async ([job, page, vp, s, a, z]) => {
+  const p = await b.newPage({ viewport: { width: vp[0], height: vp[1] }, deviceScaleFactor: quick ? 1 : s }), t = path.join(D, `.${K}-${job}.html`), dir = path.join(OUT, job); fs.mkdirSync(dir, { recursive: true }); p.on("pageerror", (e) => console.log(K, job, e.message));
+  fs.writeFileSync(t, fs.readFileSync(path.join(D, page + ".html"), "utf8").replaceAll("IMG/", "file://" + path.resolve(IMG) + "/")); await p.goto("file://" + t + "?p=" + K); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400);
+  for (let f = a; f < z; f++) { if (quick && job === "after-d" && ![160,188,204,240,275].includes(f)) continue; const n = !quick && f >= 190 && f < 217 ? 6 : 1; for (let j = 0; j < n; j++) { await p.evaluate(x => draw(x), f + (n > 1 ? .45 * ((j + .5) / n - .5) : 0)); await p.screenshot({ path: `${dir}/${String(f).padStart(4, "0")}_${j}.jpg`, quality: 95, type: "jpeg" }); } }
+  fs.unlinkSync(t); await p.close(); })); await b.close(); console.log(K, "recorded");

@@ -107,7 +107,7 @@ if A.shot in ('after', 'detail'):
     device('d', 'after-d', (0,0,1.05)); strip((-2.5,-1.5,9), (0,0,1.5), (6,.6), 420); strip((-5.6,3.2,3), (0,0,2.4), (.35,6), 14, warm); strip((5.6,3.2,3), (0,0,2.4), (.35,6), 14, warm)
     def fn(f):
         if A.shot == 'after': k = ss(seg(f, 160, 200)); look((1.0*ss(seg(f, 176, 224)), -math.exp(lerp(math.log(5.608), math.log(11.2), k)), 2.8), (0,0,lerp(2.8, 2.62, k)), 36)
-        else: k = ss(seg(f, 219, 279)); look(lerp((.35,-5.5,3.3), (2.85,-4.75,1.95), k), lerp((1.22,0,2.98), (1.48,0,2.80), k), 36, lerp(-.045, .045, k))
+        else: k = ss(seg(f, 219, 279)); m = float(os.environ.get('SIDE', 1)); look(lerp((.35*m,-5.5,3.3), (2.85*m,-4.75,1.95), k), lerp((1.22*m,0,2.98), (1.48*m,0,2.80), k), 36, m*lerp(-.045, .045, k))   # SIDE=-1: the text column sits on the left
     bake(fn)
 if A.shot == 'pair':      # the same bottle, twice
     off = lambda a: (lambda f: 1-ss(seg(f, a, a+8))); device('m', 'before-m', (-.92,.1,.09), (0,0,-.16), level=off(336)); device('m', 'after-m', (.92,-.1,.09), (0,0,.16), level=off(341))

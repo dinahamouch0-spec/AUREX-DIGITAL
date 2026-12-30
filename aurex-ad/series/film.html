@@ -1,0 +1,99 @@
+<!doctype html><meta charset="utf8">
+<!-- Editorial films of the series: ?v=signs|macro|lux. window.draw(t) renders the exact state at time t (seconds); nothing runs on a clock. -->
+<style>
+@font-face{font-family:Aurex;src:url(../assets/aurex-sans.woff2);font-weight:400 600;font-stretch:75% 125%}
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
+body{font-family:Aurex;color:#f5f5f5;position:relative;-webkit-font-smoothing:antialiased}
+.l{position:absolute;white-space:nowrap;line-height:1;transform-origin:0 50%;font-stretch:125%;font-weight:600;letter-spacing:-.045em;will-change:transform}
+.l i{font-style:normal;display:inline-block;will-change:transform}
+.q{font-stretch:100%;font-weight:400;letter-spacing:-.01em;color:#a6a6a6}
+svg{position:absolute;overflow:visible}
+
+@font-face{font-family:It;src:url(fonts/Italiana-Regular.ttf)}@font-face{font-family:In;src:url(fonts/InstrumentSans-Regular.ttf)}@font-face{font-family:Se;src:url(fonts/InstrumentSerif-Regular.ttf)}
+html,body{background:#050505}#S{position:absolute;inset:0;overflow:hidden}#S *{letter-spacing:normal}#E{position:absolute;inset:0;background:#000 center/100% 100%;clip-path:inset(0 0 0 0)}
+.ph{position:absolute;left:260px;top:690px;width:560px;height:1212px;border-radius:84px;background:#0a0a0a;border:3px solid #b9b2a6;box-shadow:0 0 0 2px #2a2826,0 60px 160px #000;overflow:hidden}.sc{position:absolute;inset:14px;border-radius:70px;overflow:hidden}.pgx{position:absolute;inset:0;width:390px;height:867px;transform:scale(1.364);transform-origin:0 0;font:15px/1.5 In;color:#3a2419;background:#f1e7da}
+</style><body><script>
+const cl=x=>Math.max(0,Math.min(1,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),out=(x,p=4)=>1-Math.pow(1-x,p),inn=(x,p=3)=>Math.pow(x,p),io=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,mix=(a,b,k)=>a+(b-a)*k;
+const SL=.6335; // slope of the monogram
+const L={};
+function line(id,txt,{x=84,y,w,size,cls='',right}={}){
+  const e=document.createElement('div');e.className='l '+cls;e.style.fontSize=(size||100)+'px';
+  e.innerHTML=[...txt].map(c=>c==' '?'<i>&nbsp;</i>':`<i>${c}</i>`).join('');document.body.append(e);
+  if(w){size=100*w/e.offsetWidth;e.style.fontSize=size+'px'} // set to an exact measure
+  e.style.left=(right?1080-x-e.offsetWidth:x)+'px';e.style.top=(y-size/2)+'px';
+  return L[id]={e,g:[...e.children],size,w:e.offsetWidth,h:size};
+}
+/* The house reveal: letters rise a little while a cut on the monogram's slope crosses the line. */
+function show(o,a,b,{op=1,rise=.42,from=1}={}){
+  const {e,g,w,h}=o;if(a<=0||b>=1||op<=0){e.style.visibility='hidden';return}e.style.visibility='visible';e.style.opacity=op;
+  const pad=h*.35,H=h+2*pad,s=H*SL,x1=-s-pad+(w+s+2*pad)*a,x0=-s-pad+(w+s+2*pad)*b;
+  e.style.clipPath=a>=1&&b<=0?'none':`polygon(${x0+s}px ${-pad}px,${x1+s}px ${-pad}px,${x1}px ${h+pad}px,${x0}px ${h+pad}px)`;
+  g.forEach((c,i)=>{const k=out(cl(a*1.9-i/g.length*.9),3);c.style.transform=`translateY(${(1-k)*rise}em)`});
+}
+const put=(o,x=0,y=0,s=1,ox='0px',oy='50%')=>{o.e.style.transformOrigin=`${ox} ${oy}`;o.e.style.transform=`translate(${x}px,${y}px) scale(${s})`};
+const LET=["M168 59H196L301 255H268L182 94L84 255H50Z","M478 59H506V165C506 207 535 228 580 228H597C642 228 671 207 671 165V59H699V165C699 222 655 255 597 255H580C522 255 478 222 478 165Z","M892 59H1045C1090 59 1117 85 1117 124C1117 163 1090 189 1045 189H1042L1123 255H1083L973 164H1045C1074 164 1089 148 1089 124C1089 100 1074 86 1045 86H892ZM892 145L912 131L952 169H919V255H892Z","M1311 59H1528V86H1311ZM1311 144H1528V169H1311ZM1311 228H1528V255H1311Z","M1697 59H1737L1812 133V181L1738 255H1697L1791 157ZM1936 59H1898L1827 131L1842 152Z"],XLEG="M1827 133L1842 152L1936 255H1895L1827 187Z";
+const V=new URLSearchParams(location.search).get('v'),MK=new URLSearchParams(location.search).get('mark');let W,R1,R2,D;const st=document.createElement('div');st.id='S';document.body.append(st);const en=document.createElement('div');en.id='E';
+const gap=(p,o,g=.16)=>{const top=parseFloat(p.e.style.top)+p.h*.86+g*100;o.e.style.top=(top-o.h*.14)+'px'};
+const block=(p,A,y,col,w=912)=>{A.forEach((x,i)=>{line(p+(i+1),x,{y:i?0:y,w});if(col)L[p+(i+1)].e.style.color=col;if(i)gap(L[p+i],L[p+(i+1)],.18)});const O=A.map((_,i)=>L[p+(i+1)]);if(y<400){const d=282-parseFloat(O[0].e.style.top)-O[0].h*.14;O.forEach(o=>o.e.style.top=(parseFloat(o.e.style.top)+d)+'px')}return O};
+const under=(o,B)=>{const b=B.at(-1);o.e.style.top=(parseFloat(b.e.style.top)+b.h*.86+30)+'px';
+const beat=(B,f,a,b,d=5)=>B.forEach((o,i)=>show(o,out(seg(f,a+i*d,a+i*d+16),3),b?io(seg(f,b-9+i*2,b+i*2)):0));
+const preload=s=>new Promise(r=>{const i=new Image;i.onload=i.onerror=r;i.src=s;(window.keep??=[]).push(i)});
+const F={
+signs(){ // three small things that make people doubt a shop, each repaired on screen. Fictional ceramics shop.
+  const H=block('h',['3 SIGNS YOUR','WEBSITE IS COSTING','YOU TRUST'],620),A=block('a',['BLURRY PHOTOS'],330),B=block('b',['OLD NEWS'],345,0,760),C=block('c',['SPELLING MISTAKES'],325),Z=block('z',['FIX THE','SMALL THINGS.'],760);
+  const num=[1,2,3].map(n=>{const o=line('n'+n,String(n),{y:206,size:92});o.e.style.color='#d4af37';return o}),sub=['Sharp, honest photos feel safe to buy from.','Show what is happening now.','Read it twice before you publish.'].map((x,i)=>{const o=line('s'+i,x,{y:[455,500,440][i],size:40,cls:'q'});return o});[A,B,C].forEach((b,i)=>under(sub[i],b));line('n','Fictional example',{x:84,y:216,size:34,cls:'q',right:1});
+  const pg=g=>`<div class=pgx><div class=bar style="height:74px;padding-top:42px;text-align:center;font-size:14px;background:${g>1?'#3a2419':'#c33'};color:#fff">${g>1?'New this winter: the stoneware set':'SUMMER SALE 2021!! Ends 31 August'}</div><div style="display:flex;justify-content:space-between;padding:12px 18px"><span style="font:25px/1 Se">Ceramics shop</span><span>Bag</span></div><canvas width=${g?780:30} height=${g?940:36} style="display:block;width:390px;height:470px;image-rendering:${g?'auto':'auto'}"></canvas><div style="padding:16px 18px"><div style="font:34px/1.08 Se" class=ti>${g>2?'Handmade vases':'Hand maid vasses'}</div><div style="margin:8px 0 12px">${g>2?'Thrown by hand, glazed twice.':'Throne by hand, glased twise.'}</div><div style="display:flex;justify-content:space-between;align-items:center"><span style="font:28px/1 Se">$64</span><span style="background:#3a2419;color:#f1e7da;padding:11px 24px;border-radius:30px">Add to bag</span></div></div></div>`;
+  st.innerHTML=`<div id=C style="position:absolute;inset:0;perspective:2600px"><div class=ph>${[0,1,2,3].map(i=>`<div class="sc s${i}">${pg(i)}</div>`).join('')}<div id=bm style="position:absolute;left:0;right:0;height:5px;background:#d4af37;box-shadow:0 0 34px 8px #d4af3788"></div></div></div><div id=vk style="position:absolute;inset:0 0 auto;height:760px;background:linear-gradient(#050505 72%,#05050500)"></div>`;const ph=st.querySelector('.ph'),im=keep.find(i=>i.src.includes('vases'));st.querySelectorAll('canvas').forEach(c=>{const x=c.getContext('2d'),h=im.width*1.205;x.imageSmoothingQuality='high';x.drawImage(im,0,(im.height-h)*.55,im.width,h,0,0,c.width,c.height)});
+  return f=>{beat(H,f,3,64);beat(A,f,76,172);beat(B,f,180,272);beat(C,f,280,340);beat(Z,f,344,0);if(f>=344){const q=inn(seg(f,378,388),2);Z.forEach(o=>{put(o,0,0,1+.02*seg(f,344,380)+q,'456px',`${960-parseFloat(o.e.style.top)}px`);o.e.style.opacity=1-seg(f,381,388)})}
+   [[76,172],[180,272],[280,340]].forEach(([a,b],i)=>{show(num[i],out(seg(f,a-3,a+10),3),io(seg(f,b-8,b)));show(sub[i],out(seg(f,a+44,a+60),3),io(seg(f,b-7,b+1)))});show(L.n,out(seg(f,70,84),3),io(seg(f,334,344)));
+   const up=out(seg(f,60,86),4),dn=inn(seg(f,334,350),3),z1=io(seg(f,82,104)),z2=io(seg(f,176,196)),z3=io(seg(f,276,294)); // camera moves to each fault
+   const z=mix(mix(mix(1,1.10,z1),1.62,z2),1.55,z3),y=mix(mix(mix(0,-60,z1),330,z2),-985,z3),ry=mix(mix(mix(-16,7,z1),-8,z2),6,z3)+3*Math.sin(f*.03),rx=mix(mix(4,-2,z2),3,z3);
+   vk.style.opacity=z3*(1-dn);ph.style.transformOrigin='50% 0';ph.style.transform=`translateY(${y+1500*(1-up)+1700*dn}px) scale(${z}) rotateY(${ry}deg) rotateX(${rx}deg)`;
+   const w=[io(seg(f,112,134)),io(seg(f,216,236)),io(seg(f,308,326))],rg=[[0,1240],[0,240],[780,1180]];st.querySelectorAll('.sc').forEach((e,i)=>{if(!i)return;const k=w[i-1],[a,b]=rg[i-1];e.style.clipPath=k>=1?'none':k<=0?'inset(0 0 100% 0)':`inset(0 0 ${1184-mix(a,b,k)}px 0)`});
+   const j=w.findIndex(k=>k>0&&k<1);bm.style.opacity=j<0?0:1;if(j>=0)bm.style.top=mix(rg[j][0],rg[j][1],w[j])+14+'px'}},
+macro(){ // the real Sérac site, live in an iframe, under a very close camera
+  const ink='#0E1112',A=block('a',['LOOK','CLOSER.'],330,ink),B=block('b',['LETTERS CUT','LIKE CLOTH.'],325,ink),C=block('c',['ROOM TO','BREATHE.'],330,ink),G=block('d',['EVERY TAP','ANSWERS.'],330,ink),Z=block('e',['NOTHING','BY ACCIDENT.'],330,ink);line('n','Sérac. Design concept by AUREX.',{y:196,size:34,cls:'q'});L.n.e.style.color='#3d4648';
+  st.style.background='#D5DADB';st.innerHTML='<iframe id=fr name=serac src="http://localhost:3111/concepts/serac" style="position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0"></iframe><div id=vl style="position:absolute;inset:0 0 auto;height:900px;background:linear-gradient(#D5DADB 62%,#D5DADB00)"></div>';
+  const cam=(x,y,z,sx,sy,ry=0,rx=0,rz=0)=>fr.style.transform=`translate(${sx}px,${sy}px) perspective(2600px) rotateY(${ry}deg) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${z}) translate(${-x}px,${-y}px)`;
+  window.SCROLL=f=>f<84?'0':f<168?'p':f<390?'g':'0';
+  return f=>{beat(A,f,6,80);beat(B,f,90,164);beat(C,f,174,242);beat(G,f,252,332);beat(Z,f,342,0);show(L.n,out(seg(f,2,18),3),0);if(f>=378){Z.concat([L.n]).forEach(o=>o.e.style.opacity=1-seg(f,379,386))}
+   const R=window.RC||{};vl.style.opacity=1;
+   if(f<84){const k=seg(f,0,84);cam(mix(120,430,k),760,mix(4.6,3.5,out(k,2)),540,1330,0,0,mix(-3,0,k));vl.style.opacity=.92}
+   else if(f<168){const k=seg(f,84,168);cam(mix(280,760,io(k)*.6+k*.4),R.p.y,mix(3.1,2.7,k),540,1240,mix(16,-12,k),4)}
+   else if(f<246){const k=io(seg(f,172,240));cam(mix(330,1120,k),450,2.14,540,960+mix(0,40,k),mix(-3,3,k));vl.style.opacity=mix(.86,1,k)}
+   else if(f<336){const k=ss(seg(f,246,262)),n=ss(seg(f,276,292)),q=seg(f,246,336);cam(mix(R.s.x-30,R.b.x-70,n),mix(R.s.y+20,R.b.y,n),mix(3.3,2.75,n)+.12*q,540,1230,mix(-14,9,q),5)}
+   else{const k=out(seg(f,334,372),4);cam(720,450,mix(2.6,.72,k),540,mix(1230,1180,k),mix(9,-14,k)+5*seg(f,350,390),mix(5,9,k));vl.style.opacity=1-k;fr.style.boxShadow='0 60px 120px #0003'}}},
+lux(){ // one page, four decisions
+  const H=block('h',['WHAT MAKES','A WEBSITE FEEL','EXPENSIVE?'],620),T=[['SPACE.'],['TYPE.'],['COLOR.'],['MOTION.']].map((x,i)=>block('t'+i,x,300,0,[640,520,640,760][i])),Z=block('z',['LESS.','BUT BETTER.'],760);['Give one thing the room.','Pick one voice, and trust it.','Two colors can be enough.','Move slowly, and on purpose.'].map((x,i)=>line('s'+i,x,{y:[442,425,442,456][i],size:40,cls:'q'}));T.forEach((b,i)=>under(L['s'+i],b));line('n','Design concept. Fictional brand.',{y:1840,size:30,cls:'q'});
+  st.innerHTML=`<div id=C style="position:absolute;inset:0;perspective:2800px"><div id=K style="position:absolute;left:84px;top:560px;width:912px;height:1220px;overflow:hidden;background:#fff"></div></div>`;const mk=(h,s='')=>{const e=document.createElement('div');e.style.cssText='position:absolute;'+s;e.innerHTML=h;K.append(e);return e};
+  const im=mk('','overflow:hidden');im.innerHTML='<img src="assets/halcere.jpg" style="position:absolute;width:100%;height:112%;object-fit:cover;object-position:50% 60%">';const ig=im.firstChild,bar=mk('FREE DELIVERY! Order today! New perfumes in stock!','left:0;width:912px;text-align:center;font:700 25px/54px Arial,Liberation Sans;color:#fff;background:#d22'),hd=mk('<span>Home</span><span>Shop</span><span>Offers</span><span>Blog</span><span>Help</span>','left:0;width:912px;display:flex;justify-content:space-around;font:24px/60px Arial,Liberation Sans'),
+  t1=mk('Halcere Ambre Fume Perfume 100 ml','font:700 44px/1.1 Arial,Liberation Sans;width:420px'),t2=mk('<span class=w><span>Ambre</span></span><span class=w><span>Fumé</span></span>','font:150px/.98 It'),tx=mk('Amber, smoked cedar and black fig, held in glass and bronze.','font:27px/1.5 In'),p1=mk('$140.00','font:700 52px/1 Arial,Liberation Sans'),b1=mk('<u style="position:absolute;inset:0;background:#8d5a2b;transform-origin:0 0"></u><span style="position:relative">Add to bag, $140</span>','display:flex;align-items:center;justify-content:center;font:30px/1 In;overflow:hidden'),
+  X=[['BUY NOW','#1a9c3c',480,800],['ADD TO WISHLIST','#2563c9',480,880],['COMPARE','#e8a412',480,960],['SHARE','#7a3fc0',480,1040]].map(([a,c0,x,y])=>[mk(a,`left:${x}px;top:${y}px;width:400px;font:700 26px/66px Arial,Liberation Sans;text-align:center;color:#fff;border-radius:6px`),c0]),bd=mk('NEW','width:120px;height:120px;border-radius:50%;font:700 32px/120px Arial,Liberation Sans;text-align:center;color:#222'),nav=mk('<span>HALCÈRE</span><span>Bag</span>','left:64px;right:64px;top:48px;display:flex;justify-content:space-between;font:30px/1 In'),sm=mk('Perfumes for women. Perfumes for men. Gift boxes. Candles. Body lotion. Best offers. Contact us by phone or email. Follow us. Subscribe to our newsletter for news.','left:24px;width:430px;font:21px/1.4 Arial,Liberation Sans');
+  document.head.insertAdjacentHTML('beforeend','<style>.w{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}.w>span{display:block}</style>');const RG=(a,b,k)=>{const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)),x=h(a),y=h(b);return`rgb(${x.map((v,i)=>Math.round(mix(v,y[i],k)))})`};
+  return f=>{beat(H,f,3,62);T.forEach((b,i)=>{const a=70+i*70;beat(b,f,a,a+68);show(L['s'+i],out(seg(f,a+8,a+24),3),io(seg(f,a+60,a+69)))});beat(Z,f,350,0);if(f>=350){const q=inn(seg(f,378,388),2);Z.forEach(o=>{put(o,0,0,1+.02*seg(f,350,380)+q,'456px',`${960-parseFloat(o.e.style.top)}px`);o.e.style.opacity=1-seg(f,381,388)})}show(L.n,out(seg(f,60,76),3),io(seg(f,338,348)));
+   const s=io(seg(f,82,114)),t=io(seg(f,152,176)),c=io(seg(f,222,246)),m=seg(f,290,350),set=(e,o)=>Object.assign(e.style,o),px=v=>v+'px';
+   const up=out(seg(f,56,84),4),dn=inn(seg(f,336,352),3);K.style.transform=`translateY(${1500*(1-up)+1500*dn}px) rotateY(${mix(-9,7,seg(f,60,350))}deg) rotateX(${mix(5,-1,seg(f,60,350))}deg)`;
+   K.style.background=RG('#ffffff','#e8ddcf',c);K.style.color=RG('#222222','#221812',c);
+   set(bar,{top:px(-60*s),background:'#d22'});set(hd,{top:px(mix(54,-70,s)),background:RG('#ffe27a','#ffffff',s)});set(sm,{top:px(mix(900,1300,s)),opacity:1-s});
+   set(im,{left:px(mix(24,0,s)),top:px(mix(134,0,s)),width:px(mix(430,912,s)),height:px(mix(560,705,s)),filter:`saturate(${mix(1.35,1,c)}) hue-rotate(${mix(-14,0,c)}deg)`});ig.style.top=mix(-10,0,out(m,2))+'%';ig.style.transform=`scale(${1+.09*m})`;
+   set(t1,{left:px(mix(480,64,s)),top:px(mix(150,800,s)),opacity:1-t,width:px(mix(420,780,s)),fontSize:px(mix(44,38,s))});set(p1,{left:px(mix(480,64,s)),top:px(mix(340,885,s)),color:RG('#dd1111','#221812',c),opacity:1-t});set(tx,{left:px(mix(480,64,s)),top:px(mix(mix(430,1000,s),1078,t)),width:px(mix(410,440,s)),fontFamily:t>.5?'In':'Arial,Liberation Sans',opacity:Math.abs(2*t-1)});
+   set(t2,{left:'60px',top:px(738)});t2.querySelectorAll('.w>span').forEach((e,i)=>e.style.transform=`translateY(${115*(1-out(seg(f,160+i*5,182+i*5),4))+0}%)`);
+   X.forEach(([e,c0],i)=>set(e,{background:c0,opacity:1-out(seg(f,80+i*4,96+i*4),2),transform:`translateX(${600*inn(seg(f,80+i*4,100+i*4),2)}px)`}));set(bd,{left:px(mix(360,820,s)),top:px(mix(110,-160,s)),background:'#ffd400',transform:'rotate(-12deg)'});
+   nav.style.opacity=s;nav.style.color=RG('#ffffff','#2a1c12',1);set(b1,{left:px(560),top:px(1080),width:px(288),height:px(76),borderRadius:px(mix(6,38,c)),background:RG('#1a9c3c','#221812',c),color:'#f3e8da',opacity:s,fontSize:'27px',fontFamily:t>.5?'In':'Arial,Liberation Sans'});b1.firstChild.style.transform=`scaleX(${out(seg(f,312,332),4)})`;}}
+};const ss=x=>x*x*(3-2*x);
+Promise.all([document.fonts.load('600 20px Aurex'),document.fonts.load('400 20px Aurex'),...['It','In','Se'].map(x=>document.fonts.load('20px '+x)),preload('assets/vases.jpg'),preload('assets/halcere.jpg'),...Array.from({length:64},(_,i)=>preload(MK+'/'+(386+i)+'.png'))]).then(async()=>{
+  const fn=F[V]();document.body.append(en);
+  const NS='http://www.w3.org/2000/svg';W=document.createElementNS(NS,'svg');W.setAttribute('viewBox','50 59 1886 196');W.style.cssText='left:168px;top:1150px;width:744px;height:77.3px';
+  W.innerHTML=`<defs>${LET.concat(XLEG).map((_,i)=>`<clipPath id="k${i}"><path/></clipPath>`).join('')}</defs>`+LET.map((d,i)=>`<g clip-path="url(#k${i})"><path d="${d}" fill="#f5f5f5"/></g>`).join('')+`<g clip-path="url(#k5)"><path d="${XLEG}" fill="#D4AF37"/></g>`;document.body.append(W);
+  D=line('dig','DIGITAL',{x:0,y:1290,size:37});D.e.style.letterSpacing='.62em';D.e.style.fontWeight=500;D.w=D.e.offsetWidth-37*.62;D.e.style.left=(540-D.w/2)+'px';D.w=D.e.offsetWidth;
+  R1=document.createElement('div');R2=document.createElement('div');[R1,R2].forEach(r=>{r.style.cssText='position:absolute;top:1289px;height:2px;background:#D4AF37;width:180px';document.body.append(r)});R1.style.left='168px';R2.style.left='732px';
+
+  line('e1','DM “WEBSITE”.',{x:290,y:1430,w:500});window.ready=true;
+  window.draw=t=>{const f=t*30;fn(Math.min(f,389.9));const k=out(seg(f,376,388),2);en.style.visibility=f>376?'visible':'hidden';en.style.opacity=k;st.style.visibility=f>389?'hidden':'visible';en.style.backgroundImage=f>=384?`url(${MK}/${Math.min(449,Math.floor(392+f-384+.001))}.png)`:'none';
+  const u=(f-384+392)/30;W.style.visibility=u>13.2?'visible':'hidden';
+  [[50,301],[478,699],[892,1123],[1311,1528],[1697,1936],[1827,1936]].forEach(([a,b],i)=>{const k=out(seg(u,13.24+i*.05,13.72+i*.05),4),w=(b-a+196*SL)*k,x=a-196*SL;W.querySelector(`#k${i} path`).setAttribute('d',`M${x+196*SL} 59H${x+196*SL+w}L${x+w} 255H${x}Z`);W.children[i+1].setAttribute('transform',`translate(0 ${(1-k)*46})`)});
+  show(D,out(seg(u,13.5,13.95),3),0,{rise:0});const r=io(seg(u,13.5,13.95));R1.style.transform=R2.style.transform=`scaleX(${r})`;R1.style.transformOrigin='100% 0';R2.style.transformOrigin='0 0';
+  show(L.e1,out(seg(u,13.62,14.08),3),0);
+};draw(0)});
+</script>
