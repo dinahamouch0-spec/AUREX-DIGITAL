@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ORIS SHOP homepage concept</title>
+<meta name="claude:search" content="A homepage design concept by AUREX DIGITAL for ORIS SHOP, a beauty wholesaler. Visitors watch a golden logo loader, filter a makeup and skincare catalogue, add quantities and preview a WhatsApp inquiry in English or Arabic. Black, gold and champagne website mock-up, a sales demo and not an official shop.">
 <meta name="description" content="Homepage design concept by AUREX DIGITAL. Not an official ORIS SHOP website.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#08090d">
@@ -261,7 +262,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid var(--hair);padding-top:24px
         <div><label for="area">Delivery area</label><select id="area"></select></div>
         <fieldset><legend>Message language</legend><div class="lang"><label><input type="radio" name="lang" value="en" checked>English</label><label lang="ar"><input type="radio" name="lang" value="ar">العربية</label></div></fieldset>
       </div>
-      <div class="send"><button class="btn wa" type="submit"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.6 8.6 0 1 1 8 19.3z"/><path d="M8.3 10h7.4M8.3 13.4h4.8" stroke-linecap="round"/></svg>Open in WhatsApp</button><button class="btn line" type="button" id="copy">Copy message</button></div>
+      <div class="send"><a class="btn wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.6 8.6 0 1 1 8 19.3z"/><path d="M8.3 10h7.4M8.3 13.4h4.8" stroke-linecap="round"/></svg>Open in WhatsApp</a><button class="btn line" type="button" id="copy">Copy message</button></div>
       <p class="note" id="status" role="status">Demo: quantities move in sample steps of 12, and WhatsApp lets you pick a contact. ORIS SHOP’s number would be connected here.</p>
     </form>
   </div>
@@ -369,7 +370,7 @@ function message(){
  :['Hello ORIS SHOP, I would like a wholesale quote.','',b&&`Business: ${b}`,`Type: ${k[0]}`,`Area: ${a[0]}`,'',...R,'','Please confirm prices, availability and delivery.']).join('\n').replace(/\n{3,}/g,'\n\n');
 }
 function preview(){
- const m=$('#msg'),t=message();
+ const m=$('#msg'),t=message();$('#wa').href='https://wa.me/?text='+encodeURIComponent(t);
  if(m.textContent!==t){m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}
  $('#reply').textContent=isAr()?'شكرًا لتواصلكم. نراجع القائمة ونرسل لكم عرض الأسعار.':'Thank you. We are checking your list and will send your quote here.';
 }
@@ -398,7 +399,7 @@ document.addEventListener('click',e=>{
  else{open=true;grid(false);$(`#grid li:nth-child(${FIRST+1}) button`)?.focus({preventScroll:true})}
 });
 $('#form').addEventListener('input',preview);
-$('#form').addEventListener('submit',e=>{e.preventDefault();window.open('https://wa.me/?text='+encodeURIComponent(message()),'_blank','noopener')});
+$('#form').addEventListener('submit',e=>{e.preventDefault()});
 $('#copy').addEventListener('click',async()=>{
  let ok=true;try{await navigator.clipboard.writeText(message())}catch{const a=document.createElement('textarea');a.value=message();document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
  $('#status').textContent=ok?'Message copied. Paste it into any chat.':'Copying was blocked. Select the message in the preview instead.'});
