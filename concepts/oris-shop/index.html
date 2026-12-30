@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORIS SHOP homepage concept</title>
+<meta name="description" content="Homepage design concept by AUREX DIGITAL. Not an official ORIS SHOP website.">
+<meta name="robots" content="noindex,nofollow">
+<style>
+@font-face{font-family:Belleza;src:url(fonts/belleza.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 800;font-display:swap}
+:root{color-scheme:light;--wine:#3a0a18;--wine2:#571327;--pink:#f3aea5;--blush:#fbe7e1;--red:#c9331f;--soft:#744552;--line:#ecd3cc;--wa:#0b7a4b;--disp:Belleza,"Gill Sans",Optima,sans-serif;--gut:max(5vw,20px);--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:110px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--wine);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(34px,4.2vw,56px)}
+img{display:block;max-width:100%}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wine :focus-visible{outline-color:var(--pink)}
+.wrap{max-width:1320px;margin-inline:auto}
+.band{padding:clamp(64px,8vw,120px) var(--gut)}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:99;background:#fff;padding:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border:0;border-radius:3px;background:var(--red);color:#fff;font-weight:600;text-decoration:none;transition:background .25s,transform .25s var(--ease)}
+.btn:hover{background:#a92716}.btn:active{transform:scale(.98)}
+.btn.line{background:none;color:var(--wine);box-shadow:inset 0 0 0 1.5px var(--wine)}.btn.line:hover{background:var(--wine);color:#fff}
+.btn.wa{background:var(--wa)}.btn.wa:hover{background:#075f39}
+.note{font-size:14px;color:var(--soft)}
+
+/* top */
+.top{position:sticky;top:0;z-index:20;background:#fff}
+.label{background:var(--wine);color:#fbe7e1;font-size:13px;line-height:28px;text-align:center}
+.nav{display:flex;align-items:center;gap:32px;height:68px;padding-inline:var(--gut);border-bottom:1px solid var(--line)}
+.mark{text-decoration:none;font:26px/1 var(--disp);letter-spacing:.04em;white-space:nowrap}
+.mark small{display:block;font:400 12px/1.2 Figtree,sans-serif;letter-spacing:0;color:var(--soft);margin-top:3px}
+.nav ul{display:flex;gap:30px;margin-inline:auto}
+.nav ul a{text-decoration:none;font-weight:500;padding:12px 0;background:linear-gradient(var(--red),var(--red)) 0 calc(100% - 8px)/0 1.5px no-repeat;transition:background-size .35s var(--ease)}
+.nav ul a:hover{background-size:100% 1.5px}
+.bag{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 8px 0 18px;border-radius:3px;background:var(--wine);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
+.bag b{min-width:28px;height:28px;line-height:28px;padding:0 6px;border-radius:3px;background:var(--pink);color:var(--wine);text-align:center;font-variant-numeric:tabular-nums}
+.bump{animation:bump .45s var(--ease)}@keyframes bump{40%{transform:scale(1.35)}}
+
+/* hero */
+.hero{position:relative;background:#eda59d;overflow:hidden;height:clamp(560px,calc(100svh - 97px),820px);display:flex;align-items:center}
+.hero picture{position:absolute;inset:0}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:100% 60%;transform-origin:70% 70%;animation:settle 1.8s var(--ease) both}
+@keyframes settle{from{transform:scale(1.07)}}
+.hero div{position:relative;width:min(40vw,540px);margin-left:max(var(--gut),calc((100vw - 1320px)/2))}
+.hero h1{font-size:clamp(40px,4.7vw,72px);line-height:1}
+.hero p{margin:22px 0 32px;font-size:clamp(17px,1.35vw,20px);max-width:27em}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px;margin:0}
+.hero h1,.hero p,.hero .acts{animation:rise .9s var(--ease) both}.hero p{animation-delay:.12s}.hero .acts{animation-delay:.22s}
+@keyframes rise{from{transform:translateY(26px);opacity:0}}
+
+/* categories */
+.cats{display:flex;height:clamp(440px,48vw,680px)}
+.cats a{position:relative;flex:1;overflow:hidden;color:#fff;text-decoration:none;transition:flex .7s var(--ease)}
+.cats img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;transition:transform .9s var(--ease)}
+.cats span{position:absolute;left:28px;right:20px;top:28px;font:clamp(26px,2.6vw,38px)/1.05 var(--disp)}
+.cats small{display:block;font:500 15px/1.4 Figtree,sans-serif;margin-top:8px}
+.cats .dk{color:var(--wine)}
+@media(hover:hover){.cats a:hover{flex:1.35}.cats a:hover img{transform:scale(1.04)}}
+.cats a:focus-visible{outline-offset:-6px;outline-color:#fff}
+
+/* products */
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 40px;margin-bottom:36px}
+.head p{max-width:34em;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 18px;border-radius:3px;border:1.5px solid var(--line);background:#fff;font-weight:500;transition:.2s}
+.chips button:hover{border-color:var(--wine)}.chips [aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 20px}
+.grid li{display:flex;flex-direction:column}
+.grid li.in{animation:rise .55s var(--ease) both}
+.grid figure{overflow:hidden;background:var(--blush);aspect-ratio:4/5}
+.grid img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.grid li:hover img{transform:scale(1.05)}
+.grid h3{font-size:23px;margin:18px 0 4px}
+.grid .note{margin-bottom:16px}
+.add,.step{margin-top:auto;height:46px;width:100%;border-radius:3px;font-weight:600}
+.add{border:1.5px solid var(--wine);background:none;transition:.2s}.add:hover{background:var(--wine);color:#fff}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--wine);color:#fff;font-variant-numeric:tabular-nums}
+.step span{white-space:nowrap}.step button{padding:0;width:46px;height:46px;border:0;background:none;color:inherit;font-size:22px;line-height:1}
+.step button:hover{color:var(--pink)}
+
+/* collections */
+.wine{background:var(--wine);color:#fff}
+.cols{display:grid;grid-template-columns:7fr 5fr;gap:20px;margin-top:44px}
+.cols article{position:relative;overflow:hidden;min-height:330px;display:flex;align-items:end}
+.cols article:first-child{grid-row:span 2;min-height:680px}
+.cols img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cols img{object-position:50% 40%}.cols article:first-child img{object-position:50% 100%}
+.cols .cap{position:relative;width:100%;padding:24px 28px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;background:var(--c);color:var(--t)}
+.cols .cap>div{flex:1 1 230px}
+.cols h3{font-size:30px;margin-bottom:6px}
+.cols article{flex-direction:column;align-items:stretch}.cols .pic{position:relative;flex:1;min-height:300px;overflow:hidden}
+.ask{min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}.ask:hover{text-decoration-thickness:3px}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+.cols img{animation:drift linear both;animation-timeline:view()}@keyframes drift{from{transform:scale(1.07)}to{transform:scale(1)}}}}
+
+/* inquiry */
+.inq{background:var(--pink)}
+.inq .wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(36px,6vw,96px);align-items:start}
+.lead{margin:16px 0 34px;font-size:18px;max-width:36em}
+.sheet{background:#fff;padding:clamp(20px,2.6vw,36px);border-radius:4px}
+.sheet h3{font-size:25px}
+.lines{margin:14px 0 30px;border-top:1px solid var(--line)}
+.lines li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.lines img{width:52px;height:60px;object-fit:cover}
+.lines strong{display:block;line-height:1.3;font-weight:600}
+.lines .step{width:142px;height:44px;margin:0}.lines .step button{width:40px;height:44px}
+.lines .rm{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;padding:0 4px}
+.lines .none{display:block;padding:24px 0}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.form label,.form legend{display:block;font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.form input[type=text],.form select{width:100%;height:50px;border:1.5px solid #c9a39b;border-radius:3px;background:#fff;padding:0 14px}
+fieldset{border:0;margin:0;padding:0}
+.lang{display:flex;height:50px;border:1.5px solid #c9a39b;border-radius:3px;overflow:hidden}
+.lang label{flex:1;margin:0;position:relative;display:grid;place-items:center;font-weight:500;cursor:pointer}
+.lang input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.lang label:has(:checked){background:var(--wine);color:#fff}.lang label:has(:focus-visible){outline:3px solid var(--red);outline-offset:-3px}
+.send{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 14px}.send .btn{flex:1 1 200px}
+.phone{position:sticky;top:120px;border-radius:46px;background:#1d0a10;padding:11px;box-shadow:0 30px 50px -20px #5a1a2473}
+.scr{border-radius:36px;overflow:hidden;background:#efe6df;height:640px;display:flex;flex-direction:column}
+.bar{background:#fff;padding:20px 20px 12px;display:flex;gap:12px;align-items:center;border-bottom:1px solid #e3d8d0}
+.bar i{width:40px;height:40px;border-radius:50%;background:var(--wine);color:#fff;font:19px/40px var(--disp);text-align:center}
+.bar b{display:block;line-height:1.2}.bar small{font-size:13px;color:#6b5a55}
+.chat{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.chat p{max-width:90%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;color:#1f1a18}
+.out{align-self:flex-end;background:#d5f3cc;border-top-right-radius:2px!important}.inn{align-self:flex-start;background:#fff;border-top-left-radius:2px!important}
+.pop{animation:pop .4s var(--ease)}@keyframes pop{from{transform:scale(.965)}}
+.foot{padding:10px 16px 16px;font-size:13px;color:#6b5a55;text-align:center;background:#fff}
+.terms{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;border-top:1.5px solid var(--wine);padding-top:24px}
+.terms dt{font:22px/1.1 var(--disp);margin-bottom:6px}
+
+/* value */
+.val ol{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,4vw,64px);margin-top:44px}
+.val h3{font-size:27px;margin-bottom:12px}
+.val li{border-top:1.5px solid var(--wine);padding-top:22px}
+.val .by{color:var(--red);font-weight:600;margin-bottom:14px}
+
+footer{padding:56px var(--gut) 40px}
+footer .wrap{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:36px}
+footer .mark{font-size:40px}footer a{line-height:2.2}footer h3{font-size:21px;margin-bottom:10px}
+footer .legal{grid-column:1/-1;border-top:1px solid #7b3a4b;padding-top:24px;color:#f3d3cb;font-size:15px;max-width:none}
+.float{position:fixed;z-index:15;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom));display:none;box-shadow:0 10px 26px #3a0a1859}
+
+@media(max-width:1080px){.inq .wrap{grid-template-columns:minmax(0,1fr)}.phone{position:static;width:min(380px,100%);margin-inline:auto}.terms{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.nav ul{gap:20px}}
+@media(max-width:820px){
+ html{scroll-padding-top:100px}
+ .nav{height:62px;justify-content:space-between}.nav ul{display:none}
+ .hero{height:auto;display:block}
+ .hero picture{position:static;display:block;overflow:hidden}
+ .hero img{height:auto;aspect-ratio:1/.92;object-position:50% 60%}
+ .hero div{width:auto;margin:0;padding:34px 20px 0}
+ .hero{display:flex;flex-direction:column-reverse;align-items:stretch}.hero picture{-webkit-mask:linear-gradient(#0000,#000 22%);mask:linear-gradient(#0000,#000 22%);margin-top:-18px}
+ .hero h1{font-size:clamp(38px,10.6vw,60px)}.hero p{margin:16px 0 22px}
+ .hero .acts .btn{flex:1 1 150px;padding:0 14px}
+ .cats{flex-wrap:wrap;height:auto}.cats a{flex:0 0 50%!important;aspect-ratio:4/5}
+ .cats span{left:16px;top:18px;right:10px}.cats small{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 12px}.grid h3{font-size:20px;margin-top:14px}
+ .cols{grid-template-columns:1fr}.cols article:first-child{min-height:0}.cols .pic{aspect-ratio:4/3;flex:none}
+ .val ol{grid-template-columns:1fr}
+ footer .wrap{grid-template-columns:1fr 1fr}footer .wrap>:first-child{grid-column:1/-1}
+ .float.on{display:flex}
+}
+@media(max-width:520px){.form{grid-template-columns:1fr}.lines li{grid-template-columns:44px minmax(0,1fr) auto;gap:10px}.lines img{width:44px;height:52px}.lines .step{width:126px}.lines .step button{width:36px}.scr{height:590px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <p class="label">Design Concept by AUREX DIGITAL</p>
+  <nav class="nav" aria-label="Main">
+    <a class="mark" href="#main">ORIS SHOP<small>Logo placeholder</small></a>
+    <ul><li><a href="#categories">Categories</a></li><li><a href="#products">Products</a></li><li><a href="#collections">Collections</a></li><li><a href="#inquiry">Wholesale</a></li></ul>
+    <a class="bag" href="#inquiry" aria-label="Your inquiry list">Inquiry <b class="n">0</b></a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <picture><source media="(max-width:820px)" srcset="images/herom.webp"><img src="images/hero.webp" width="2200" height="1180" fetchpriority="high" alt="Perfume bottles, a lipstick, a cream jar and a face serum arranged on pink plinths"></picture>
+  <div>
+    <h1>Perfume and cosmetics, ready for your shelves</h1>
+    <p>Browse the range, choose your cases and send one clear wholesale inquiry on WhatsApp.</p>
+    <p class="acts"><a class="btn" href="#products">Browse products</a><a class="btn line" href="#inquiry">Start an inquiry</a></p>
+  </div>
+</section>
+
+<section class="cats" id="categories" aria-label="Product categories">
+  <a href="#products" data-cat="Perfume"><img loading="lazy" src="images/cperf.webp" alt=""><span>Perfume<small>Eau de parfum, oud, floral</small></span></a>
+  <a href="#products" data-cat="Makeup"><img loading="lazy" src="images/cmake.webp" alt=""><span>Makeup<small>Lips, cheeks, palettes</small></span></a>
+  <a href="#products" data-cat="Skincare" class="dk"><img loading="lazy" src="images/cskin.webp" alt=""><span>Skincare<small>Serums and creams</small></span></a>
+  <a href="#products" data-cat="Hair and body" class="dk"><img loading="lazy" src="images/chair.webp" alt=""><span>Hair and body<small>Wash, shampoo, masks</small></span></a>
+</section>
+
+<section class="band" id="products"><div class="wrap">
+  <div class="head">
+    <div><h2>Featured products</h2><p>Add cases to your inquiry list. Trade prices are confirmed in the reply.</p><p class="note" style="margin-top:8px">Sample products, pack sizes and images, shown as placeholders.</p></div>
+    <div class="chips" id="chips" role="group" aria-label="Filter products"></div>
+  </div>
+  <ul class="grid" id="grid"></ul>
+</div></section>
+
+<section class="band wine" id="collections"><div class="wrap">
+  <h2>Collections built for the counter</h2>
+  <div class="cols">
+    <article style="--c:#571327;--t:#fff"><div class="pic"><img loading="lazy" src="images/oud.webp" alt="Dark ribbed and amber perfume bottles on wine-coloured plinths"></div><div class="cap"><div><h3>Oud and amber</h3><p>Deep, long-wearing fragrances grouped as one display.</p></div><button class="ask" data-col="0">Add to inquiry</button></div></article>
+    <article style="--c:#c9331f;--t:#fff"><div class="pic"><img loading="lazy" src="images/gift.webp" alt="Perfume, serum and lipstick in an open gift box"></div><div class="cap"><div><h3>Gift sets</h3><p>Boxed sets for seasonal demand.</p></div><button class="ask" data-col="1">Add to inquiry</button></div></article>
+    <article style="--c:#fbe7e1;--t:#3a0a18"><div class="pic"><img loading="lazy" src="images/counter.webp" alt="Tiered counter display with perfumes, serums and lipsticks"></div><div class="cap"><div><h3>New store counter</h3><p>A first order that fills a display.</p></div><button class="ask" data-col="2">Add to inquiry</button></div></article>
+  </div>
+</div></section>
+
+<section class="band inq" id="inquiry"><div class="wrap">
+  <div>
+    <h2>Your wholesale inquiry, written for you</h2>
+    <p class="lead">Your list becomes an organized WhatsApp message in English or Arabic. Check it, then send.</p>
+    <form class="sheet" id="form">
+      <h3>Your list</h3>
+      <ul class="lines" id="lines"></ul>
+      <h3>Your business</h3>
+      <div class="form">
+        <div><label for="biz">Business name</label><input type="text" id="biz" autocomplete="organization" maxlength="60" value="Example Beauty Store"></div>
+        <div><label for="kind">Business type</label><select id="kind"></select></div>
+        <div><label for="area">Delivery area</label><select id="area"></select></div>
+        <fieldset><legend>Message language</legend><div class="lang"><label><input type="radio" name="lang" value="en" checked>English</label><label lang="ar"><input type="radio" name="lang" value="ar">العربية</label></div></fieldset>
+      </div>
+      <div class="send"><button class="btn wa" type="submit"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.6 8.6 0 1 1 8 19.3z"/><path d="M8.3 10h7.4M8.3 13.4h4.8" stroke-linecap="round"/></svg>Open in WhatsApp</button><button class="btn line" type="button" id="copy">Copy message</button></div>
+      <p class="note" id="status" role="status">Demo: WhatsApp opens with the message ready and lets you pick a contact. ORIS SHOP’s number would be connected here.</p>
+    </form>
+  </div>
+  <div class="phone" role="group" aria-label="Preview of the WhatsApp message"><div class="scr">
+    <div class="bar"><i>O</i><div><b>ORIS SHOP</b><small>Business number placeholder</small></div></div>
+    <div class="chat" id="chat" tabindex="0" aria-label="Sample conversation"><p class="out" id="msg" dir="auto"></p><p class="inn" id="reply" dir="auto"></p></div>
+    <p class="foot">Sample conversation</p>
+  </div></div>
+  <dl class="terms"><div><dt>Minimum order</dt><dd>To be supplied by ORIS SHOP</dd></div><div><dt>Delivery</dt><dd>Areas and timing to be supplied</dd></div><div><dt>Payment</dt><dd>Accepted methods to be supplied</dd></div><div><dt>Brands</dt><dd>Verified brand list to be supplied</dd></div></dl>
+</div></section>
+
+<section class="band val"><div class="wrap">
+  <p class="by">A note from AUREX DIGITAL to ORIS SHOP</p>
+  <h2>What this homepage would do for the business</h2>
+  <ol>
+    <li><h3>Show the range properly</h3><p>Retail buyers see categories, pack sizes and collections in one place, instead of asking for photos one by one.</p></li>
+    <li><h3>Receive complete inquiries</h3><p>Products, quantities, business type and area arrive together, so the first reply can be a quote.</p></li>
+    <li><h3>Keep selling on WhatsApp</h3><p>Your team works in the same chat it already knows. There is no checkout or online payment to manage.</p></li>
+  </ol>
+</div></section>
+</main>
+
+<footer class="wine"><div class="wrap">
+  <div><a class="mark" href="#main">ORIS SHOP</a><p>Wholesale cosmetics and perfume, Lebanon</p></div>
+  <div><h3>Explore</h3><ul><li><a href="#categories">Categories</a></li><li><a href="#products">Products</a></li><li><a href="#collections">Collections</a></li></ul></div>
+  <div><h3>Contact</h3><p>Address, phone and social links to be supplied by ORIS SHOP</p></div>
+  <p class="legal">Design Concept by AUREX DIGITAL. A private demonstration, not commissioned by or affiliated with ORIS SHOP. The logo, products, pack sizes and contact details are placeholders, and the images are original renders.</p>
+</div></footer>
+<a class="btn float" id="float" href="#inquiry">Review inquiry (<span class="n">0</span>)</a>
+
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Placeholder catalogue: replace with verified ORIS SHOP products.
+const P=[
+ {id:'p1',c:'Perfume',n:'Amber eau de parfum',s:'100 ml',k:12,ar:'عطر عنبر 100 مل'},
+ {id:'p4',c:'Makeup',n:'Satin lipstick',s:'3.5 g',k:24,ar:'أحمر شفاه ساتان 3.5 غ'},
+ {id:'p6',c:'Skincare',n:'Face serum',s:'30 ml',k:24,ar:'سيروم للوجه 30 مل'},
+ {id:'p3',c:'Perfume',n:'Oud intense',s:'75 ml',k:12,ar:'عطر عود مركّز 75 مل'},
+ {id:'p8',c:'Hair and body',n:'Body wash',s:'400 ml',k:12,ar:'غسول للجسم 400 مل'},
+ {id:'p2',c:'Perfume',n:'Rose eau de parfum',s:'80 ml',k:12,ar:'عطر ورد 80 مل'},
+ {id:'p7',c:'Skincare',n:'Rich face cream',s:'50 ml',k:24,ar:'كريم غني للوجه 50 مل'},
+ {id:'p5',c:'Makeup',n:'Powder blush',s:'8 g',k:24,ar:'أحمر خدود بودرة 8 غ'}];
+const C=[{id:'oud',n:'Oud and amber',ar:'مجموعة العود والعنبر'},{id:'gift',n:'Gift sets',ar:'أطقم الهدايا'},{id:'counter',n:'New store counter',ar:'تشكيلة المتجر الجديد'}];
+const kinds=[['Beauty store','متجر تجميل'],['Perfume shop','متجر عطور'],['Pharmacy','صيدلية'],['Salon or spa','صالون أو سبا'],['Supermarket','سوبرماركت'],['Online store','متجر إلكتروني']];
+const areas=[['Beirut','بيروت'],['Mount Lebanon','جبل لبنان'],['Keserwan-Jbeil','كسروان جبيل'],['North','الشمال'],['Akkar','عكار'],['Bekaa','البقاع'],['Baalbek-Hermel','بعلبك الهرمل'],['South','الجنوب'],['Nabatieh','النبطية']];
+const cart=new Map([['p1',2],['p4',3]]),cols=new Set();let cat='All';
+const cs=n=>n+(n===1?' case':' cases'),arCs=n=>n===1?'صندوق واحد':n===2?'صندوقان':n<=10?n+' صناديق':n+' صندوقًا';
+const step=p=>`<div class="step" role="group" aria-label="${esc(p.n)}, cases"><button type="button" data-d="-1" data-id="${p.id}" aria-label="Remove one case of ${esc(p.n)}">−</button><span>${cs(cart.get(p.id))}</span><button type="button" data-d="1" data-id="${p.id}" aria-label="Add one case of ${esc(p.n)}">+</button></div>`;
+const ctl=p=>cart.has(p.id)?step(p):`<button class="add" type="button" data-d="1" data-id="${p.id}" aria-label="Add ${esc(p.n)} to inquiry">Add to inquiry</button>`;
+$('#kind').innerHTML=kinds.map((k,i)=>`<option value="${i}">${k[0]}</option>`).join('');
+$('#area').innerHTML=areas.map((k,i)=>`<option value="${i}">${k[0]}</option>`).join('');
+$('#chips').innerHTML=['All','Perfume','Makeup','Skincare','Hair and body'].map(c=>`<button type="button" data-f="${c}">${c}</button>`).join('');
+
+function grid(anim){
+ document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===cat));
+ $('#grid').innerHTML=P.filter(p=>cat==='All'||p.c===cat).map((p,i)=>`<li${anim?` class="in" style="animation-delay:${i*50}ms"`:''}><figure><img loading="lazy" src="images/${p.id}.webp" width="675" height="844" alt="${esc(p.n)}, placeholder product"></figure><h3>${esc(p.n)}</h3><p class="note">${p.s}, case of ${p.k}</p><div class="ctl" data-ctl="${p.id}" style="margin-top:auto">${ctl(p)}</div></li>`).join('');
+}
+function message(){
+ const ar=$('[name=lang]:checked').value==='ar',b=$('#biz').value.trim(),k=kinds[$('#kind').value],a=areas[$('#area').value],L=[];
+ let i=0;
+ for(const p of P)if(cart.has(p.id)){const q=cart.get(p.id);L.push(ar?`${++i}. ${p.ar}: ${arCs(q)} (${q*p.k} قطعة)`:`${++i}. ${p.n}, ${p.s}: ${cs(q)} (${q*p.k} units)`)}
+ for(const c of C)if(cols.has(c.id))L.push(ar?`${++i}. ${c.ar}: أرجو إرسال التفاصيل`:`${++i}. ${c.n} collection: please send details`);
+ if(!L.length)L.push(ar?'أرجو إرسال قائمة المنتجات المتوفرة.':'Please send me your current product list.');
+ return(ar?['مرحبًا ORIS SHOP، أرغب في عرض أسعار بالجملة.','',b&&`المؤسسة: ${b}`,`النوع: ${k[1]}`,`المنطقة: ${a[1]}`,'',...L,'','يرجى تأكيد الأسعار والتوفر والتوصيل.']
+ :['Hello ORIS SHOP, I would like a wholesale quote.','',b&&`Business: ${b}`,`Type: ${k[0]}`,`Area: ${a[0]}`,'',...L,'','Please confirm prices, availability and delivery.']).join('\n').replace(/\n{3,}/g,'\n\n');
+}
+function preview(){
+ const m=$('#msg'),t=message(),ar=$('[name=lang]:checked').value==='ar';
+ if(m.textContent!==t){m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}
+ $('#reply').textContent=ar?'شكرًا لتواصلكم. نراجع القائمة ونرسل لكم عرض الأسعار.':'Thank you. We are checking your list and will send your quote here.';
+}
+function sync(){
+ for(const p of P){const e=document.querySelector(`[data-ctl="${p.id}"]`);if(e)e.innerHTML=ctl(p)}
+ const rows=P.filter(p=>cart.has(p.id)).map(p=>`<li><img src="images/${p.id}.webp" alt=""><div><strong>${esc(p.n)}</strong><span class="note">${p.s}, ${cart.get(p.id)*p.k} units</span></div>${step(p)}</li>`).concat(C.filter(c=>cols.has(c.id)).map(c=>`<li><img src="images/${c.id}.webp" alt=""><div><strong>${c.n}</strong><span class="note">Collection, details requested</span></div><button class="rm" type="button" data-rm="${c.id}" aria-label="Remove ${c.n}">Remove</button></li>`));
+ $('#lines').innerHTML=rows.join('')||'<li class="none">Your list is empty. <a href="#products">Choose products</a> or send a general inquiry.</li>';
+ const n=cart.size+cols.size;
+ document.querySelectorAll('.n').forEach(e=>{if(e.textContent!==String(n)){e.textContent=n;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}});
+ $('.bag').setAttribute('aria-label',`Inquiry list, ${n} ${n===1?'item':'items'}`);
+ document.querySelectorAll('[data-col]').forEach(b=>{const on=cols.has(C[b.dataset.col].id);b.textContent=on?'Added, remove':'Add to inquiry';b.setAttribute('aria-label',(on?'Remove ':'Add ')+C[b.dataset.col].n+(on?' from':' to')+' inquiry')});
+ float();preview();
+}
+let seen=false;const float=()=>$('#float').classList.toggle('on',!seen&&scrollY>500&&cart.size+cols.size>0);
+const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;float()});io.observe($('#inquiry'));
+addEventListener('scroll',float,{passive:true});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-d],[data-f],[data-cat],[data-col],[data-rm]');if(!t)return;const d=t.dataset;
+ if(d.d){const id=d.id,inList=!!t.closest('#lines'),q=Math.min(99,(cart.get(id)||0)+ +d.d);q>0?cart.set(id,q):cart.delete(id);sync();
+  const box=inList?$('#lines'):document.querySelector(`[data-ctl="${id}"]`);(box.querySelector(`[data-id="${id}"][data-d="${d.d}"]`)||box.querySelector('button,a'))?.focus({preventScroll:true})}
+ else if(d.f){cat=d.f;grid(true)}
+ else if(d.cat){cat=d.cat;grid(true)}
+ else if(d.col){const id=C[d.col].id;cols.has(id)?cols.delete(id):cols.add(id);sync()}
+ else if(d.rm){cols.delete(d.rm);sync()}
+});
+$('#form').addEventListener('input',preview);
+$('#form').addEventListener('submit',e=>{e.preventDefault();window.open('https://wa.me/?text='+encodeURIComponent(message()),'_blank','noopener')});
+$('#copy').addEventListener('click',async()=>{
+ let ok=true;try{await navigator.clipboard.writeText(message())}catch{const a=document.createElement('textarea');a.value=message();document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+ $('#status').textContent=ok?'Message copied. Paste it into any chat.':'Copying was blocked. Select the message in the preview instead.'});
+grid();sync();
+}
+</script>
+</body>
+</html>
