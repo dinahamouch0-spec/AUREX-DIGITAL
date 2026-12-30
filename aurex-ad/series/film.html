@@ -36,7 +36,7 @@ const LET=["M168 59H196L301 255H268L182 94L84 255H50Z","M478 59H506V165C506 207 
 const V=new URLSearchParams(location.search).get('v'),MK=new URLSearchParams(location.search).get('mark');let W,R1,R2,D;const st=document.createElement('div');st.id='S';document.body.append(st);const en=document.createElement('div');en.id='E';
 const gap=(p,o,g=.16)=>{const top=parseFloat(p.e.style.top)+p.h*.86+g*100;o.e.style.top=(top-o.h*.14)+'px'};
 const block=(p,A,y,col,w=912)=>{A.forEach((x,i)=>{line(p+(i+1),x,{y:i?0:y,w});if(col)L[p+(i+1)].e.style.color=col;if(i)gap(L[p+i],L[p+(i+1)],.18)});const O=A.map((_,i)=>L[p+(i+1)]);if(y<400){const d=282-parseFloat(O[0].e.style.top)-O[0].h*.14;O.forEach(o=>o.e.style.top=(parseFloat(o.e.style.top)+d)+'px')}return O};
-const under=(o,B)=>{const b=B.at(-1);o.e.style.top=(parseFloat(b.e.style.top)+b.h*.86+30)+'px';
+const under=(o,B)=>{const b=B.at(-1);o.e.style.top=(parseFloat(b.e.style.top)+b.h*.86+30)+'px'};
 const beat=(B,f,a,b,d=5)=>B.forEach((o,i)=>show(o,out(seg(f,a+i*d,a+i*d+16),3),b?io(seg(f,b-9+i*2,b+i*2)):0));
 const preload=s=>new Promise(r=>{const i=new Image;i.onload=i.onerror=r;i.src=s;(window.keep??=[]).push(i)});
 const F={
@@ -58,7 +58,7 @@ macro(){ // the real Sérac site, live in an iframe, under a very close camera
   const cam=(x,y,z,sx,sy,ry=0,rx=0,rz=0)=>fr.style.transform=`translate(${sx}px,${sy}px) perspective(2600px) rotateY(${ry}deg) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${z}) translate(${-x}px,${-y}px)`;
   window.SCROLL=f=>f<84?'0':f<168?'p':f<390?'g':'0';
   return f=>{beat(A,f,6,80);beat(B,f,90,164);beat(C,f,174,242);beat(G,f,252,332);beat(Z,f,342,0);show(L.n,out(seg(f,2,18),3),0);if(f>=378){Z.concat([L.n]).forEach(o=>o.e.style.opacity=1-seg(f,379,386))}
-   const R=window.RC||{};vl.style.opacity=1;
+   const R=window.RC||{};vl.style.opacity=1;vl.style.height=f>=84&&f<168?'1180px':'900px';
    if(f<84){const k=seg(f,0,84);cam(mix(120,430,k),760,mix(4.6,3.5,out(k,2)),540,1330,0,0,mix(-3,0,k));vl.style.opacity=.92}
    else if(f<168){const k=seg(f,84,168);cam(mix(280,760,io(k)*.6+k*.4),R.p.y,mix(3.1,2.7,k),540,1240,mix(16,-12,k),4)}
    else if(f<246){const k=io(seg(f,172,240));cam(mix(330,1120,k),450,2.14,540,960+mix(0,40,k),mix(-3,3,k));vl.style.opacity=mix(.86,1,k)}
