@@ -130,6 +130,16 @@ describe('backup', () => {
     const p = file((j) => { j.data.deals.push(make('deals', { title: 'x', clientId: 'gone' })); });
     expect([p.ok, p.warnings.length]).toEqual([true, 1]);
   });
+  it('upgrades a version 1 backup: Upwork status is added, the other classifications are untouched', () => {
+    const j = JSON.parse(serialize(publicSeed())); j.schemaVersion = 1;
+    j.data.portfolio.forEach((p: Record<string, unknown>) => delete p.upworkProfile);
+    j.data.portfolio.push({ ...j.data.portfolio[1], id: 'por_mine', name: 'Added by hand' });
+    const out = parseBackup(JSON.stringify(j)).data!.portfolio;
+    expect(out.filter((p) => p.upworkProfile === 'Published')).toHaveLength(10);
+    expect(out.find((p) => p.id === 'por_mine')!.upworkProfile).toBe('Not recorded');
+    expect(out.every((p) => p.permission === 'Pending review')).toBe(true);
+    expect(out.filter((p) => p.kind !== 'Pending review').map((p) => p.name)).toEqual(['AUREX DIGITAL']);
+  });
   it('runs migrations in order and fails loudly on a gap', () => {
     const steps = { 1: (d: any) => ({ ...d, a: ['1'] }), 2: (d: any) => ({ ...d, a: [...d.a, '2'] }) };
     expect(migrate({}, 1, steps, 3).a).toEqual(['1', '2']);

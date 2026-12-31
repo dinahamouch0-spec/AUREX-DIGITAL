@@ -1,7 +1,7 @@
 # Data model
 
 `src/domain/schema.ts` is the only definition. Types, defaults, form checks and backup checks all come from it.
-Fixed lists, such as deal stages, are in `src/domain/constants.ts`. The current schema version is 1.
+Fixed lists, such as deal stages, are in `src/domain/constants.ts`. The current schema version is 2.
 
 ## Conventions
 
@@ -26,7 +26,7 @@ Fixed lists, such as deal stages, are in `src/domain/constants.ts`. The current 
 | `documents` | Proposals, agreements and their templates, as titled sections | client, deal, project |
 | `upworkJobs` | Job details, Connects spent, status, interview, scoring inputs | |
 | `connects` | Connects purchases and adjustments | |
-| `portfolio` | Link, images, type, publication and permission status | |
+| `portfolio` | Link and images, plus four independent facts: client relationship (`kind`), website status (`publication`), `upworkProfile`, and `permission` to publish | |
 | `goals` | Metric, target, dates, milestones; `history` for manual goals only | |
 | `savings` | Personal or family contribution, opening balance, withdrawal | |
 | `reviews` | Founder Mode day: up to three priorities, wins, blockers, tomorrow | tasks |
@@ -63,10 +63,14 @@ agreed. They are shown separately. An invoice linked to a project is not counted
 ## Backup file
 
 ```json
-{ "app": "aurex-command-center", "schemaVersion": 1, "exportedAt": "…", "data": { "clients": [], "settings": [{}] } }
+{ "app": "aurex-command-center", "schemaVersion": 2, "exportedAt": "…", "data": { "clients": [], "settings": [{}] } }
 ```
 
 ## Changing the model
 
 A new field with a default needs nothing else. For any other change, raise `SCHEMA_VERSION` and add a step to
 `src/data/migrations.ts`. The same step upgrades the browser's records and older backups.
+
+| Version | Change |
+| --- | --- |
+| 2 | `portfolio.upworkProfile` added; the ten starting pieces set to Published |

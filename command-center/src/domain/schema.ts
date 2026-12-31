@@ -11,7 +11,7 @@ import * as C from './constants';
 // Validate without generated code, so a strict Content-Security-Policy can be used.
 z.config({ jitless: true });
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const id = z.string().min(1).max(80);
 const ref = z.string().max(80).default('');
@@ -190,6 +190,7 @@ export const portfolioSchema = z.object({
   description: text, technologies: text,
   kind: z.enum(C.PORTFOLIO_KINDS).default('Pending review'),
   publication: z.enum(C.PUBLICATION).default('Pending review'),
+  upworkProfile: z.enum(C.UPWORK_PROFILE).default('Not recorded'),
   permission: z.enum(C.PERMISSIONS).default('Pending review'),
   featured: z.boolean().default(false),
 });
@@ -293,7 +294,8 @@ export function emptyData(): Data {
 }
 
 export function newId(prefix = 'r') {
-  return `${prefix}_${crypto.randomUUID().replaceAll('-', '').slice(0, 20)}`;
+  // getRandomValues, unlike randomUUID, also works when a phone opens the app over plain http on a home network.
+  return `${prefix}_${[...crypto.getRandomValues(new Uint8Array(10))].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 }
 
 /** Build a complete, valid record: defaults filled, id and timestamps stamped. */

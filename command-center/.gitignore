@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-standalone/
+release/
 !package-lock.json
 tests/e2e/screenshots/
 *.tsbuildinfo

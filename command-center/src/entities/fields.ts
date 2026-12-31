@@ -150,8 +150,8 @@ export const FORMS: Partial<Record<TableName, FormDef>> = {
     fields: [
       { k: 'name', label: 'Project name', required: true }, { k: 'url', label: 'Website', kind: 'url' },
       { k: 'thumbnail', label: 'Thumbnail', kind: 'image', full: true },
-      { k: 'kind', label: 'Classification', kind: 'select', options: C.PORTFOLIO_KINDS }, service,
-      { k: 'publication', label: 'Publication status', kind: 'select', options: C.PUBLICATION }, { k: 'permission', label: 'Permission to publish', kind: 'select', options: C.PERMISSIONS },
+      { k: 'kind', label: 'Client relationship', kind: 'select', options: C.PORTFOLIO_KINDS }, service,
+      { k: 'publication', label: 'Website status', kind: 'select', options: C.PUBLICATION }, { k: 'upworkProfile', label: 'Upwork profile', kind: 'select', options: C.UPWORK_PROFILE }, { k: 'permission', label: 'Permission to publish', kind: 'select', options: C.PERMISSIONS },
       { k: 'industry', label: 'Industry' }, { k: 'technologies', label: 'Technologies' },
       { k: 'featured', label: 'Featured', kind: 'check', full: true }, { k: 'description', label: 'Description', kind: 'textarea', full: true },
     ],

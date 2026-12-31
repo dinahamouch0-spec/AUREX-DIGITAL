@@ -39,6 +39,8 @@ export const VERIFICATION = ['Unknown', 'Verified', 'Not verified'] as const;
 
 export const PORTFOLIO_KINDS = ['Pending review', 'Client project', 'Design concept', 'Own brand'] as const;
 export const PUBLICATION = ['Pending review', 'Live', 'Draft', 'Offline'] as const;
+/** Whether the piece is shown on the Upwork profile. Says nothing about who it was made for or who approved it. */
+export const UPWORK_PROFILE = ['Not recorded', 'Published', 'Not published'] as const;
 export const PERMISSIONS = ['Pending review', 'Granted', 'Not granted', 'Not required'] as const;
 
 export const GOAL_CATEGORIES = ['Revenue', 'Sales', 'Operations', 'Growth', 'Personal'] as const;

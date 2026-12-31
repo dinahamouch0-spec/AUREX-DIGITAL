@@ -6,7 +6,7 @@ import { centsToInput, parseMoney } from '@/domain/money';
 import { useData } from '@/data/store';
 import { ValidationError } from '@/data/actions';
 import { openForm } from '@/ui/state';
-import { pickFile, readImage } from '@/lib/files';
+import { imageSrc, pickFile, readImage } from '@/lib/files';
 import { toast } from 'sonner';
 import type { Data } from '@/domain/schema';
 
@@ -76,7 +76,7 @@ export function FieldForm({ id, fields, initial, onSubmit, onDirty, onChange }: 
               );
               if (kind === 'image') return (
                 <div className="flex items-center gap-3">
-                  {v[f.k] && <img src={v[f.k]} alt="" className="h-16 w-28 rounded border object-cover" />}
+                  {v[f.k] && <img src={imageSrc(v[f.k])} alt="" className="h-16 w-28 rounded border object-cover" />}
                   <Button id={p.id} icon={ImagePlus} onClick={async () => { const file = await pickFile('image/png,image/jpeg,image/webp,image/gif'); if (file) try { set(f.k, await readImage(file)); } catch (e) { toast.error((e as Error).message); } }}>{v[f.k] ? 'Replace' : 'Choose image'}</Button>
                   {v[f.k] && <IconButton label="Remove image" icon={Trash2} onClick={() => set(f.k, '')} />}
                 </div>

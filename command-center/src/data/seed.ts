@@ -40,7 +40,7 @@ export function publicSeed(): Data {
   const d = emptyData();
   d.settings = [make('settings', { id: 'app', website: SITES[0][1] })];
   d.portfolio = SITES.map(([name, url, slug]) => make('portfolio', {
-    id: `por_${slug}`, name, url, thumbnail: `portfolio/${slug}.jpg`,
+    id: `por_${slug}`, name, url, thumbnail: `portfolio/${slug}.jpg`, upworkProfile: 'Published' as const,
     ...(slug === 'aurex-digital' ? { kind: 'Own brand' as const } : {}),
   }));
   d.documents = [

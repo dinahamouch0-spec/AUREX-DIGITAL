@@ -9,17 +9,20 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 
 const require = createRequire(import.meta.url);
 let chromium, devices;
 try { ({ chromium, devices } = require('playwright')); } catch { console.error('Playwright is needed for this run: npm i -D playwright && npx playwright install chromium'); process.exit(1); }
 
-const PORT = 4179, URL_ = `http://localhost:${PORT}/`, OUT = 'tests/e2e/screenshots';
+// STANDALONE=1 opens the single HTML file from disk; APP_FILE=path tests a particular copy of it.
+const FILE = process.env.APP_FILE ?? (process.env.STANDALONE && 'dist-standalone/AUREX-Command-Center.html');
+const PORT = 4179, URL_ = FILE ? pathToFileURL(FILE).href : `http://localhost:${PORT}/`, OUT = 'tests/e2e/screenshots';
 mkdirSync(OUT, { recursive: true });
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: ['ignore', 'ignore', 'inherit'], detached: true });
+const server = FILE ? null : spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: ['ignore', 'ignore', 'inherit'], detached: true });
 let serverExited = false;
-server.on('exit', () => { serverExited = true; });
+server?.on('exit', () => { serverExited = true; });
 const results = [];
 const pass = (name) => { results.push([true, name]); console.log(`  ok    ${name}`); };
 const PAGES = ['/', '/founder', '/clients', '/pipeline', '/projects', '/tasks', '/calendar', '/finance', '/invoices', '/documents', '/upwork', '/portfolio', '/analytics', '/goals', '/black-beast', '/settings'];
@@ -176,11 +179,25 @@ async function modules(browser) {
   for (const [item, label] of [['Create invoice', 'Item 1 description'], ['Create proposal', 'Section 1 heading']]) { await page.getByRole('button', { name: 'Create', exact: true }).click(); await page.getByRole('menuitem', { name: item }).click(); await page.getByLabel(label).waitFor(); }
   pass('Command palette with search, and all eight Quick Create actions');
 
-  await go('/'); await page.waitForFunction(() => navigator.serviceWorker.ready.then((r) => !!r.active)); await page.waitForTimeout(1500);
+  if (!FILE) await go('/'), await page.waitForFunction(() => navigator.serviceWorker.ready.then((r) => !!r.active)); await page.waitForTimeout(1500);
   await page.reload(); await ctx.setOffline(true); await page.reload(); await page.getByRole('navigation', { name: 'Main' }).waitFor(); await go('/analytics'); await ctx.setOffline(false);
-  pass('Installs its service worker and opens offline with data');
+  pass(FILE ? 'Opens from disk with no network, with data' : 'Installs its service worker and opens offline with data');
   assert.deepEqual(errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(e)), []);
   await ctx.close();
+}
+
+async function portfolio(browser) {
+  const { ctx, page, errors, go, dialog, submit } = await open(browser);
+  await go('/portfolio'); await page.getByText('10 of 10 published on Upwork.').waitFor();
+  const cards = await page.locator('main li').allInnerTexts(); assert.equal(cards.length, 10);
+  assert.equal(cards.filter((c) => /Permission\s+Pending review/.test(c)).length, 10); assert.equal(cards.filter((c) => /Relationship\s+Pending review/.test(c)).length, 9);
+  for (const img of await page.locator('main li img').all()) { await img.scrollIntoViewIfNeeded(); assert.ok(await img.evaluate((i) => i.decode().then(() => i.naturalWidth > 0))); }
+  await page.getByRole('button', { name: 'Actions for Verdanza' }).click(); await page.getByRole('menuitem', { name: 'Edit' }).click();
+  await dialog().getByLabel('Client relationship').selectOption('Design concept'); await submit('Save');
+  await page.reload(); const card = page.locator('main li', { hasText: 'Verdanza' });
+  assert.match(await card.innerText(), /Relationship\s+Design concept[\s\S]*Upwork profile\s+Published[\s\S]*Permission\s+Pending review/);
+  pass('Portfolio: 10 published on Upwork; relationship and permission stay separate, and all pictures load');
+  assert.deepEqual(errors, []); await ctx.close();
 }
 
 async function files(browser) {
@@ -225,12 +242,12 @@ async function tour(browser, name, opts, theme) {
   await ctx.close();
 }
 
-const browser = await (async () => { for (let i = 0; ; i++) { try { await fetch(URL_); break; } catch (e) { if (serverExited || i > 60) throw new Error('The preview server did not start. See the message above; another preview of this project may be running.', { cause: e }); await new Promise((r) => setTimeout(r, 200)); } } return chromium.launch(); })();
-const jobs = { workflow: () => workflow(browser), modules: () => modules(browser), files: () => files(browser), desktop: () => tour(browser, 'desktop', {}), light: () => tour(browser, 'light', {}, 'light'), iphone: () => tour(browser, 'iphone', devices['iPhone 13']), small: () => tour(browser, 'iphone-se', { ...devices['iPhone SE'] }), tablet: () => tour(browser, 'tablet', { viewport: { width: 820, height: 1180 } }) };
+const browser = await (async () => { for (let i = 0; !FILE; i++) { try { await fetch(URL_); break; } catch (e) { if (serverExited || i > 60) throw new Error('The preview server did not start. See the message above; another preview of this project may be running.', { cause: e }); await new Promise((r) => setTimeout(r, 200)); } } return chromium.launch(); })();
+const jobs = { workflow: () => workflow(browser), modules: () => modules(browser), files: () => files(browser), portfolio: () => portfolio(browser), desktop: () => tour(browser, 'desktop', {}), light: () => tour(browser, 'light', {}, 'light'), iphone: () => tour(browser, 'iphone', devices['iPhone 13']), small: () => tour(browser, 'iphone-se', { ...devices['iPhone SE'] }), tablet: () => tour(browser, 'tablet', { viewport: { width: 820, height: 1180 } }) };
 const run = await Promise.allSettled(Object.values(jobs).map((f) => f()));
 run.forEach((r, i) => { if (r.status === 'rejected') { results.push([false, Object.keys(jobs)[i]]); console.error(`  FAIL  ${Object.keys(jobs)[i]}: ${r.reason.stack}`); } });
 await browser.close();
-try { process.kill(-server.pid); } catch { /* already stopped */ }
+try { if (server) process.kill(-server.pid); } catch { /* already stopped */ }
 const failed = results.filter(([ok]) => !ok).length;
 console.log(`\n${results.length - failed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -37,3 +37,7 @@ export async function act(run: () => Promise<unknown>, done?: string) {
     return true;
   } catch (e) { toast.error((e as Error).message || 'That did not work.'); return false; }
 }
+
+declare const __IMAGES__: Record<string, string>;
+/** Bundled pictures are files beside the app, or embedded data in the standalone file. */
+export const imageSrc = (src: string) => __IMAGES__[src] ?? src;

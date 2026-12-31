@@ -21,14 +21,23 @@ npm run dev        # development, prints the local address
 | Command | What it does |
 | --- | --- |
 | `npm run build` | Type-checks, then writes the production app to `dist/` |
+| `npm run build:standalone` | Writes one HTML file to `dist-standalone/` that opens with a double-click |
 | `npm run preview` | Serves the production build at http://localhost:4173 |
 | `npm test` | Unit tests |
 | `npm run test:e2e` | Builds, then drives the app in Chromium. Needs Playwright: `npm i -D playwright && npx playwright install chromium` |
 
+### Without installing anything
+
+Open `AUREX-Command-Center.html` in Chrome or Edge on a computer. It makes no network requests. Keep in mind:
+
+- Chrome shares storage between local HTML files, so do not open HTML files you do not trust.
+- It cannot be installed on a phone. An iPhone only previews HTML files.
+- Its records are separate from those of any other copy. Move them with a backup.
+
 ## First run
 
 - **Load a private file** opens `aurex-starter.json`, or any backup.
-- **Start a new workspace** starts with company defaults, ten portfolio links awaiting review, and two templates.
+- **Start a new workspace** starts with company defaults, ten portfolio links, and two templates.
 
 Records belong to one browser and one address. `localhost:4173`, `localhost:5173` and a deployed site each have
 their own. Choose one address for real work, and move records with a backup.
@@ -48,12 +57,16 @@ then opens offline.
 
 ## Private deployment
 
+The recommended route, with real sign-in and sync, is in the [deployment plan](docs/DEPLOYMENT-PLAN.md). What follows
+covers today's version.
+
 The app has no login, and does not pretend to have one. A visitor to a deployed copy gets an empty workspace, not
 your records, but the app itself should still be private.
 
 1. **On your own computer (simplest).** Build and preview, or run it with `npm run dev`.
 2. **Hosted behind real access control (for phone use).** Deploy `dist/` to Cloudflare Pages and protect it with a
-   Cloudflare Access policy that allows only your email address. Netlify's password protection also works, if your
+   Cloudflare Access policy that allows only your email address. Its free
+   plan asks for payment details. Netlify's password protection also works, if your
    plan includes it.
 
 For Netlify, create a **separate site** with base directory `command-center`; its `netlify.toml` sets the build and
@@ -106,10 +119,13 @@ Tested in Chromium against the production build, with temporary data in throwawa
 - [x] Connects purchase recorded once, as one expense; job score
 - [x] Agreement from a template; invoice and agreement PDF
 - [x] Command palette, search and all eight Quick Create actions
+- [x] Portfolio: Upwork status, client relationship and permission are recorded separately
+- [x] Older backups are upgraded on loading
+- [x] The standalone file passes the same end-to-end run, opened from disk
 - [x] Service worker installs and the app opens offline with its data
 - [x] Every main page on desktop, light mode, tablet, iPhone 13 and iPhone SE sizes: no cut-off content, broken
       values or console errors
-- [x] 34 unit tests for money, dates, invoices, receivables, funnel, savings, backup, migration and storage
+- [x] 35 unit tests for money, dates, invoices, receivables, funnel, savings, backup, migration and storage
 
 Not tested:
 
@@ -131,4 +147,5 @@ Not tested:
 - **US dollars only.** Convert other currencies before recording them.
 - **Two tabs editing the same record:** the last save wins.
 - **Lost deals** do not remember the stage they reached, so the funnel cannot show where they dropped out.
-- **Portfolio links** start as Pending review. Confirm the type, permission and description of each one yourself.
+- **Portfolio links** are recorded as published on Upwork. Client relationship, website status and permission start as
+  Pending review: confirm each one yourself.
