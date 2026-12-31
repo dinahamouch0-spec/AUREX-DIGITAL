@@ -33,7 +33,7 @@ await check('A visitor cannot read, write or call anything', async () => {
 });
 if (QA1 && QA2) {
   const enter = async (s) => { const c = client(), i = s.indexOf(':'); const r = await c.auth.signInWithPassword({ email: s.slice(0, i), password: s.slice(i + 1) }); if (r.error) throw r.error; return { c, id: r.data.user.id }; };
-  const verify = async (c) => { const e = await c.auth.mfa.enroll({ factorType: 'totp', friendlyName: `qa ${Date.now()}` }); if (e.error) throw e.error; const v = await c.auth.mfa.challengeAndVerify({ factorId: e.data.id, code: totp(e.data.totp.secret) }); if (v.error) throw v.error; };
+  const verify = async (c) => { const e = await c.auth.mfa.enroll({ factorType: 'totp', friendlyName: `qa ${Date.now()}` }); if (e.error) throw e.error; const v = await c.auth.mfa.challengeAndVerify({ factorId: e.data.id, code: totp(e.data.totp.secret) }); if (v.error) throw v.error; return e.data.id; };
   const rec = (id, name) => ({ section: 'clients', data: { id, name } });
   let a, b;
   await check('A password alone, without the authenticator code, opens nothing', async () => {
@@ -42,13 +42,17 @@ if (QA1 && QA2) {
     refused(await a.c.from('records').insert({ owner: a.id, section: 'clients', id: 'q', data: { id: 'q' }, revision: 1 }), 'direct write');
   });
   await check('Two fully signed-in users cannot see or change each other’s records', async () => {
-    await verify(a.c); await verify(b.c);
-    for (const [u, n] of [[a, 'QA one'], [b, 'QA two']]) { const r = await push(u.c, 0, [rec('q', n)], true); assert.ok(!r.error, r.error?.message); }
-    const seen = await b.c.from('records').select('*'); assert.deepEqual(seen.data?.map((x) => x.data.name), ['QA two']);
+    a.factor = await verify(a.c); b.factor = await verify(b.c);
+    for (const u of [a, b]) u.rev = (await u.c.rpc('sync_pull', { since: 0 })).data?.revision ?? 0;
+    for (const [u, n] of [[a, 'QA one'], [b, 'QA two']]) { const r = await push(u.c, u.rev, [rec('q', n)], true); assert.ok(!r.error, r.error?.message); }
+    const seen = await b.c.from('records').select('*'); assert.ok(seen.data?.every((x) => x.owner === b.id)); assert.deepEqual(seen.data.filter((x) => x.data).map((x) => x.data.name), ['QA two']);
     denied(await b.c.from('records').select('*').eq('owner', a.id), 'reading another owner'); denied(await b.c.from('records').update({ data: null }).eq('owner', a.id).select(), 'changing another owner');
     refused(await b.c.from('records').insert({ owner: a.id, section: 'clients', id: 'z', data: { id: 'z' }, revision: 9 }), 'writing as another owner');
-    assert.equal((await a.c.rpc('sync_pull', { since: 0 })).data.changes[0].data.name, 'QA one');
+    assert.equal((await a.c.rpc('sync_pull', { since: 0 })).data.changes.find((x) => x.data).data.name, 'QA one');
   });
-  await check('A save based on old records is refused', async () => { const r = await push(a.c, 0, [rec('q2', 'late')]); assert.match(r.error?.message ?? '', /revision_conflict/); });
+  await check('A save based on old records is refused', async () => { const r = await push(a.c, a.rev, [rec('q2', 'late')]); assert.match(r.error?.message ?? '', /revision_conflict/); });
+  await check('The test records and authenticators are cleared, so these users can be used again', async () => {
+    for (const u of [a, b]) { const r = await push(u.c, u.rev + 1, [], true); assert.ok(!r.error, r.error?.message); const f = await u.c.auth.mfa.unenroll({ factorId: u.factor }); assert.ok(!f.error, f.error?.message); await u.c.auth.signOut(); }
+  });
 } else console.log('  --    Signed-in checks not run: QA1 and QA2 are not set');
 console.log(failed ? `\n${failed} failed` : '\nAll checks that ran passed'); process.exit(failed ? 1 : 0);
