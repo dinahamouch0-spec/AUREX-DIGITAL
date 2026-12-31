@@ -6,7 +6,7 @@
  *   STARTER=private/aurex-starter.json npm run test:e2e   (start from your own file)
  *   SHOTS=1 npm run test:e2e                              (also save screenshots)
  */
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
@@ -18,9 +18,11 @@ try { ({ chromium, devices } = require('playwright')); } catch { console.error('
 
 // STANDALONE=1 opens the single HTML file from disk; APP_FILE=path tests a particular copy of it.
 const FILE = process.env.APP_FILE ?? (process.env.STANDALONE && 'dist-standalone/AUREX-Command-Center.html');
-const PORT = 4179, URL_ = FILE ? pathToFileURL(FILE).href : `http://localhost:${PORT}/`, OUT = 'tests/e2e/screenshots';
+// CLOUD=1 runs everything signed in, against the stand-in service in tests/cloud.
+const CLOUD = !!process.env.CLOUD;
+const PORT = 4179, URL_ = CLOUD ? 'http://localhost:4192/' : FILE ? pathToFileURL(FILE).href : `http://localhost:${PORT}/`, OUT = 'tests/e2e/screenshots';
 mkdirSync(OUT, { recursive: true });
-const server = FILE ? null : spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: ['ignore', 'ignore', 'inherit'], detached: true });
+const server = FILE || CLOUD ? null : spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: ['ignore', 'ignore', 'inherit'], detached: true });
 let serverExited = false;
 server?.on('exit', () => { serverExited = true; });
 const results = [];
@@ -35,6 +37,11 @@ async function open(browser, opts = {}) {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(URL_);
+  if (CLOUD) {
+    const { totp } = await import('../cloud/totp.mjs');
+    await page.getByLabel('Email').fill(`qa-${Math.random()}@example.com`); await page.getByLabel('Password').fill('correct horse battery'); await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByLabel('6-digit code').fill(totp(await page.locator('code').innerText())); await page.getByRole('button', { name: 'Confirm' }).click();
+  }
   const pick = async (button, file) => { const [c] = await Promise.all([page.waitForEvent('filechooser'), button.click()]); await c.setFiles(file); };
   if (process.env.STARTER) await pick(page.getByRole('button', { name: 'Load a private file' }), process.env.STARTER);
   else await page.getByRole('button', { name: 'Start a new workspace' }).click();
@@ -242,11 +249,17 @@ async function tour(browser, name, opts, theme) {
   await ctx.close();
 }
 
+let cloud;
+if (CLOUD) {
+  const env = { ...process.env, VITE_SUPABASE_URL: 'http://localhost:4191', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' };
+  execFileSync('npx', ['vite', 'build', '--outDir', 'dist-cloud-test', '--logLevel', 'error'], { env, stdio: 'inherit' });
+  cloud = await (await import('../cloud/server.mjs')).startCloud({ apiPort: 4191, appPort: 4192, dir: 'dist-cloud-test' });
+}
 const browser = await (async () => { for (let i = 0; !FILE; i++) { try { await fetch(URL_); break; } catch (e) { if (serverExited || i > 60) throw new Error('The preview server did not start. See the message above; another preview of this project may be running.', { cause: e }); await new Promise((r) => setTimeout(r, 200)); } } return chromium.launch(); })();
 const jobs = { workflow: () => workflow(browser), modules: () => modules(browser), files: () => files(browser), portfolio: () => portfolio(browser), desktop: () => tour(browser, 'desktop', {}), light: () => tour(browser, 'light', {}, 'light'), iphone: () => tour(browser, 'iphone', devices['iPhone 13']), small: () => tour(browser, 'iphone-se', { ...devices['iPhone SE'] }), tablet: () => tour(browser, 'tablet', { viewport: { width: 820, height: 1180 } }) };
 const run = await Promise.allSettled(Object.values(jobs).map((f) => f()));
 run.forEach((r, i) => { if (r.status === 'rejected') { results.push([false, Object.keys(jobs)[i]]); console.error(`  FAIL  ${Object.keys(jobs)[i]}: ${r.reason.stack}`); } });
-await browser.close();
+await browser.close(); await cloud?.stop();
 try { if (server) process.kill(-server.pid); } catch { /* already stopped */ }
 const failed = results.filter(([ok]) => !ok).length;
 console.log(`\n${results.length - failed} passed, ${failed} failed`);

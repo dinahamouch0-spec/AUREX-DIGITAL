@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { Dialog as D, Popover as P } from 'radix-ui';
 import { Bell, Check, LayoutGrid, Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Sun, X } from 'lucide-react';
+import { isCloud } from '@/cloud/config';
+import { useCloud } from '@/cloud/state';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { NAV, titleFor } from './nav';
 import { quickActions } from './quick';
@@ -27,7 +29,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <Sidebar collapsed={collapsed} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header title={title} />
-        <SaveAlert />
+        <OfflineNote /><SaveAlert />
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 pb-[calc(96px+env(safe-area-inset-bottom))] outline-none md:px-6 md:pb-10">{children}</main>
       </div>
       <MobileNav />
@@ -135,9 +137,13 @@ function MobileNav() {
   );
 }
 
+function OfflineNote() {
+  const online = useCloud((s) => s.online);
+  return isCloud && !online ? <p role="status" className="border-b bg-card px-6 py-2 text-[13px]"><strong>You are offline.</strong> You can read your last loaded records. Saving works again when you reconnect.</p> : null;
+}
 function SaveAlert() {
   const e = useApp((s) => s.saveError);
-  return e ? <p role="alert" className="border-b border-bad bg-card px-6 py-2 text-[13px]"><strong className="text-bad">Your last change was not saved.</strong> {e}. Export a backup from Settings, then try again.</p> : null;
+  return e ? <p role="alert" className="border-b border-bad bg-card px-6 py-2 text-[13px]"><strong className="text-bad">Your last change was not saved.</strong> {e}. {isCloud ? '' : 'Export a backup from Settings, then try again.'}</p> : null;
 }
 function UpdatePrompt() {
   const { needRefresh: [need, setNeed], updateServiceWorker } = useRegisterSW();

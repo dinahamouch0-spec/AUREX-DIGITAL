@@ -172,7 +172,11 @@ export async function remove(table: TableName, id: string) {
   if (!rec) throw new Error('That record no longer exists.');
   const i = deletionImpact(table, id);
   if (i.blocked) throw new Error(i.blocked);
-  return commit((d) => deletionImpact(table, id, d).changes, {
+  return commit((d) => {
+    const now = deletionImpact(table, id, d);
+    if (now.blocked) throw new Error(now.blocked);
+    return now.changes;
+  }, {
     action: 'deleted', entity: table, message: `${LABELS[table]} deleted${titleOf(rec) ? `: ${titleOf(rec)}` : ''}`,
     ...(table === 'clients' ? {} : { clientId: String(rec.clientId ?? '') }), ...(table === 'projects' ? {} : { projectId: String(rec.projectId ?? '') }),
   });

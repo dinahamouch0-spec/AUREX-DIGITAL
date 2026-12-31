@@ -1,6 +1,7 @@
 # Private deployment and sync: plan
 
-Status: **proposed**. Nothing here is deployed and no Supabase code exists yet.
+Status: **approved and built, not deployed**. The app and the database rules pass their tests on a stand-in service
+that runs the real `supabase/setup.sql`. The live checks (`tests/cloud/live.mjs`) are still to be run.
 
 ## Recommendation
 
@@ -24,7 +25,7 @@ row per owner holds a revision number. The existing schema still checks every re
 - Row Level Security on both tables, forced, with policies for the owner's ID **and** a completed second factor.
 - No access at all for visitors who are not signed in.
 - All writes go through one database function that runs with the caller's own rights. It saves every change or none.
-- Images move to a private storage bucket with the same owner rule.
+- Images stay inside the records, under the same rules. Each device downloads only what changed.
 - The browser receives only the project URL and the publishable key, which are designed to be public. The secret
   (service-role) key is never used by the app, requested, or stored.
 
@@ -35,7 +36,8 @@ row per owner holds a revision number. The existing schema still checks every re
   edited the same record, the app asks which version to keep.
 - **Offline:** the last loaded records stay readable. Saving waits for a connection. The app says so, and never shows
   something as saved when it was not.
-- **Sign out** removes the records from that device.
+- **Sign out** removes the records from that device. **Sign out everywhere** ends other sessions too; a device that is
+  open can keep access for up to an hour, until its short-lived pass runs out.
 
 ## Steps
 
@@ -55,6 +57,7 @@ row per owner holds a revision number. The existing schema still checks every re
 
 ## Limits to accept
 
+- A device that stays signed in holds a copy of the records for offline reading. Its passcode protects that copy.
 - Supabase's free plan pauses a project after about a week of low activity. Daily use normally prevents it. A paused
   project is restarted from the Supabase dashboard.
 - The free plan has no automatic backups. Keep exporting a backup every week.

@@ -1,6 +1,8 @@
 node_modules/
 dist/
 dist-standalone/
+dist-cloud-test/
+.env*
 release/
 !package-lock.json
 tests/e2e/screenshots/

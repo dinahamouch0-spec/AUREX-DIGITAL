@@ -3,7 +3,8 @@
 A private business workspace for AUREX DIGITAL: clients, sales, projects, tasks, calendar, finance, invoices,
 proposals and agreements, Upwork, portfolio, analytics, goals, vehicle savings and a daily Founder Mode.
 
-Records stay in the browser that you use. There is no server, account, analytics or tracking.
+It runs in one of two ways: **local**, where records stay in one browser, or **signed in**, where they sync through your
+own Supabase project behind a password and an authenticator code. There is no analytics or tracking.
 
 **This repository is public.** Real client, financial and savings records must never be committed. They live in
 `private/` (ignored by git), in downloaded backups, and in your browser.
@@ -24,6 +25,7 @@ npm run dev        # development, prints the local address
 | `npm run build:standalone` | Writes one HTML file to `dist-standalone/` that opens with a double-click |
 | `npm run preview` | Serves the production build at http://localhost:4173 |
 | `npm test` | Unit tests |
+| `npm run test:cloud` | Tests sign-in and sync with two devices. Needs Playwright |
 | `npm run test:e2e` | Builds, then drives the app in Chromium. Needs Playwright: `npm i -D playwright && npx playwright install chromium` |
 
 ### Without installing anything
@@ -60,7 +62,7 @@ then opens offline.
 The recommended route, with real sign-in and sync, is in the [deployment plan](docs/DEPLOYMENT-PLAN.md). What follows
 covers today's version.
 
-The app has no login, and does not pretend to have one. A visitor to a deployed copy gets an empty workspace, not
+This section is about the local version. It has no login, and does not pretend to have one. A visitor to a deployed copy gets an empty workspace, not
 your records, but the app itself should still be private.
 
 1. **On your own computer (simplest).** Build and preview, or run it with `npm run dev`.
@@ -69,8 +71,8 @@ your records, but the app itself should still be private.
    plan asks for payment details. Netlify's password protection also works, if your
    plan includes it.
 
-For Netlify, create a **separate site** with base directory `command-center`; its `netlify.toml` sets the build and
-security headers. Other hosts need the same headers. Do not add the app to the public storefront's site.
+The build writes its security headers to `dist/_headers`, which Cloudflare Pages and Netlify apply. Other hosts need
+the same headers. Do not add the app to the public storefront's site.
 
 Never put `private/` or a backup in `public/` or `dist/`. Anyone who can unlock your device and browser can read the
 records, so use a device passcode and disk encryption.
@@ -125,18 +127,20 @@ Tested in Chromium against the production build, with temporary data in throwawa
 - [x] Service worker installs and the app opens offline with its data
 - [x] Every main page on desktop, light mode, tablet, iPhone 13 and iPhone SE sizes: no cut-off content, broken
       values or console errors
-- [x] 35 unit tests for money, dates, invoices, receivables, funnel, savings, backup, migration and storage
+- [x] 42 unit tests, including the database access rules run in a real Postgres engine
+- [x] Signed-in version, on a stand-in service: sign-in, second factor, two-device sync, conflicts, lost connections,
+      offline reading and sign-out; plus the whole list above while signed in
 
 Not tested:
 
 - [ ] A physical iPhone, Safari or Firefox (phone sizes were emulated in Chromium)
-- [ ] A live deployment on Netlify or Cloudflare
+- [ ] A live deployment, or the real Supabase service
 - [ ] Screen readers
 
 ## Known limitations
 
-- **One browser, no sync.** A phone and a computer hold separate records. Move them with a backup; a restore
-  replaces rather than merges. [Architecture](docs/ARCHITECTURE.md) describes the route to a synced version.
+- **The local version has no sync.** A phone and a computer hold separate records. Move them with a backup; a restore
+  replaces rather than merges.
 - **Records are not encrypted by the app**, and backups are plain text.
 - **iPhone storage:** Safari may remove data from sites unused for some time. Install the app to the Home Screen and
   keep backups.
@@ -145,7 +149,6 @@ Not tested:
 - **Agreements are documents to sign, not electronic signatures**, and the template is not legal advice.
 - **Arabic text in PDFs** goes through the browser's print window: choose Save as PDF. The interface is in English.
 - **US dollars only.** Convert other currencies before recording them.
-- **Two tabs editing the same record:** the last save wins.
 - **Lost deals** do not remember the stage they reached, so the funnel cannot show where they dropped out.
 - **Portfolio links** are recorded as published on Upwork. Client relationship, website status and permission start as
   Pending review: confirm each one yourself.
