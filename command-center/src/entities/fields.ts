@@ -7,7 +7,7 @@ import { isMoneyGoal } from '@/domain/goals';
 import type { Data, TableName } from '@/domain/schema';
 
 type V = Record<string, any>;
-export type Kind = 'text' | 'textarea' | 'money' | 'int' | 'number' | 'date' | 'time' | 'select' | 'ref' | 'url' | 'email' | 'tel' | 'check' | 'image';
+export type Kind = 'text' | 'textarea' | 'money' | 'int' | 'number' | 'date' | 'time' | 'select' | 'ref' | 'url' | 'email' | 'tel' | 'check' | 'image' | 'tags';
 export interface FieldDef {
   k: string; label: string; kind?: Kind | ((v: V) => Kind); required?: boolean; hint?: string | ((v: V, d: Data) => string);
   options?: readonly string[] | ((v: V) => readonly string[]);
@@ -40,7 +40,8 @@ export const FORMS: Partial<Record<TableName, FormDef>> = {
       { k: 'status', label: 'Status', kind: 'select', options: C.CLIENT_STATUSES }, priority, source,
       { k: 'lifetimeValueCents', label: 'Estimated lifetime value', kind: 'money', nullable: true, hint: 'An estimate. Never counted as revenue.' },
       { k: 'dateAdded', label: 'Date added', kind: 'date' }, { k: 'lastContact', label: 'Last contact', kind: 'date' },
-      { k: 'nextFollowUp', label: 'Next follow-up', kind: 'date' }, notes,
+      { k: 'nextFollowUp', label: 'Next follow-up', kind: 'date' }, { k: 'nextAction', label: 'Next action' },
+      { k: 'tags', label: 'Tags', kind: 'tags', full: true, hint: 'Separate with commas' }, notes,
     ],
   },
   communications: {
@@ -153,7 +154,8 @@ export const FORMS: Partial<Record<TableName, FormDef>> = {
       { k: 'kind', label: 'Client relationship', kind: 'select', options: C.PORTFOLIO_KINDS }, service,
       { k: 'publication', label: 'Website status', kind: 'select', options: C.PUBLICATION }, { k: 'upworkProfile', label: 'Upwork profile', kind: 'select', options: C.UPWORK_PROFILE }, { k: 'permission', label: 'Permission to publish', kind: 'select', options: C.PERMISSIONS },
       { k: 'industry', label: 'Industry' }, { k: 'technologies', label: 'Technologies' },
-      { k: 'featured', label: 'Featured', kind: 'check', full: true }, { k: 'description', label: 'Description', kind: 'textarea', full: true },
+      { k: 'featured', label: 'Featured', kind: 'check', full: true }, { k: 'description', label: 'Description, English', kind: 'textarea', full: true },
+      { k: 'descriptionAr', label: 'Description, Arabic', kind: 'textarea', full: true },
     ],
   },
   goals: {
@@ -174,12 +176,30 @@ export const FORMS: Partial<Record<TableName, FormDef>> = {
       { k: 'date', label: 'Date', kind: 'date', required: true }, { k: 'note', label: 'Note', full: true, hint: 'Personal money only. Business revenue is never added here for you.' },
     ],
   },
+  templates: {
+    title: 'template',
+    fields: [
+      { k: 'name', label: 'Template name', required: true, full: true }, { k: 'kind', label: 'Used for', kind: 'select', options: C.TEMPLATE_KINDS }, { k: 'language', label: 'Language', kind: 'select', options: C.LANGUAGES },
+      { k: 'body', label: 'Message', kind: 'textarea', required: true, full: true, hint: 'Filled in for you: {contact} {client} {deal} {founder} {company}' },
+    ],
+  },
+  subjects: { title: 'subject', fields: [{ k: 'name', label: 'Subject', required: true, full: true }, { k: 'target', label: 'What you are aiming for', full: true }, notes] },
+  study: {
+    title: 'study entry', defaults: () => ({ date: today() }),
+    fields: [
+      { k: 'title', label: 'Title', required: true, full: true }, { k: 'kind', label: 'Type', kind: 'select', options: C.STUDY_KINDS },
+      { k: 'subjectId', label: 'Subject', kind: 'ref', table: 'subjects', rows: (d, v) => d.subjects.filter((x) => !x.archived || x.id === v.subjectId).map((x) => ({ id: x.id, label: x.name })) },
+      { k: 'date', label: 'Date', kind: 'date' }, { k: 'time', label: 'Time', kind: 'time' }, { k: 'minutes', label: 'Minutes planned', kind: 'int', nullable: true, show: (v) => v.kind !== 'Exam' },
+      { k: 'score', label: 'Result', kind: 'number', nullable: true, show: (v) => v.kind === 'Exam' }, { k: 'outOf', label: 'Out of', kind: 'number', nullable: true, show: (v) => v.kind === 'Exam' },
+      { k: 'done', label: 'Done', kind: 'check', full: true }, notes,
+    ],
+  },
   settings: {
     title: 'company settings',
     fields: [
       { k: 'company', label: 'Company name', required: true }, { k: 'founder', label: 'Founder' },
       { k: 'website', label: 'Website', kind: 'url' }, { k: 'email', label: 'Business email' }, { k: 'phone', label: 'Business phone', kind: 'tel' }, { k: 'address', label: 'Address' },
-      { k: 'timezone', label: 'Timezone', required: true, hint: 'Decides when a day starts, such as Asia/Beirut' }, { k: 'homeCountry', label: 'Home country', hint: 'Clients elsewhere count as international' },
+      { k: 'timezone', label: 'Timezone', required: true, hint: 'Decides when a day starts, such as Asia/Beirut' }, { k: 'currency', label: 'Currency', kind: 'select', options: ['USD', 'EUR', 'GBP'], hint: 'Changes the sign only. Amounts are never converted' }, { k: 'homeCountry', label: 'Home country', hint: 'Clients elsewhere count as international' },
       { k: 'invoicePrefix', label: 'Invoice number prefix' }, { k: 'connectsBudgetCents', label: 'Monthly Connects budget', kind: 'money', hint: 'A plan, not an expense' },
       { k: 'paymentInstructions', label: 'Default payment instructions', kind: 'textarea', full: true, hint: 'Printed on new invoices' },
     ],

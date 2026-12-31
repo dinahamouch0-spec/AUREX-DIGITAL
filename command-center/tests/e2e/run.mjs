@@ -27,10 +27,11 @@ let serverExited = false;
 server?.on('exit', () => { serverExited = true; });
 const results = [];
 const pass = (name) => { results.push([true, name]); console.log(`  ok    ${name}`); };
-const PAGES = ['/', '/founder', '/clients', '/pipeline', '/projects', '/tasks', '/calendar', '/finance', '/invoices', '/documents', '/upwork', '/portfolio', '/analytics', '/goals', '/black-beast', '/settings'];
+const PAGES = ['/', '/founder', '/clients', '/pipeline', '/projects', '/tasks', '/calendar', '/finance', '/invoices', '/documents', '/upwork', '/portfolio', '/analytics', '/goals', '/black-beast', '/personal', '/settings'];
+const VIEWS = ['/clients?view=messages', '/pipeline?view=today', '/pipeline?view=list', '/finance?view=reports', '/finance?view=closing', '/finance?view=planner', '/finance?view=summary', '/upwork?view=connects', '/upwork?view=score', '/upwork?view=calculator', '/upwork?view=templates', '/upwork?view=catalog', '/personal?view=deen', '/personal?view=education', '/personal?view=physique', '/personal?view=review'];
 
-async function open(browser, opts = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, ...opts });
+async function open(browser, opts = {}, data) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, reducedMotion: 'reduce', ...opts });
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
   const errors = [];
@@ -44,6 +45,7 @@ async function open(browser, opts = {}) {
   }
   const pick = async (button, file) => { const [c] = await Promise.all([page.waitForEvent('filechooser'), button.click()]); await c.setFiles(file); };
   if (process.env.STARTER) await pick(page.getByRole('button', { name: 'Load a private file' }), process.env.STARTER);
+  else if (data) await pick(page.getByRole('button', { name: 'Load a private file' }), { name: 'demo.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
   else await page.getByRole('button', { name: 'Start a new workspace' }).click();
   await page.getByRole('navigation', { name: 'Main' }).or(page.getByRole('navigation', { name: 'Mobile' })).filter({ visible: true }).first().waitFor();
   const go = async (p) => { await page.goto(`${URL_}#${p}`); await page.locator('main .animate-page').waitFor(); };
@@ -56,7 +58,7 @@ const cents = (s) => Math.round(Number(s.replace(/[^\d.-]/g, '')) * 100);
 
 async function workflow(browser) {
   const { ctx, page, errors, go, stat, dialog, submit, pick } = await open(browser);
-  const savings = async () => { await go('/black-beast'); return cents(await page.locator('section[aria-label="Vehicle goal"] .text-3xl').innerText()); };
+  const savings = async () => { await go('/black-beast'); return cents(await page.locator('[data-figure="saved"]').innerText()); };
   const money = async () => { await go('/finance'); return { revenue: cents(await stat('Received revenue')), profit: cents(await stat('Net profit')) }; };
 
   const base = await money();
@@ -256,7 +258,8 @@ if (CLOUD) {
   cloud = await (await import('../cloud/server.mjs')).startCloud({ apiPort: 4191, appPort: 4192, dir: 'dist-cloud-test' });
 }
 const browser = await (async () => { for (let i = 0; !FILE; i++) { try { await fetch(URL_); break; } catch (e) { if (serverExited || i > 60) throw new Error('The preview server did not start. See the message above; another preview of this project may be running.', { cause: e }); await new Promise((r) => setTimeout(r, 200)); } } return chromium.launch(); })();
-const jobs = { workflow: () => workflow(browser), modules: () => modules(browser), files: () => files(browser), portfolio: () => portfolio(browser), desktop: () => tour(browser, 'desktop', {}), light: () => tour(browser, 'light', {}, 'light'), iphone: () => tour(browser, 'iphone', devices['iPhone 13']), small: () => tour(browser, 'iphone-se', { ...devices['iPhone SE'] }), tablet: () => tour(browser, 'tablet', { viewport: { width: 820, height: 1180 } }) };
+const only = process.env.ONLY?.split(','), all = { workflow: () => workflow(browser), modules: () => modules(browser), files: () => files(browser), portfolio: () => portfolio(browser), desktop: () => tour(browser, 'desktop', {}), light: () => tour(browser, 'light', {}, 'light'), iphone: () => tour(browser, 'iphone', devices['iPhone 13']), small: () => tour(browser, 'iphone-se', { ...devices['iPhone SE'] }), tablet: () => tour(browser, 'tablet', { viewport: { width: 820, height: 1180 } }) };
+const jobs = Object.fromEntries(Object.entries(all).filter(([k]) => !only || only.includes(k)));
 const run = await Promise.allSettled(Object.values(jobs).map((f) => f()));
 run.forEach((r, i) => { if (r.status === 'rejected') { results.push([false, Object.keys(jobs)[i]]); console.error(`  FAIL  ${Object.keys(jobs)[i]}: ${r.reason.stack}`); } });
 await browser.close(); await cloud?.stop();

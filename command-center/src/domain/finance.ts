@@ -10,7 +10,7 @@
  * (it carries invoiceId), so there is no second copy to double-count.
  */
 import type { Data, Invoice, Project, Transaction } from './schema';
-import { inRange, monthOf, monthsBetween, today, addDays } from './dates';
+import { inRange, monthOf, monthsBetween, today, addDays, addMonths, endOfMonth, startOfWeek } from './dates';
 import { lineTotal, percentOf, sum } from './money';
 
 export interface Range { from: string; to: string }
@@ -145,6 +145,19 @@ export const revenueBySource = (d: Data, r: Range) => group(d.transactions, r, s
 export const expensesByCategory = (d: Data, r: Range) => group(d.transactions, r, expenseOf, (t) => [t.category, t.category]);
 export const revenueByCategory = (d: Data, r: Range) => group(d.transactions, r, signedRevenue, (t) => [t.category, t.category]);
 
+export const revenueByMethod = (d: Data, r: Range) => group(d.transactions, r, signedRevenue, (t) => [t.method, t.method]);
+
+export function projectProfitability(d: Data, r: Range) {
+  const xs = d.transactions.filter((t) => inRange(t.date, r.from, r.to));
+  return d.projects.map((project) => { const revenue = receivedFor(xs, 'projectId', project.id), costs = expensesFor(xs, 'projectId', project.id); return { project, revenue, costs, profit: revenue - costs }; })
+    .filter((x) => x.revenue || x.costs).sort((a, b) => b.profit - a.profit);
+}
+/** The figures of one month, and whether anything in them is still pending. */
+export function monthFigures(d: Data, month: string) {
+  const r = { from: `${month}-01`, to: endOfMonth(`${month}-01`) }, t = totals(d.transactions, r);
+  return { revenueCents: t.revenue, expensesCents: t.expenses, profitCents: t.profit, refunds: t.refunds, pending: d.transactions.filter((x) => x.status === 'Pending' && inRange(x.date, r.from, r.to)).length, count: d.transactions.filter((x) => inRange(x.date, r.from, r.to)).length };
+}
+
 export function clientProfitability(d: Data, r: Range) {
   return d.clients.map((c) => {
     const xs = d.transactions.filter((t) => inRange(t.date, r.from, r.to));
@@ -200,6 +213,10 @@ export function upcomingPayments(d: Data): Expected[] {
 export function presetRange(p: string, now = today()): Range {
   const y = now.slice(0, 4);
   switch (p) {
+    // Whole periods, for the Overview.
+    case 'thisweek': return { from: startOfWeek(now), to: addDays(startOfWeek(now), 6) };
+    case 'thismonth': return { from: now.slice(0, 7) + '-01', to: endOfMonth(now) };
+    case 'thisquarter': { const m = String(Math.floor((+now.slice(5, 7) - 1) / 3) * 3 + 1).padStart(2, '0'); const from = `${y}-${m}-01`; return { from, to: endOfMonth(addMonths(from, 2)) }; }
     case 'month': return { from: now.slice(0, 7) + '-01', to: now };
     case '30d': return { from: addDays(now, -29), to: now };
     case '90d': return { from: addDays(now, -89), to: now };
@@ -209,6 +226,21 @@ export function presetRange(p: string, now = today()): Range {
   }
 }
 
+/** The same length of time just before, so a period can be compared with something real. */
+export function previousRange(p: string, now = today()): Range | null {
+  const r = presetRange(p, now);
+  if (p === 'thisweek') return { from: addDays(r.from, -7), to: addDays(r.to, -7) };
+  if (p === 'thismonth') return { from: addMonths(r.from, -1), to: addDays(r.from, -1) };
+  if (p === 'thisquarter') return { from: addMonths(r.from, -3), to: addDays(r.from, -1) };
+  return p === 'year' ? presetRange('lastyear', now) : null;
+}
+/** Received money and expenses for each day of a short period. */
+export const daily = (txns: Transaction[], r: Range) => {
+  const out: { month: string; revenue: number; expenses: number; profit: number }[] = [];
+  for (let d = r.from; d <= r.to && out.length < 400; d = addDays(d, 1)) { const t = totals(txns, { from: d, to: d }); out.push({ month: d, ...t }); }
+  return out;
+};
+
 /** Concrete bounds for a chart when the chosen range is open-ended. */
 export function chartBounds(txns: Transaction[], r: Range, now = today()): { from: string; to: string } {
   const dates = txns.map((t) => t.date).sort();
@@ -216,3 +248,6 @@ export function chartBounds(txns: Transaction[], r: Range, now = today()): { fro
   const from = r.from || (dates[0] && dates[0] < addDays(to, -330) ? dates[0] : addDays(to, -150));
   return { from, to };
 }
+
+/** Completed payments and refunds that made up what an invoice has received, oldest first. */
+export const invoicePayments = (inv: Pick<Invoice, 'id'>, txns: Transaction[]) => txns.filter((t) => t.invoiceId === inv.id && t.status === 'Completed' && (t.type === 'Income' || t.type === 'Refund')).sort((a, b) => a.date.localeCompare(b.date));

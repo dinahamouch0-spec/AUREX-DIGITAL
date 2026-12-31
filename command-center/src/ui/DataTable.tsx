@@ -19,7 +19,7 @@ export function DataTable<T extends { id: string }>({ rows, cols, onOpen, action
       return (typeof x === 'string' ? x.localeCompare(String(y)) : x - Number(y)) * sort![1];
     });
   }, [rows, cols, sort]);
-  if (!rows.length) return <div className="rounded-lg border bg-card">{empty}</div>;
+  if (!rows.length) return <div className="rounded-2xl border bg-card shadow-(--lift)">{empty}</div>;
   const shown = sorted.slice(0, limit);
   const sortable = cols.filter((c) => c.sort);
   const more = rows.length > limit && <div className="flex items-center justify-center gap-3 border-t p-3 text-[13px] text-mute">Showing {limit} of {rows.length}<Button size="sm" onClick={() => setLimit(limit + 100)}>Show more</Button></div>;
@@ -27,7 +27,7 @@ export function DataTable<T extends { id: string }>({ rows, cols, onOpen, action
   if (mobile) {
     const [first, ...rest] = cols;
     return (
-      <div className="overflow-hidden rounded-lg border bg-card">
+      <div className="overflow-hidden rounded-2xl border bg-card shadow-(--lift)">
         {sortable.length > 1 && (
           <label className="flex items-center gap-2 border-b px-4 py-1 text-[13px] text-mute">Sort by
             <select className="min-h-11 flex-1 bg-transparent text-text" value={sort ? `${sort[0]}:${sort[1]}` : ''} onChange={(e) => { const [k, d] = e.target.value.split(':'); setSort(k ? [k, Number(d) as 1 | -1] : null); }}>
@@ -40,9 +40,9 @@ export function DataTable<T extends { id: string }>({ rows, cols, onOpen, action
           {shown.map((r) => (
             <li key={r.id} className="relative flex items-start gap-1 border-t px-4 py-3 first:border-t-0">
               <div className="min-w-0 flex-1">
-                <div className="font-medium">{onOpen ? <button type="button" className="text-left after:absolute after:inset-0" onClick={() => onOpen(r)}>{first.cell(r)}</button> : first.cell(r)}</div>
-                <dl className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1">
-                  {rest.filter((c) => !c.wide).map((c) => <div key={c.key} className="min-w-0"><dt className="text-[12px] text-mute">{c.label}</dt><dd className="num truncate text-[13.5px]">{c.cell(r)}</dd></div>)}
+                <div className="text-[15.5px] font-medium">{onOpen ? <button type="button" className="block w-full max-w-full text-left after:absolute after:inset-0" onClick={() => onOpen(r)}>{first.cell(r)}</button> : first.cell(r)}</div>
+                <dl className={cx('mt-1.5 grid gap-x-4 gap-y-1', rest.filter((c) => !c.wide).length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
+                  {rest.filter((c) => !c.wide).map((c) => <div key={c.key} className="min-w-0"><dt className="text-[13px] text-mute">{c.label}</dt><dd className="num truncate text-[13.5px]">{c.cell(r)}</dd></div>)}
                 </dl>
               </div>
               {actions && <div className="relative z-10 -mr-2 -mt-2">{actions(r)}</div>}
@@ -54,7 +54,7 @@ export function DataTable<T extends { id: string }>({ rows, cols, onOpen, action
     );
   }
   return (
-    <div className="overflow-hidden rounded-lg border bg-card">
+    <div className="overflow-hidden rounded-2xl border bg-card shadow-(--lift)">
       <div className="relative overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <caption className="sr-only">{caption}</caption>

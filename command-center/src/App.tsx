@@ -28,6 +28,7 @@ const Analytics = lazy(() => import('@/pages/Analytics'));
 const Goals = lazy(() => import('@/pages/Goals'));
 const BlackBeast = lazy(() => import('@/pages/BlackBeast'));
 const Settings = lazy(() => import('@/pages/Settings'));
+const Personal = lazy(() => import('@/pages/Personal'));
 
 class Boundary extends Component<{ children: ReactNode }, { error: string }> {
   state = { error: '' };
@@ -45,6 +46,7 @@ const Trouble = ({ title, detail }: { title: string; detail: string }) => (
 export function App() {
   const { status, error } = useApp();
   const theme = useUi((s) => s.theme);
+  useUi((s) => s.masked); // hiding or showing amounts redraws everything, without losing what is being typed
   const { pathname } = useLocation();
   return (
     <>
@@ -76,6 +78,7 @@ export function App() {
                   <Route path="/analytics" element={<Analytics />} />
                   <Route path="/goals" element={<Goals />} />
                   <Route path="/black-beast" element={<BlackBeast />} />
+                  <Route path="/personal" element={<Personal />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>

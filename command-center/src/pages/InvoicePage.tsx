@@ -5,8 +5,8 @@ import { toast } from 'sonner';
 import { useData, useSettings } from '@/data/store';
 import { save, ValidationError } from '@/data/actions';
 import { INVOICE_STATES } from '@/domain/constants';
-import { invoiceView, nextInvoiceNumber, projectMoney } from '@/domain/finance';
-import { make, newId, type Client, type Data, type Invoice, type Settings } from '@/domain/schema';
+import { invoicePayments, invoiceView, nextInvoiceNumber, projectMoney } from '@/domain/finance';
+import { make, newId, type Client, type Data, type Invoice, type Settings, type Transaction } from '@/domain/schema';
 import { centsToInput, fmtExact as fmtMoney, lineTotal, parseMoney } from '@/domain/money';
 import { addDays, fmtDay, today } from '@/domain/dates';
 import { invoicePdf } from '@/lib/pdf';
@@ -112,15 +112,15 @@ function Editor({ stored }: { stored?: Invoice }) {
           <Card title="Payments" sub="Each one is a single transaction, shown here and in Finance" flush>{payments.length ? <ul className="border-t">{payments.map((t) => <Row key={t.id} onClick={() => openForm('transactions', { id: t.id })} title={t.type === 'Refund' ? 'Refund' : t.category} sub={`${fmtDay(t.date)}, ${t.method}, ${t.status.toLowerCase()}`} right={`${t.type === 'Refund' ? '−' : ''}${fmtMoney(t.amountCents)}`} />)}</ul> : <Empty compact title="No payments recorded" body={x.state === 'Draft' ? 'Issue the invoice first.' : undefined} />}</Card>
           <Card title="Text on the invoice"><div className="space-y-3.5"><Field label="Payment instructions">{(p) => <textarea {...p} rows={3} className="input" dir="auto" value={x.paymentInstructions} onChange={(e) => set({ paymentInstructions: e.target.value })} />}</Field><Field label="Notes">{(p) => <textarea {...p} rows={3} className="input" dir="auto" value={x.notes} onChange={(e) => set({ notes: e.target.value })} />}</Field></div></Card>
         </div>
-        <Paper inv={invoice} v={v} client={client} s={s} />
+        <Paper paid={stored ? invoicePayments(stored, d.transactions) : []} inv={invoice} v={v} client={client} s={s} />
       </div>
     </div>
   );
 }
 export const PaperHead = ({ s, title, sub }: { s: Settings; title: string; sub: string }) => (
-  <header className="flex items-start justify-between gap-4 border-b !border-[#9e7c37] pb-5"><div className="flex min-w-0 gap-3"><Mark className="mt-1 h-7 shrink-0 text-[#9e7c37]" /><div className="min-w-0"><p className="text-[15px] font-semibold">{s.company}</p><p className="break-words text-[11.5px] text-[#64666e]">{[s.website.replace(/^https?:\/\//, '').replace(/\/$/, ''), s.email, s.phone, s.address].filter(Boolean).map((x) => <span key={x} className="block">{x}</span>)}</p></div></div><div className="shrink-0 text-right"><p className="text-xl font-semibold tracking-tight">{title}</p><p className="num text-[#64666e]">{sub}</p></div></header>
+  <header className="flex items-start justify-between gap-4 border-b-2 !border-[#9e7c37] pb-6"><div className="flex min-w-0 gap-3"><Mark className="mt-1 h-7 shrink-0 text-[#9e7c37]" /><div className="min-w-0"><p className="text-[15px] font-semibold">{s.company}</p><p className="break-words text-[11.5px] text-[#64666e]">{[s.website.replace(/^https?:\/\//, '').replace(/\/$/, ''), s.email, s.phone, s.address].filter(Boolean).map((x) => <span key={x} className="block">{x}</span>)}</p></div></div><div className="shrink-0 text-right"><p className="text-[30px] font-semibold leading-none tracking-[-0.03em]">{title}</p><p className="num mt-2 text-[#64666e]">{sub}</p></div></header>
 );
-function Paper({ inv, v, client, s }: { inv: Invoice; v: ReturnType<typeof invoiceView>; client?: Client; s: Settings }) {
+function Paper({ paid, inv, v, client, s }: { paid: Transaction[]; inv: Invoice; v: ReturnType<typeof invoiceView>; client?: Client; s: Settings }) {
   const line = (k: string, n: number, strong?: boolean) => <tr className={strong ? 'border-t font-semibold' : 'text-[#64666e]'}><td className="py-1.5 pr-8">{k}</td><td className="num py-1.5 text-right">{fmtMoney(n)}</td></tr>;
   return (
     <article className="paper mx-auto w-full max-w-[210mm] rounded-lg border p-5 md:p-12 xl:min-h-[270mm]" aria-label="Invoice preview">
@@ -129,7 +129,8 @@ function Paper({ inv, v, client, s }: { inv: Invoice; v: ReturnType<typeof invoi
         <table className="self-start"><tbody>{[['Issued', inv.issueDate ? fmtDay(inv.issueDate) : 'Not set'], ['Due', inv.dueDate ? fmtDay(inv.dueDate) : 'On receipt'], ['Status', v.status]].map(([a, b]) => <tr key={a}><td className="pr-6 text-[#64666e]">{a}</td><td className="text-right">{b}</td></tr>)}</tbody></table></div>
       <table className="mt-8 w-full"><thead><tr className="border-b text-[#64666e]"><th className="py-2 text-left font-normal">Description</th><th className="py-2 pl-2 text-right font-normal">Qty</th><th className="py-2 pl-2 text-right font-normal">Unit price</th><th className="py-2 pl-2 text-right font-normal">Amount</th></tr></thead>
         <tbody>{inv.items.map((i) => <tr key={i.id} className="border-b align-top"><td className="break-words py-2.5" dir="auto">{i.description || <span className="text-[#64666e]">Untitled item</span>}</td><td className="num py-2.5 pl-2 text-right">{i.quantity}</td><td className="num py-2.5 pl-2 text-right">{fmtMoney(i.unitCents)}</td><td className="num py-2.5 pl-2 text-right">{fmtMoney(lineTotal(i.quantity, i.unitCents))}</td></tr>)}</tbody></table>
-      <section className="mt-4 flex justify-end"><table className="min-w-56"><tbody>{line('Subtotal', v.subtotal)}{v.discount > 0 && line('Discount', -v.discount)}{v.tax > 0 && line(`Tax (${inv.taxPercent}%)`, v.tax)}{line('Total', v.total, true)}{line('Received', v.received)}{line('Balance due', v.balance, true)}</tbody></table></section>
+      <section className="mt-4 flex justify-end"><table className="min-w-56"><tbody>{line('Subtotal', v.subtotal)}{v.discount > 0 && line('Discount', -v.discount)}{v.tax > 0 && line(`Tax (${inv.taxPercent}%)`, v.tax)}{line('Total', v.total, true)}{line('Received', v.received)}<tr className="border-t-2 !border-[#9e7c37] text-[17px] font-semibold"><td className="py-2.5 pr-8">Balance due</td><td className="num py-2.5 text-right">{fmtMoney(v.balance)}</td></tr></tbody></table></section>
+      {paid.length > 0 && <section className="mt-7"><h3 className="text-[13px]">Payments received</h3><table className="mt-1 w-full"><tbody>{paid.map((t) => <tr key={t.id} className="border-t"><td className="py-1.5">{fmtDay(t.date)}</td><td className="py-1.5">{t.type === 'Refund' ? 'Refund' : t.category}, {t.method}</td><td className="num py-1.5 text-right">{fmtMoney(t.type === 'Refund' ? -t.amountCents : t.amountCents)}</td></tr>)}</tbody></table></section>}
       {([['Payment instructions', inv.paymentInstructions], ['Notes', inv.notes]] as const).map(([k, t]) => t && <section key={k} className="mt-7"><h3 className="text-[13px]">{k}</h3><p className="whitespace-pre-wrap break-words" dir="auto">{t}</p></section>)}
     </article>
   );

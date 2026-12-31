@@ -45,14 +45,14 @@ export default function Calendar() {
             return <button key={day} type="button" onClick={() => setSel(day)} aria-pressed={sel === day} aria-label={`${fmtLong(day)}, ${xs.length} item${xs.length === 1 ? '' : 's'}`} className={cx('flex min-h-14 flex-col items-stretch gap-1 bg-card p-1.5 text-left align-top transition-colors hover:bg-raise focus-visible:-outline-offset-2 md:min-h-26', out && 'opacity-45', sel === day && '!bg-raise')}>
               <span className={cx('num grid size-6 place-items-center rounded-full text-[13px]', day === now && 'bg-gold font-semibold text-on-gold')}>{+day.slice(8)}</span>
               {mobile ? <span className="flex flex-wrap gap-0.5 pl-1">{xs.slice(0, 4).map((i) => <span key={i.id} className={cx('size-1.5 rounded-full', dot[i.kind])} />)}</span>
-                : <>{xs.slice(0, 3).map((i) => <span key={i.id} className="flex items-center gap-1.5 text-[12.5px]"><span className={cx('size-1.5 shrink-0 rounded-full', dot[i.kind])} /><span className={cx('truncate', i.done && 'text-mute line-through')}>{i.title}</span></span>)}{xs.length > 3 && <span className="text-[12.5px] text-mute">{xs.length - 3} more</span>}</>}
+                : <>{xs.slice(0, 3).map((i) => <span key={i.id} className="flex items-center gap-1.5 text-[13px]"><span className={cx('size-1.5 shrink-0 rounded-full', dot[i.kind])} /><span className={cx('truncate', i.done && 'text-mute line-through')}>{i.title}</span></span>)}{xs.length > 3 && <span className="text-[13px] text-mute">{xs.length - 3} more</span>}</>}
             </button>;
           })}</div>
         </div>
         <DayCard day={sel} />
       </div>}
       {view === 'week' && <div className="grid gap-3 lg:grid-cols-2">{week.map((x) => <DayCard key={x} day={x} />)}</div>}
-      {view === 'agenda' && (agenda.length ? <div className="space-y-3">{agenda.map(([x]) => <DayCard key={x} day={x} />)}</div> : <div className="rounded-lg border bg-card"><Empty title={`Nothing in ${fmtMonth(at)}`} body="Tasks, deadlines, follow-ups and invoice due dates appear here on their own." /></div>)}
+      {view === 'agenda' && (agenda.length ? <div className="space-y-3">{agenda.map(([x]) => <DayCard key={x} day={x} />)}</div> : <div className="rounded-2xl border bg-card shadow-(--lift)"><Empty title={`Nothing in ${fmtMonth(at)}`} body="Tasks, deadlines, follow-ups and invoice due dates appear here on their own." /></div>)}
     </div>
   );
 }

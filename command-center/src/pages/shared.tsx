@@ -8,6 +8,8 @@ import { openForm } from '@/ui/state';
 import { Badge, Empty, IconButton, cx } from '@/ui/kit';
 import { useData } from '@/data/store';
 
+/** Personal records stay out of business activity lists. */
+export const PRIVATE = new Set<string>(['days', 'subjects', 'study', 'workouts']);
 export const clientName = (d: Data, id: string) => d.clients.find((c) => c.id === id)?.name ?? '';
 export const projectName = (d: Data, id: string) => d.projects.find((p) => p.id === id)?.name ?? '';
 export const ClientLink = ({ d, id }: { d: Data; id: string }) => { const n = clientName(d, id); return n ? <Link to={`/clients/${id}`} className="underline-offset-4 hover:underline">{n}</Link> : <span className="text-mute">None</span>; };

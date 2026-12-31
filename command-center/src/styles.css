@@ -1,18 +1,22 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/inter/opsz.css';
 
 :root {
-  --bg: #08090b; --panel: #101114; --card: #15171b; --raise: #1c1f24; --line: #26282d; --line-2: #363941;
-  --gold: #c6a76b; --gold-ink: #c6a76b; --gold-soft: #c6a76b1f; --on-gold: #14110a;
-  --text: #f5f5f5; --mute: #92959f; --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444;
-  --bad-fill: #dc2626; --c1: #bc8f33; --c2: #3987e5; --shadow: 0 24px 64px #000a;
-  color-scheme: dark;
+  --bg: #08090b; --panel: #101114; --card: #15171b; --raise: #1b1d21; --line: #272a30; --line-2: #383c44;
+  --gold: #c6a76b; --champagne: #e4c88e; --deep: #92733c; --gold-ink: #d3b67b; --gold-soft: #c6a76b1c; --on-gold: #14110a;
+  --text: #f5f5f5; --mute: #a0a3ad; --ok: #3ecf7a; --warn: #f2ae49; --bad: #ff6b6b;
+  --bad-fill: #d03a3a; --c1: #bc8f33; --c2: #3987e5; --shadow: 0 28px 72px #000c, 0 2px 8px #0006;
+  --lift: inset 0 1px 0 #ffffff0b; --hero: linear-gradient(158deg, #211f1a 0%, #17181b 38%, #111215 100%);
+  --btn: linear-gradient(180deg, #e4c88e, #c6a76b);
+  --kb: 0px; color-scheme: dark;
 }
 [data-theme='light'] {
-  --bg: #f6f6f4; --panel: #ffffff; --card: #ffffff; --raise: #f1f1ee; --line: #e3e3df; --line-2: #c9c9c3;
-  --gold: #b8954f; --gold-ink: #7d5f22; --gold-soft: #b8954f24; --on-gold: #14110a;
-  --text: #15161a; --mute: #5f626c; --ok: #15803d; --warn: #a45a05; --bad: #c81e1e;
+  --bg: #f4f4f1; --panel: #ffffff; --card: #ffffff; --raise: #efefeb; --line: #e2e2dd; --line-2: #c6c6bf;
+  --gold: #b8954f; --champagne: #7d5f22; --deep: #92733c; --gold-ink: #7a5c20; --gold-soft: #b8954f24; --on-gold: #14110a;
+  --text: #15161a; --mute: #5b5e68; --ok: #137a3a; --warn: #935004; --bad: #bf1c1c;
   --bad-fill: #c81e1e; --c1: #a67c1f; --c2: #2a78d6; --shadow: 0 24px 64px #0003;
+  --lift: 0 1px 2px #0000000a; --hero: linear-gradient(158deg, #fbf5e6 0%, #ffffff 45%, #fafaf7 100%);
+  --btn: linear-gradient(180deg, #d9bb7c, #c6a35c);
   color-scheme: light;
 }
 @theme inline {
@@ -20,19 +24,20 @@
   --color-bg: var(--bg); --color-panel: var(--panel); --color-card: var(--card); --color-raise: var(--raise);
   --color-line: var(--line); --color-line-2: var(--line-2); --color-gold: var(--gold); --color-gold-ink: var(--gold-ink);
   --color-gold-soft: var(--gold-soft); --color-on-gold: var(--on-gold); --color-text: var(--text); --color-mute: var(--mute);
-  --color-ok: var(--ok); --color-warn: var(--warn); --color-bad: var(--bad); --color-bad-fill: var(--bad-fill);
-  --animate-in: in 0.18s ease-out; --animate-page: page 0.24s ease-out; --animate-sheet: sheet 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --color-champagne: var(--champagne); --color-deep: var(--deep); --color-ok: var(--ok); --color-warn: var(--warn); --color-bad: var(--bad); --color-bad-fill: var(--bad-fill);
+  --animate-in: in 0.16s ease-out; --animate-page: page 0.22s ease-out; --animate-sheet: sheet 0.3s cubic-bezier(0.22, 1, 0.36, 1); --animate-glow: glow 1.8s ease-out 1;
   --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
   @keyframes in { from { opacity: 0; transform: scale(0.985); } }
   @keyframes page { from { opacity: 0; transform: translateY(6px); } }
-  @keyframes sheet { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes sheet { from { transform: translateY(60%); opacity: 0; } }
+  @keyframes glow { 0% { box-shadow: 0 0 0 0 #c6a76b80; } 100% { box-shadow: 0 0 0 26px #c6a76b00; } }
   @keyframes pulse-soft { 50% { opacity: 0.45; } }
 }
 
 @layer base {
   * { border-color: var(--line); }
   html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--line-2) transparent; scrollbar-width: thin; }
-  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; font-feature-settings: 'cv11', 'ss03'; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14.5px; line-height: 1.5; font-optical-sizing: auto; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; overflow-x: clip; }
   button, [role='button'], summary, label:has(input) { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -40,10 +45,11 @@
   ::placeholder { color: var(--mute); opacity: 0.75; }
   h1, h2, h3 { font-weight: 600; letter-spacing: -0.012em; text-wrap: balance; }
   .num { font-variant-numeric: tabular-nums; }
+  .figure { font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; }
 }
 @layer components {
   .input {
-    @apply w-full min-h-10 rounded-md border border-line-2 bg-panel px-3 py-2 text-text transition-colors hover:border-mute focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold;
+    @apply w-full min-h-10 rounded-[10px] border border-line-2 bg-panel px-3 py-2 text-text transition-colors hover:border-mute focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold;
   }
   .input[aria-invalid='true'] { border-color: var(--bad); }
   select.input {
@@ -53,6 +59,7 @@
   .recharts-surface:focus, .recharts-wrapper *:focus { outline: none; }
 }
 @media (max-width: 767px) {
+  body { font-size: 15px; }
   /* 16px stops iOS Safari from zooming into focused fields. */
   .input { font-size: 16px; min-height: 44px; }
   .report :is(td, th) { padding-inline: 6px; font-size: 13px; }

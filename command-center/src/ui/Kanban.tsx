@@ -25,11 +25,11 @@ export function Kanban<T extends { id: string }>(p: Props<T>) {
   const inCol = (c: string) => p.items.filter((i) => p.columnOf(i) === c);
 
   const Tile = ({ item, ghost }: { item: T; ghost?: boolean }) => (
-    <div className={cx('group relative rounded-md border bg-card p-3 pr-10 text-left transition-colors hover:border-line-2', ghost && 'rotate-1 border-gold shadow-(--shadow)')}>
+    <div className={cx('group relative rounded-xl border bg-card p-3.5 pr-11 shadow-(--lift) text-left transition-colors hover:border-line-2', ghost && 'rotate-1 border-gold shadow-(--shadow)')}>
       <button type="button" onClick={() => p.onOpen(item)} className="block w-full text-left after:absolute after:inset-0" aria-label={`Open ${p.nameOf(item)}`}>{p.card(item)}</button>
       {!ghost && <div className="absolute right-1 top-1 z-10" onPointerDown={(e) => e.stopPropagation()}>
         <Menu label="Move to" items={p.columns.map((c) => ({ label: c, checked: c === p.columnOf(item), onSelect: () => { if (c !== p.columnOf(item)) p.onMove(item, c); } }))}
-          trigger={<button type="button" aria-label={`Move ${p.nameOf(item)}`} title="Move" className="grid size-8 place-items-center rounded text-mute transition hover:bg-raise hover:text-text max-md:size-11"><ArrowRightLeft size={14} aria-hidden /></button>} />
+          trigger={<button type="button" aria-label={`Move ${p.nameOf(item)}`} title="Move" className="grid size-9 place-items-center rounded-lg text-mute transition hover:bg-raise hover:text-text max-md:size-11"><ArrowRightLeft size={14} aria-hidden /></button>} />
       </div>}
     </div>
   );
@@ -37,10 +37,10 @@ export function Kanban<T extends { id: string }>(p: Props<T>) {
   if (mobile) return (
     <div>
       <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Stage">
-        {p.columns.map((c) => <button key={c} type="button" data-stage={c} aria-pressed={c === col} onClick={() => setCol(c)} className={cx('min-h-11 whitespace-nowrap rounded-full border px-4 text-[13px] font-medium', c === col ? 'border-gold text-text' : 'text-mute')}>{c} <span className="num">{inCol(c).length}</span></button>)}
+        {p.columns.map((c) => <button key={c} type="button" data-stage={c} aria-pressed={c === col} onClick={(e) => { setCol(c); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }} className={cx('min-h-11 whitespace-nowrap rounded-full border px-4 text-[13px] font-medium', c === col ? 'border-gold/70 bg-gold-soft text-champagne' : inCol(c).length ? 'text-text' : 'text-mute')}>{c} <span className="num opacity-75">{inCol(c).length}</span></button>)}
       </div>
       {p.meta && <div className="mb-2 text-[13px] text-mute">{p.meta(col)}</div>}
-      <div className="space-y-2">{inCol(col).map((i) => <Tile key={i.id} item={i} />)}{!inCol(col).length && <p className="rounded-md border border-dashed py-10 text-center text-[13px] text-mute">Nothing in {col}</p>}</div>
+      <div className="space-y-2">{inCol(col).map((i) => <Tile key={i.id} item={i} />)}{!inCol(col).length && <p className="rounded-2xl border border-dashed border-line-2 py-10 text-center text-[13px] text-mute">Nothing in {col}</p>}</div>
     </div>
   );
   return (
@@ -61,9 +61,9 @@ export function Kanban<T extends { id: string }>(p: Props<T>) {
 function Column({ id, count, meta, children }: { id: string; count: number; meta?: ReactNode; children: ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
-    <section ref={setNodeRef} data-column={id} aria-label={id} className={cx('flex min-h-[55vh] w-60 shrink-0 flex-col rounded-lg border bg-panel transition-colors', isOver && 'border-gold')}>
-      <header className="border-b px-3 py-2.5"><h3 className="flex justify-between text-[13px]">{id}<span className="num font-normal text-mute">{count}</span></h3>{meta && <div className="num text-[12.5px] text-mute">{meta}</div>}</header>
-      <div className="flex-1 space-y-2 p-2">{children}</div>
+    <section ref={setNodeRef} data-column={id} aria-label={id} className={cx('flex min-h-[55vh] w-66 shrink-0 flex-col rounded-2xl border bg-panel transition-colors', isOver && 'border-gold')}>
+      <header className="border-b px-3.5 py-3"><h3 className="flex justify-between text-[14px]">{id}<span className="num font-normal text-mute">{count}</span></h3>{meta && <div className="num text-[13px] text-mute">{meta}</div>}</header>
+      <div className="flex-1 space-y-2 p-2.5">{children}</div>
     </section>
   );
 }

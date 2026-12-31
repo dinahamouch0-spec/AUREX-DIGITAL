@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { ImagePlus, Plus, Trash2 } from 'lucide-react';
 import type { FieldDef, Kind } from './fields';
 import { Button, Field, IconButton, cx } from '@/ui/kit';
-import { centsToInput, parseMoney } from '@/domain/money';
+import { currencySign, centsToInput, parseMoney } from '@/domain/money';
 import { useData } from '@/data/store';
 import { ValidationError } from '@/data/actions';
 import { openForm } from '@/ui/state';
@@ -13,7 +13,7 @@ import type { Data } from '@/domain/schema';
 type V = Record<string, any>;
 const kindOf = (f: FieldDef, v: V): Kind => (typeof f.kind === 'function' ? f.kind(v) : f.kind ?? 'text');
 const isNum = (k: Kind) => k === 'money' || k === 'int' || k === 'number';
-const toText = (k: Kind, x: unknown) => (x == null ? '' : k === 'money' ? centsToInput(x as number) : String(x));
+const toText = (k: Kind, x: unknown) => (x == null ? '' : k === 'tags' ? (x as string[]).join(', ') : k === 'money' ? centsToInput(x as number) : String(x));
 
 /**
  * Renders a list of field definitions. Numbers stay as typed text until submit,
@@ -22,7 +22,7 @@ const toText = (k: Kind, x: unknown) => (x == null ? '' : k === 'money' ? centsT
 export function FieldForm({ id, fields, initial, onSubmit, onDirty, onChange }: { id: string; fields: FieldDef[]; initial: V; onSubmit: (v: V) => Promise<void>; onDirty?: () => void; onChange?: (k: string, v: V, d: Data) => V }) {
   const d = useData();
   const ref = useRef<HTMLFormElement>(null);
-  const [v, setV] = useState<V>(() => ({ ...Object.fromEntries(fields.filter((f) => kindOf(f, initial) !== 'check').map((f) => [f.k, ''])), ...initial, ...Object.fromEntries(fields.filter((f) => isNum(kindOf(f, initial))).map((f) => [f.k, toText(kindOf(f, initial), initial[f.k])])) }));
+  const [v, setV] = useState<V>(() => ({ ...Object.fromEntries(fields.filter((f) => kindOf(f, initial) !== 'check').map((f) => [f.k, ''])), ...initial, ...Object.fromEntries(fields.filter((f) => isNum(kindOf(f, initial)) || f.kind === 'tags').map((f) => [f.k, toText(kindOf(f, initial), initial[f.k])])) }));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const visible = useMemo(() => fields.filter((f) => f.show?.(v, d) ?? true), [fields, v, d]);
 
@@ -36,6 +36,7 @@ export function FieldForm({ id, fields, initial, onSubmit, onDirty, onChange }: 
     const out: V = { ...v }, bad: Record<string, string> = {};
     for (const f of fields) {
       const k = kindOf(f, v);
+      if (k === 'tags') { out[f.k] = [...new Set(String(v[f.k] ?? '').split(/[,،]/).map((x) => x.trim()).filter(Boolean))]; continue; }
       if (!isNum(k)) continue;
       const s = String(v[f.k] ?? '').trim();
       if (!s) { out[f.k] = f.nullable ? null : 0; if (f.required) bad[f.k] = `${f.label} is required`; continue; }
@@ -60,13 +61,13 @@ export function FieldForm({ id, fields, initial, onSubmit, onDirty, onChange }: 
         const kind = kindOf(f, v);
         const hint = typeof f.hint === 'function' ? f.hint(v, d) : f.hint;
         if (kind === 'check') return (
-          <label key={f.k} className="flex min-h-11 items-center gap-2.5 md:col-span-2 md:min-h-8"><input type="checkbox" checked={!!v[f.k]} onChange={(e) => set(f.k, e.target.checked)} className="size-4.5 accent-(--gold)" />{f.label}</label>
+          <label key={f.k} className="flex min-h-11 items-center gap-2.5 md:col-span-2 md:min-h-8"><input type="checkbox" checked={!!v[f.k]} onChange={(e) => set(f.k, e.target.checked)} className="size-5 accent-(--gold)" />{f.label}</label>
         );
         return (
           <Field key={f.k} label={f.label} required={f.required} error={errors[f.k]} hint={hint} className={f.full ? 'md:col-span-2' : ''}>
             {(p) => {
               const common = { ...p, name: f.k, className: 'input', value: v[f.k] ?? '', 'aria-required': f.required, onChange: (e: { target: { value: string } }) => set(f.k, e.target.value) };
-              if (kind === 'textarea') return <textarea {...common} rows={f.k === 'coverLetter' ? 6 : 3} dir="auto" />;
+              if (kind === 'textarea') return <textarea {...common} rows={f.k === 'coverLetter' || f.k === 'body' ? 8 : 3} dir="auto" />;
               if (kind === 'select') { const o = typeof f.options === 'function' ? f.options(v) : f.options ?? []; return <select {...common}>{o.map((x) => <option key={x}>{x}</option>)}</select>; }
               if (kind === 'ref') return (
                 <div className="flex gap-1.5">
@@ -81,9 +82,9 @@ export function FieldForm({ id, fields, initial, onSubmit, onDirty, onChange }: 
                   {v[f.k] && <IconButton label="Remove image" icon={Trash2} onClick={() => set(f.k, '')} />}
                 </div>
               );
-              if (kind === 'money') return <div className="relative"><span className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-mute" aria-hidden>$</span><input {...common} inputMode="decimal" autoComplete="off" className="input num !pl-7" /></div>;
-              const type = kind === 'int' || kind === 'number' ? 'text' : kind === 'url' ? 'url' : kind;
-              return <input {...common} type={type} inputMode={kind === 'number' ? 'decimal' : undefined} autoComplete="off" dir={kind === 'text' ? 'auto' : undefined} placeholder={kind === 'url' ? 'https://' : undefined} className={cx('input', isNum(kind) && 'num')} />;
+              if (kind === 'money') return <div className="relative"><span className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-mute" aria-hidden>{currencySign()}</span><input {...common} inputMode="decimal" autoComplete="off" className="input num !pl-7" /></div>;
+              const type = kind === 'int' || kind === 'number' ? 'text' : kind === 'url' ? 'url' : kind === 'tags' ? 'text' : kind;
+              return <input {...common} type={type} inputMode={kind === 'number' ? 'decimal' : undefined} autoComplete="off" dir={kind === 'text' || kind === 'tags' ? 'auto' : undefined} placeholder={kind === 'url' ? 'https://' : undefined} className={cx('input', isNum(kind) && 'num')} />;
             }}
           </Field>
         );

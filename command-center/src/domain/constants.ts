@@ -59,3 +59,4 @@ export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 export const STUDY_KINDS = ['Study task', 'Exam', 'Revision'] as const;
 export const WORKOUT_STATUSES = ['Planned', 'Done'] as const;
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
+export type ServiceType = (typeof SERVICE_TYPES)[number];

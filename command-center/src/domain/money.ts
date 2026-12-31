@@ -17,6 +17,7 @@ export function centsToInput(c: number | null | undefined): string {
 
 let currency = 'USD';
 export const setCurrency = (c: string) => { currency = c; };
+export const currencySign = () => (({ EUR: '€', GBP: '£' }) as Record<string, string>)[currency] ?? '$';
 
 /** Hides amounts on screen only. Documents, exports and calculations always use the real figure. */
 let masked = false;

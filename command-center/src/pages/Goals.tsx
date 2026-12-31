@@ -20,7 +20,7 @@ export default function Goals() {
   return (
     <div>
       <Toolbar><Tabs label="Show" value={view} onChange={setView} options={[{ id: 'current', label: 'Current' }, { id: 'closed', label: 'Closed' }]} /><FilterSelect label="Category" all="All categories" value={cat} onChange={setCat} options={GOAL_CATEGORIES} /><Spacer /><Button variant="primary" icon={Plus} onClick={() => openForm('goals')}>Add goal</Button></Toolbar>
-      {list.length ? <div className="grid items-start gap-4 md:grid-cols-2">{list.map((g) => <GoalCard key={g.id} g={g} />)}</div> : <div className="rounded-lg border bg-card"><Empty icon={GoalIcon} title={view === 'closed' ? 'No closed goals' : 'No goals here yet'} body={view === 'closed' ? undefined : 'Revenue goals follow your received payments. Others you update yourself.'} action={view === 'current' && <Button variant="primary" icon={Plus} onClick={() => openForm('goals')}>Add goal</Button>} /></div>}
+      {list.length ? <div className="grid items-start gap-4 md:grid-cols-2">{list.map((g) => <GoalCard key={g.id} g={g} />)}</div> : <div className="rounded-2xl border bg-card shadow-(--lift)"><Empty icon={GoalIcon} title={view === 'closed' ? 'No closed goals' : 'No goals here yet'} body={view === 'closed' ? undefined : 'Revenue goals follow your received payments. Others you update yourself.'} action={view === 'current' && <Button variant="primary" icon={Plus} onClick={() => openForm('goals')}>Add goal</Button>} /></div>}
     </div>
   );
 }

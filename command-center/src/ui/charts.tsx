@@ -3,7 +3,7 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, Responsiv
 import { BarChart3, Table2 } from 'lucide-react';
 import { Card, Empty, IconButton } from './kit';
 import { fmtCompact, fmtMoney } from '@/domain/money';
-import { fmtDay, fmtMonth, fmtMonthShort } from '@/domain/dates';
+import { fmtDay, fmtDayShort, fmtMonth, fmtMonthShort } from '@/domain/dates';
 
 /** Every chart offers its numbers as a table, and an honest empty state. */
 export function ChartCard({ title, sub, head, rows, empty, children, className }: { title: string; sub?: string; head: string[]; rows: (string | number)[][]; empty: string; children: ReactNode; className?: string }) {
@@ -23,7 +23,7 @@ function Tip({ active, payload, label, names, title }: { active?: boolean; paylo
   return <div className="rounded-md border border-line-2 bg-panel px-3 py-2 text-[13px] shadow-(--shadow)"><p className="mb-1 text-mute">{title(String(label))}</p>{payload.map((p) => <p key={String(p.dataKey)} className="num flex items-center gap-2"><span className="size-2 rounded-[2px]" style={{ background: `var(${p.dataKey === 'expenses' ? '--c2' : '--c1'})` }} /><strong className="font-semibold">{fmtMoney(Number(p.value))}</strong><span className="text-mute">{names[String(p.dataKey)]}</span></p>)}</div>;
 }
 interface Month { month: string; revenue: number; expenses: number; profit: number }
-export function MoneyBars({ rows, both, height = 230 }: { rows: Month[]; both?: boolean; height?: number }) {
+export function MoneyBars({ rows, both, height = 230, days }: { rows: Month[]; both?: boolean; height?: number; /** Each row is a day, not a month. */ days?: boolean }) {
   const names = { revenue: 'Received', expenses: 'Expenses' };
   return (
     <div>
@@ -31,15 +31,30 @@ export function MoneyBars({ rows, both, height = 230 }: { rows: Month[]; both?: 
       <ResponsiveContainer width="100%" height={height}>
         <BarChart data={rows} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barGap={2} accessibilityLayer>
           <CartesianGrid vertical={false} stroke="var(--line)" />
-          <XAxis dataKey="month" tickFormatter={fmtMonthShort} {...axis} minTickGap={12} />
+          <XAxis dataKey="month" tickFormatter={days ? fmtDayShort : fmtMonthShort} {...axis} minTickGap={14} />
           <YAxis tickFormatter={fmtCompact} width={52} {...axis} />
-          <Tooltip cursor={{ fill: 'var(--raise)' }} content={(p) => <Tip {...p} names={names} title={fmtMonth} />} />
+          <Tooltip cursor={{ fill: 'var(--raise)' }} content={(p) => <Tip {...p} names={names} title={days ? fmtDay : fmtMonth} />} />
           <ReferenceLine y={0} stroke="var(--line-2)" />
           <Bar dataKey="revenue" fill="var(--c1)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
           {both && <Bar dataKey="expenses" fill="var(--c2)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />}
         </BarChart>
       </ResponsiveContainer>
     </div>
+  );
+}
+/** Profit above or below zero. */
+export function ProfitBars({ rows, height = 200 }: { rows: Month[]; height?: number }) {
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <BarChart data={rows} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} accessibilityLayer>
+        <CartesianGrid vertical={false} stroke="var(--line)" />
+        <XAxis dataKey="month" tickFormatter={fmtMonthShort} {...axis} minTickGap={14} />
+        <YAxis tickFormatter={fmtCompact} width={52} {...axis} />
+        <Tooltip cursor={{ fill: 'var(--raise)' }} content={(p) => <Tip {...p} names={{ profit: 'Net profit' }} title={fmtMonth} />} />
+        <ReferenceLine y={0} stroke="var(--line-2)" />
+        <Bar dataKey="profit" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} fill="var(--c1)" />
+      </BarChart>
+    </ResponsiveContainer>
   );
 }
 export function BalanceArea({ rows, name, height = 230 }: { rows: { date: string; balance: number }[]; name: string; height?: number }) {

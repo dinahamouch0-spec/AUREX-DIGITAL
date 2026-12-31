@@ -21,7 +21,7 @@ function fresh(d: Data, q: URLSearchParams): BizDocument {
   const src = d.documents.find((x) => x.id === q.get('copy')) ?? d.documents.find((x) => x.isTemplate && x.kind === kind);
   const sections = src?.sections.map((s) => ({ ...s, id: newId('s') })) ?? [];
   const isTemplate = q.get('template') === '1';
-  return make('documents', { kind: src?.kind ?? kind, title: src?.title ?? `Website ${kind.toLowerCase()}`, isTemplate, sections, date: isTemplate ? '' : today(), validUntil: isTemplate || (src?.kind ?? kind) !== 'Proposal' ? '' : addDays(today(), 14), clientId: src?.clientId ?? '', priceCents: src?.priceCents ?? 0, depositCents: src?.depositCents ?? 0 });
+  return make('documents', { kind: src?.kind ?? kind, title: src?.title ?? `Website ${kind.toLowerCase()}`, isTemplate, sections, date: isTemplate ? '' : today(), validUntil: isTemplate || (src?.kind ?? kind) !== 'Proposal' ? '' : addDays(today(), 14), clientId: src?.clientId || q.get('client') || '', projectId: d.projects.some((p) => p.id === q.get('project')) ? q.get('project')! : '', priceCents: src?.priceCents ?? 0, depositCents: src?.depositCents ?? 0 });
 }
 export default function DocumentPage() {
   const { id = '' } = useParams();

@@ -254,7 +254,7 @@ export const vehicleSchema = z.object({
 }).prefault({});
 
 export const personalSchema = z.object({
-  enabled: z.boolean().default(false), title: z.string().max(80).default('AHMAD: PROJECT 2027'),
+  enabled: z.boolean().default(false), /** Blank uses the founder's first name. */ title: z.string().max(80).default(''),
   deen: z.boolean().default(true), education: z.boolean().default(true), physique: z.boolean().default(true),
   /** What each weekday is for, Monday first. Blank is unplanned. */
   week: z.array(z.string().max(80)).length(7).default(['', '', '', '', '', '', '']),
