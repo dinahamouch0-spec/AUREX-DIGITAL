@@ -16,7 +16,7 @@ const b64 = (x) => Buffer.from(JSON.stringify(x)).toString('base64url');
 export async function startCloud({ apiPort, appPort, dir }) {
   const { db, as, addUser } = await createDatabase();
   const users = new Map(), sessions = new Map(), refreshes = new Map();
-  const cloud = { log: [], dropNextReply: false, password: 'correct horse battery', db };
+  const cloud = { log: [], dropNextReply: false, addressChanges: 0, password: 'correct horse battery', db };
   const user = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z', factors: u.factors.map(({ secret: _s, ...f }) => f) });
   const issue = (u, aal) => {
     const exp = Math.floor(Date.now() / 1000) + 3600, access_token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: u.id, aal, role: 'authenticated', exp, jti: randomUUID(), amr: [{ method: 'password', timestamp: 1 }] })}.${b64(randomUUID())}`, refresh_token = randomUUID();
@@ -55,7 +55,7 @@ export async function startCloud({ apiPort, appPort, dir }) {
     const m = /^\/auth\/v1\/factors\/([\w-]+)(?:\/(challenge|verify))?$/.exec(path), f = m && s.u.factors.find((x) => x.id === m[1]);
     if (!f) return fail(404, 'not_found', 'Not found');
     if (m[2] === 'challenge') return { body: { id: randomUUID(), type: 'totp', expires_at: Math.floor(Date.now() / 1000) + 300 } };
-    if (m[2] === 'verify') { if (![0, -30000].some((d) => totp(f.secret, Date.now() + d) === body.code)) return fail(422, 'mfa_verification_failed', 'Invalid TOTP code entered'); f.status = 'verified'; return { body: issue(s.u, 'aal2') }; }
+    if (m[2] === 'verify') { if (cloud.addressChanges-- > 0) return fail(422, 'mfa_ip_address_mismatch', 'Challenge and verify IP addresses mismatch.'); if (![0, -30000].some((d) => totp(f.secret, Date.now() + d) === body.code)) return fail(422, 'mfa_verification_failed', 'Invalid TOTP code entered'); f.status = 'verified'; return { body: issue(s.u, 'aal2') }; }
     if (f.status === 'verified' && s.aal !== 'aal2') return fail(403, 'insufficient_aal', 'AAL2 required');
     s.u.factors = s.u.factors.filter((x) => x !== f); return { body: { id: f.id } };
   }

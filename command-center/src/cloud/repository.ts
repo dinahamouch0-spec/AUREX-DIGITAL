@@ -44,7 +44,9 @@ export class CloudRepository implements Repository {
       await this.cache.advance({ changes: { put, del } as Changes, from: since, to: p.revision, version: p.schemaVersion });
     }
     this.shown = await this.cache.revision();
-    return this.cache.load();
+    const local = await this.cache.load();
+    // A workspace that has been emptied has nothing to open, so it starts again from the setup screen.
+    return Object.values(local.data).some((rows) => rows?.length) ? local : { data: {}, version: null };
   }
 
   private async push(changes: Changes, replace: boolean, version: number | null = SCHEMA_VERSION) {

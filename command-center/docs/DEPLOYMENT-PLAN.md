@@ -1,13 +1,22 @@
 # Private deployment and sync: plan
 
-Status: **approved and built, not deployed**. The app and the database rules pass their tests on a stand-in service
-that runs the real `supabase/setup.sql`. The live checks (`tests/cloud/live.mjs`) are still to be run.
+Status: **deployed at https://aurex-command-center.pages.dev, with an empty database**. The access checks
+(`tests/cloud/live.mjs`) and the two-device checks (`tests/cloud/live-app.mjs`) pass on the live app with throwaway
+users and invented records. Still to do: the owner's own account, importing the real file, and a physical iPhone.
+
+## Publishing an update
+
+    VITE_SUPABASE_URL=... VITE_SUPABASE_PUBLISHABLE_KEY=... npm run build
+    CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... node deploy/cloudflare.mjs dist aurex-command-center
+
+The app's files are served by a small script (`deploy/worker.js`), so requests count towards Cloudflare's free daily
+allowance of 100,000. Past it, the address stops answering until the next day and nothing is charged.
 
 ## Recommendation
 
 | Part | Choice | Why |
 | --- | --- | --- |
-| Hosting | Cloudflare Pages, new project | Static requests are free and unlimited. Separate from the storefront's Netlify account, where free credits are shared by the whole team and running out pauses every site |
+| Hosting | Cloudflare Pages, new project | Free, with no card. Separate from the storefront's Netlify account, where free credits are shared by the whole team and running out pauses every site |
 | Sign-in | Supabase Auth: password plus an authenticator app | Checked by a server. New sign-ups are switched off |
 | Records | Supabase Postgres with Row Level Security | The database itself refuses anyone who is not the owner |
 
@@ -57,6 +66,8 @@ row per owner holds a revision number. The existing schema still checks every re
 
 ## Limits to accept
 
+- Supabase refuses a sign-in code if the internet address changes during the check. The app retries, but iCloud Private
+  Relay or a VPN can still cause it. Turning them off while signing in solves it.
 - A device that stays signed in holds a copy of the records for offline reading. Its passcode protects that copy.
 - Supabase's free plan pauses a project after about a week of low activity. Daily use normally prevents it. A paused
   project is restarted from the Supabase dashboard.

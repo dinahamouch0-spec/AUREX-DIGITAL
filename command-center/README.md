@@ -66,10 +66,8 @@ This section is about the local version. It has no login, and does not pretend t
 your records, but the app itself should still be private.
 
 1. **On your own computer (simplest).** Build and preview, or run it with `npm run dev`.
-2. **Hosted behind real access control (for phone use).** Deploy `dist/` to Cloudflare Pages and protect it with a
-   Cloudflare Access policy that allows only your email address. Its free
-   plan asks for payment details. Netlify's password protection also works, if your
-   plan includes it.
+2. **Hosted with sign-in and sync (phone and computer).** Records live in the owner's Supabase project, behind a
+   password and an authenticator code. See [docs/DEPLOYMENT-PLAN.md](docs/DEPLOYMENT-PLAN.md).
 
 The build writes its security headers to `dist/_headers`, which Cloudflare Pages and Netlify apply. Other hosts need
 the same headers. Do not add the app to the public storefront's site.

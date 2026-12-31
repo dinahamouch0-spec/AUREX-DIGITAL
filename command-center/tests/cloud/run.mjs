@@ -51,8 +51,9 @@ try {
   assert.ok(await a.page.getByAltText('QR code for your authenticator app').evaluate((i) => i.decode().then(() => i.naturalWidth > 0)));
   await a.code(wrong()); await a.page.getByText('That code is not right').waitFor(); assert.ok(!cloud.log.some((x) => x.includes('sync')));
   await a.page.reload(); await a.page.getByRole('heading', { name: 'Protect your account' }).waitFor(); secret = (await a.page.locator('code').innerText()).trim();
-  await a.code(totp(secret)); await a.page.getByRole('button', { name: 'Load a private file' }).waitFor();
-  pass('The first sign-in requires an authenticator; a wrong code or a reload does not get past it');
+  cloud.addressChanges = 20; await a.code(totp(secret)); await a.page.getByText('Your internet connection changed').waitFor();
+  cloud.addressChanges = 3; await a.code(totp(secret)); await a.page.getByRole('button', { name: 'Load a private file' }).waitFor();
+  pass('The first sign-in requires an authenticator; a wrong code or a reload does not get past it, and a changing connection is retried');
 
   if (process.env.STARTER) {
     const [c] = await Promise.all([a.page.waitForEvent('filechooser'), a.page.getByRole('button', { name: 'Load a private file' }).click()]); await c.setFiles(process.env.STARTER);
@@ -119,6 +120,8 @@ try {
   pass('Sign out everywhere ends both devices and removes the records from each browser');
 
   await a.password(); await a.code(totp(secret)); await a.page.getByRole('navigation', { name: 'Main' }).waitFor(); await a.go('/clients'); await a.page.getByText('QA Dropped').first().waitFor(); pass('Signing in again brings everything back');
+  await cloud.db.query('update public.workspace set revision = revision + 1'); await cloud.db.query('update public.records set data = null, revision = (select revision from public.workspace w where w.owner = records.owner)');
+  await a.page.reload(); await a.page.getByRole('button', { name: 'Start a new workspace' }).click(); await a.page.getByRole('navigation', { name: 'Main' }).waitFor(); await a.page.reload(); await a.page.getByRole('navigation', { name: 'Main' }).waitFor(); pass('An emptied workspace starts again from the setup screen');
   assert.deepEqual([...hosts].sort(), [API, APP.slice(0, -1)]); pass('The app contacts only its own address and the database');
   assert.deepEqual([...a.errors, ...b.errors], []); pass('No page errors or blocked content');
 } catch (e) { console.error(`  FAIL  after ${n} checks: ${e.stack}`); if (process.env.SHOT) await Promise.all(browser.contexts().map((c, i) => c.pages()[0].screenshot({ path: `${process.env.SHOT}${i}.png` }))); process.exitCode = 1; }
