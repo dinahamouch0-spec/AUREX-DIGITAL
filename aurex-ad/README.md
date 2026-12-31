@@ -51,3 +51,9 @@ Seven 15-second films in `series/`. All shops are fictional; Sérac is an AUREX 
 - `render.sh ring|cup|house|serum`: website transformations (Ilvenne, Sarouna, Aldemere, Ondrelle). `products.py` models and films the product, `before.html` and `after.html` are the two websites, `score.py` the music.
 - `film.mjs` + `film.py` with `signs|macro|lux`: "3 signs", "Look closer" (films the live Sérac site, which must be running on port 3111) and "What makes a website feel expensive?". `film_score.py` is the music.
 Fonts are under the SIL Open Font License (included in `series/fonts`).
+
+# Second week, 11 to 17 January 2027
+
+Seven 15-second films that are already speaking on frame 0, because the first reels were watched for under three seconds on average (24 views, so an early hint only).
+`film2.html` holds the films (`test`, `corvane`, `talk`, `lowfire`, `night`, `font`, `build`), `kit.js` and `end.js` the shared motion and the logo ending, `film2.mjs` renders them, `film_score.py` writes the music and `film.py` assembles.
+Corvane and Lowfire are AUREX design concepts filmed live from the site on port 3111. All shops are fictional.
