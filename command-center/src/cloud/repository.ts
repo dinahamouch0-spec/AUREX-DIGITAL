@@ -1,10 +1,10 @@
 /**
- * Records in Supabase, with a copy in this browser for fast starts and reading offline.
+ * Records in Supabase, with a copy in this browser for fast starts and reading offline, unless this device is online-only.
  * The server decides: nothing counts as saved until it has answered.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SCHEMA_VERSION, TABLES, type Data, type RecordOf, type TableName } from '@/domain/schema';
-import { ConflictError, DexieRepository, type Changes, type Repository, type Snapshot } from '@/data/repository';
+import { ClosedError, ConflictError, DexieRepository, MemoryCopy, type Changes, type LocalCopy, type Repository, type Snapshot } from '@/data/repository';
 
 interface Pulled { revision: number; schemaVersion: number | null; changes: { section: string; id: string; data: unknown }[] }
 export interface CloudEvents { online(ok: boolean): void; signedOut(): void }
@@ -15,11 +15,17 @@ type Failure = { message: string; code?: string };
 /** PostgREST and Postgres errors carry a code; a request that never got an answer does not. */
 const noAnswer = (e: Failure, status: number) => !status || status >= 502 || (!e.code && /fetch|network|load failed|timeout|abort/i.test(e.message));
 
+export const diskName = (user: string) => `aurex-cloud-${user}`;
 export class CloudRepository implements Repository {
-  private cache: DexieRepository;
+  private cache: LocalCopy;
+  private ended = new AbortController();
   /** The revision this tab is showing. Every save is based on it. */
   private shown = 0;
-  constructor(private api: SupabaseClient, user: string, private on: CloudEvents, private wait = 700) { this.cache = new DexieRepository(`aurex-cloud-${user}`); }
+  constructor(private api: SupabaseClient, user: string, private on: CloudEvents, private wait = 700, keepCopy = true) { this.cache = keepCopy ? new DexieRepository(diskName(user)) : new MemoryCopy(); }
+
+  /** End this session's work: stop requests in progress, and ignore any answer that still arrives. */
+  close() { this.ended.abort(); }
+  private alive() { if (this.ended.signal.aborted) throw new ClosedError(); }
 
   private fail(e: Failure, status: number): Error {
     if (status === 401 || e.code === '42501' || e.code?.startsWith('PGRST3')) { this.on.signedOut(); return new Error('Your sign-in has expired. Sign in again'); }
@@ -27,12 +33,14 @@ export class CloudRepository implements Repository {
   }
 
   async load(): ReturnType<Repository['load']> {
+    this.alive();
     const since = await this.cache.revision();
-    const { data, error, status } = await this.api.rpc('sync_pull', { since });
+    const { data, error, status } = await this.api.rpc('sync_pull', { since }).abortSignal(this.ended.signal);
+    this.alive();
     if (error) {
       if (!noAnswer(error, status)) throw this.fail(error, status);
       this.on.online(false);
-      if (!since) throw new Error('Connect to the internet to load your records on this device for the first time.');
+      if (!(await this.cache.readable())) throw new Error('Connect to the internet to load your records.');
     } else {
       this.on.online(true);
       const p = data as Pulled | null;
@@ -43,6 +51,7 @@ export class CloudRepository implements Repository {
       for (const c of p.changes) if ((TABLES as string[]).includes(c.section)) { if (c.data) (put[c.section] ??= []).push(c.data); else (del[c.section] ??= []).push(c.id); }
       await this.cache.advance({ changes: { put, del } as Changes, from: since, to: p.revision, version: p.schemaVersion });
     }
+    this.alive();
     this.shown = await this.cache.revision();
     const local = await this.cache.load();
     // A workspace that has been emptied has nothing to open, so it starts again from the setup screen.
@@ -50,6 +59,7 @@ export class CloudRepository implements Repository {
   }
 
   private async push(changes: Changes, replace: boolean, version: number | null = SCHEMA_VERSION) {
+    this.alive();
     if (typeof navigator !== 'undefined' && navigator.onLine === false) { this.on.online(false); throw new Error(OFFLINE); }
     const from = this.shown;
     const body = {
@@ -58,7 +68,8 @@ export class CloudRepository implements Repository {
       dels: Object.entries(changes.del ?? {}).flatMap(([section, ids]) => (ids as string[]).map((id) => ({ section, id }))),
     };
     for (let attempt = 0; ; attempt++) {
-      const { data, error, status } = await this.api.rpc('sync_push', body);
+      const { data, error, status } = await this.api.rpc('sync_push', body).abortSignal(this.ended.signal);
+      this.alive();
       if (!error) {
         this.on.online(true);
         const to = Number(data);
@@ -68,10 +79,12 @@ export class CloudRepository implements Repository {
       }
       if (error.message.includes('revision_conflict')) throw new ConflictError('Another device saved first');
       if (error.message.includes('version_mismatch')) throw new Error('Your records use a different app version. Reload the app to update');
+      if (error.message.includes('too_large')) throw new Error('This is too much to save at once. Use smaller images');
       if (!noAnswer(error, status)) throw this.fail(error, status);
       // The same operation ID is sent again, so a save whose answer was lost is never applied twice.
       if (attempt === 2) { this.on.online(false); throw new Error(UNSURE); }
       await new Promise((r) => setTimeout(r, this.wait * 2 ** attempt));
+      this.alive();
     }
   }
   async apply(changes: Changes) {
@@ -87,5 +100,5 @@ export class CloudRepository implements Repository {
   saveSnapshot(s: Snapshot) { return this.cache.saveSnapshot(s); }
   listSnapshots() { return this.cache.listSnapshots(); }
   /** Remove every trace of the records from this browser. */
-  forget() { return this.cache.destroy(); }
+  async forget() { this.close(); await this.cache.destroy(); }
 }

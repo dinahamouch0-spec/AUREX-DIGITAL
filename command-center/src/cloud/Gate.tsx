@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Button, Mark, Modal, Notice, Wordmark } from '@/ui/kit';
-import { LABELS } from '@/data/actions';
-import { enterCode, explain, finishEnrolment, forgetDevice, route, signIn, start, startEnrolment, type Enrolment } from './session';
+import { Button, Mark, Notice, Wordmark } from '@/ui/kit';
+import { device, setDevice } from '@/lib/device';
+import { enterCode, explain, finishEnrolment, forgetDevice, route, signIn, signOut, start, startEnrolment, unlock, type Enrolment } from './session';
 import { useCloud } from './state';
 
 function Frame({ title, children }: { title: string; children: ReactNode }) {
@@ -19,10 +19,13 @@ const CodeInput = ({ value, onChange }: { value: string; onChange: (v: string) =
 
 function Password() {
   const { error, busy, run } = useTry();
+  const notice = useCloud((s) => s.notice);
+  const [keep, setKeep] = useState(device().keepCopy);
   const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const f = new FormData(e.currentTarget); void run(() => signIn(String(f.get('email')).trim(), String(f.get('password')))); };
-  return <Frame title="Sign in"><form onSubmit={submit} className="mt-6 space-y-4">
+  return <Frame title="Sign in">{notice && <div className="mt-5" role="status"><Notice tone="warn">{notice}</Notice></div>}<form onSubmit={submit} className="mt-6 space-y-4">
     <label className="block"><span className="mb-1 block text-[13px] text-mute">Email</span><input className="input" type="email" name="email" autoComplete="username" required /></label>
     <label className="block"><span className="mb-1 block text-[13px] text-mute">Password</span><input className="input" type="password" name="password" autoComplete="current-password" required /></label>
+    <label className="flex min-h-11 items-start gap-3 py-1 text-[14px]"><input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-(--gold)" checked={keep} onChange={(e) => { setKeep(e.target.checked); setDevice({ keepCopy: e.target.checked }); }} /><span>This is my own device<span className="block text-[13px] text-mute">Keeps a readable copy here for offline use. Turn this off on a shared computer.</span></span></label>
     <Problem>{error}</Problem><Button variant="primary" type="submit" disabled={busy} className="w-full">{busy ? 'Signing in' : 'Sign in'}</Button>
   </form></Frame>;
 }
@@ -48,15 +51,21 @@ export function Enrol({ name, onDone }: { name: string; onDone: () => Promise<un
   </form>;
 }
 
-function ClashHost() {
-  const c = useCloud((s) => s.clash);
-  return <Modal open={!!c} onClose={() => c?.answer(false)} title={c?.deleted ? 'This was deleted on another device' : 'This was changed on another device'} sub={c ? `${LABELS[c.table]}${c.name ? `: ${c.name}` : ''}` : ''} footer={<><Button onClick={() => c?.answer(false)}>{c?.deleted ? 'Leave it deleted' : 'Keep the other version'}</Button><Button variant="primary" onClick={() => c?.answer(true)}>Save my version</Button></>}><p>{c?.deleted ? 'Saving your version brings it back.' : 'Saving your version replaces the newer one. Keeping the other version discards the change you just made.'}</p></Modal>;
+function Locked() {
+  const { error, busy, run } = useTry();
+  const email = useCloud((s) => s.email);
+  return <Frame title="Locked"><p className="mt-2 text-mute">Your records are off the screen. Enter your password to continue{email && <> as <span className="break-all text-text">{email}</span></>}.</p><form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget, p = String(new FormData(f).get('password')); void run(() => unlock(p)).then((ok) => { if (!ok) f.reset(); }); }}>
+    <input type="hidden" name="username" autoComplete="username" value={email} readOnly />
+    <label className="block"><span className="mb-1 block text-[13px] text-mute">Password</span><input className="input" type="password" name="password" autoComplete="current-password" required autoFocus /></label>
+    <Problem>{error}</Problem><Button variant="primary" type="submit" disabled={busy} className="w-full">{busy ? 'Checking' : 'Unlock'}</Button><Button className="w-full" onClick={() => void signOut()}>Sign out instead</Button>
+  </form></Frame>;
 }
 
 export function Gate({ children }: { children: ReactNode }) {
   const stage = useCloud((s) => s.stage);
   useEffect(start, []);
-  if (stage === 'open') return <>{children}<ClashHost /></>;
+  if (stage === 'open') return <>{children}</>;
+  if (stage === 'locked') return <Locked />;
   if (stage === 'password') return <Password />;
   if (stage === 'code') return <Code />;
   if (stage === 'enroll') return <Frame title="Protect your account"><Enrol name="Main" onDone={route} /><div className="mt-5"><Notice>This is needed once. Without a code from this app, your records stay locked, even to someone who has your password.</Notice></div></Frame>;

@@ -1,10 +1,29 @@
-import { SCHEMAS, SCHEMA_VERSION, TABLES, emptyData, type Data } from '@/domain/schema';
+import { PERSONAL, SCHEMAS, SCHEMA_VERSION, TABLES, emptyData, type Data } from '@/domain/schema';
 import { migrate, type Raw } from './migrations';
 
 export const APP_ID = 'aurex-command-center';
 
 export function serialize(data: Data): string {
   return JSON.stringify({ app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), data }, null, 2);
+}
+
+export const BUSINESS_ID = 'aurex-business-export';
+/**
+ * A copy for an accountant or a partner. Personal sections, the vehicle goal, personal tasks and goals, and
+ * the activity they left behind are taken out. It is marked so it can never replace a full workspace.
+ */
+export function serializeBusiness(data: Data): string {
+  const personalTasks = new Set(data.tasks.filter((t) => t.area === 'Personal').map((t) => t.id)), personalGoals = new Set(data.goals.filter((g) => g.category === 'Personal').map((g) => g.id));
+  const out = Object.fromEntries(TABLES.filter((t) => !PERSONAL.includes(t)).map((t) => [t, data[t]])) as Partial<Data>;
+  out.tasks = data.tasks.filter((t) => !personalTasks.has(t.id));
+  out.goals = data.goals.filter((g) => !personalGoals.has(g.id));
+  out.activity = data.activity.filter((a) => !(PERSONAL as string[]).includes(a.entity) && !(a.entity === 'tasks' && (personalTasks.has(a.entityId) || !data.tasks.some((t) => t.id === a.entityId))) && !(a.entity === 'goals' && (personalGoals.has(a.entityId) || !data.goals.some((g) => g.id === a.entityId))));
+  out.settings = data.settings.map(({ vehicle: _v, personal: _p, planTemplate: _t, ...s }) => s) as unknown as Data['settings'];
+  return JSON.stringify({ app: BUSINESS_ID, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), data: out }, null, 2);
+}
+/** Records here that were added or changed after a backup was made, and would be lost by restoring it. */
+export function newerThan(exportedAt: string, d: Data): number {
+  return exportedAt ? TABLES.filter((t) => t !== 'activity' && t !== 'settings').reduce((n, t) => n + (d[t] as { updatedAt: string }[]).filter((r) => r.updatedAt > exportedAt).length, 0) : TABLES.reduce((n, t) => n + d[t].length, 0);
 }
 
 export interface Parsed { ok: boolean; data?: Data; errors: string[]; warnings: string[]; exportedAt: string; counts: Record<string, number> }
@@ -17,7 +36,7 @@ export const REFS: [keyof Data, string, keyof Data][] = [
   ['transactions', 'clientId', 'clients'], ['transactions', 'projectId', 'projects'], ['transactions', 'invoiceId', 'invoices'],
   ['transactions', 'upworkJobId', 'upworkJobs'], ['transactions', 'connectsId', 'connects'],
   ['invoices', 'clientId', 'clients'], ['invoices', 'projectId', 'projects'],
-  ['documents', 'clientId', 'clients'], ['documents', 'projectId', 'projects'], ['documents', 'dealId', 'deals'],
+  ['documents', 'clientId', 'clients'], ['documents', 'projectId', 'projects'], ['documents', 'dealId', 'deals'], ['study', 'subjectId', 'subjects'],
 ];
 
 /** Validate raw tables record by record. Nothing is accepted unless everything is valid. */
@@ -54,6 +73,7 @@ export function parseBackup(text: string): Parsed {
   const fail = (e: string): Parsed => ({ ok: false, errors: [e], warnings: [], exportedAt: '', counts: {} });
   let j: { app?: unknown; schemaVersion?: unknown; exportedAt?: unknown; data?: unknown };
   try { j = JSON.parse(text); } catch { return fail('This file is not valid JSON.'); }
+  if (j?.app === BUSINESS_ID) return fail('This is a business-only copy for sharing. It leaves out personal records, so it cannot replace your workspace.');
   if (!j || typeof j !== 'object' || j.app !== APP_ID) return fail('This is not an AUREX Command Center backup.');
   if (!Number.isInteger(j.schemaVersion) || (j.schemaVersion as number) < 1) return fail('The backup has no valid schema version.');
   if ((j.schemaVersion as number) > SCHEMA_VERSION) return fail('This backup was made by a newer version of the app. Update the app first.');

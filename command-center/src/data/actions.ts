@@ -6,7 +6,7 @@ import { dealValue } from '@/domain/sales';
 import { nextOccurrence } from '@/domain/work';
 import { receivedFor } from '@/domain/finance';
 import { checkRules, type Errors } from './rules';
-import { commit, getData } from './store';
+import { commit, getData, versionsOf, type Seen } from './store';
 import type { Changes } from './repository';
 import { REFS } from './backup';
 
@@ -14,6 +14,7 @@ export const LABELS: Record<TableName, string> = {
   clients: 'Client', communications: 'Contact entry', deals: 'Deal', projects: 'Project', tasks: 'Task', events: 'Event',
   transactions: 'Transaction', invoices: 'Invoice', documents: 'Document', upworkJobs: 'Upwork job', connects: 'Connects entry',
   portfolio: 'Portfolio item', goals: 'Goal', savings: 'Savings entry', reviews: 'Daily review', activity: 'Activity', settings: 'Settings',
+  templates: 'Template', closings: 'Monthly closing', plans: 'Plan', days: 'Day', subjects: 'Subject', study: 'Study entry', workouts: 'Workout',
 };
 export const titleOf = (r: Record<string, unknown>) => String(r.name ?? r.title ?? r.number ?? r.description ?? r.summary ?? r.note ?? '').slice(0, 120);
 
@@ -79,7 +80,7 @@ function withEffects(table: TableName, rec: RecordOf<TableName>, d: Data): Chang
     const c = d.clients.find((x) => x.id === m.clientId);
     if (c && m.date > c.lastContact) put.clients = [{ ...c, lastContact: m.date }];
   }
-  if (table === 'deals') put.deals = [closeDates(rec as Deal)];
+  if (table === 'deals') put.deals = [closeDates(rec as Deal, d.deals.find((x) => x.id === rec.id))];
   if (table === 'projects') {
     const p = { ...(rec as Project) };
     const finished = p.status === 'Delivered' || p.status === 'Maintenance';
@@ -88,9 +89,9 @@ function withEffects(table: TableName, rec: RecordOf<TableName>, d: Data): Chang
   }
   return { put, del } as Changes;
 }
-const closeDates = (d: Deal): Deal => {
+const closeDates = (d: Deal, old?: Deal): Deal => {
   const closed = d.stage === 'Won' || d.stage === 'Lost';
-  return { ...d, closedAt: closed ? d.closedAt || today() : '', lossReason: d.stage === 'Lost' ? d.lossReason : '' };
+  return { ...d, stageSince: old && old.stage === d.stage ? d.stageSince : today(), closedAt: closed ? d.closedAt || today() : '', lossReason: d.stage === 'Lost' ? d.lossReason : '' };
 };
 
 const links = (table: TableName, r: Record<string, unknown>) => ({
@@ -167,19 +168,21 @@ export function deletionImpact(table: TableName, id: string, d: Data = getData()
   return { effects, changes: { put, del } as Changes };
 }
 
-export async function remove(table: TableName, id: string) {
+/** `seen` is what the person was shown when they confirmed. Anything newer is asked about, never deleted quietly. */
+export async function remove(table: TableName, id: string, seen: Seen = versionsOf(deletionImpact(table, id).changes)) {
   const rec = (getData()[table] as unknown as Record<string, unknown>[]).find((x) => x.id === id);
   if (!rec) throw new Error('That record no longer exists.');
   const i = deletionImpact(table, id);
   if (i.blocked) throw new Error(i.blocked);
   return commit((d) => {
+    if (!(d[table] as { id: string }[]).some((x) => x.id === id)) throw new Error('It was already deleted on another device');
     const now = deletionImpact(table, id, d);
     if (now.blocked) throw new Error(now.blocked);
     return now.changes;
   }, {
     action: 'deleted', entity: table, message: `${LABELS[table]} deleted${titleOf(rec) ? `: ${titleOf(rec)}` : ''}`,
     ...(table === 'clients' ? {} : { clientId: String(rec.clientId ?? '') }), ...(table === 'projects' ? {} : { projectId: String(rec.projectId ?? '') }),
-  });
+  }, seen);
 }
 
 /* --------------------------------------------------------------- workflows */
@@ -190,7 +193,7 @@ export async function moveDeal(deal: Deal, stage: DealStage, lossReason = '') {
   const confirms = stage === 'Won' && linked?.agreement === 'Conditional';
   const undo = await commit({
     put: {
-      deals: [closeDates({ ...deal, stage, lossReason: lossReason || deal.lossReason, closedAt: '' })],
+      deals: [closeDates({ ...deal, stage, lossReason: lossReason || deal.lossReason, closedAt: '' }, deal)],
       ...(confirms ? { projects: [{ ...linked, agreement: 'Confirmed' as const, agreedCents: deal.agreedCents ?? linked.agreedCents }] } : {}),
     },
   }, { action: 'moved', entity: 'deals', entityId: deal.id, message: `${deal.title}: ${deal.stage} to ${stage}`, clientId: deal.clientId, projectId: deal.projectId });
@@ -219,6 +222,19 @@ export async function toggleTask(t: Task) {
     const next = d.tasks.find((x) => x.id === t.nextTaskId);
     return { put: { tasks: [{ ...t, status: 'To do', completedAt: '', nextTaskId: '' }] }, ...(next && next.status !== 'Done' ? { del: { tasks: [next.id] } } : {}) };
   }, { action: done ? 'completed' : 'reopened', entity: 'tasks', entityId: t.id, message: `Task ${done ? 'completed' : 'reopened'}: ${t.title}`, clientId: t.clientId, projectId: t.projectId });
+}
+
+/**
+ * Change a record that is found by its meaning, such as today's page, creating it the first time. The change is
+ * worked out from the newest version each time, so two devices ticking different boxes both count.
+ */
+export function edit<T extends TableName>(table: T, id: string, fresh: Partial<RecordOf<T>>, change: (r: RecordOf<T>) => Partial<RecordOf<T>>, message?: string) {
+  return commit((d) => {
+    const now = (d[table] as RecordOf<T>[]).find((x) => x.id === id) ?? make(table, { ...fresh, id } as never);
+    const { record, errors } = validate(table, { ...now, ...change(now) }, d);
+    if (!record || Object.keys(errors).length) throw new ValidationError(errors);
+    return withEffects(table, record, d);
+  }, message ? { action: 'updated', entity: table, entityId: id, message } : undefined);
 }
 
 /** Quiet update: saves fields without adding noise to the activity log. */

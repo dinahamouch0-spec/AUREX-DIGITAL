@@ -2,7 +2,7 @@
 import type { Data, RecordOf, TableName } from '@/domain/schema';
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '@/domain/constants';
 import { invoiceTotals, invoiceView, receivedFor } from '@/domain/finance';
-import { fmtMoney } from '@/domain/money';
+import { fmtExact as fmtMoney } from '@/domain/money';
 import { savingsBalance } from '@/domain/savings';
 
 export type Errors = Record<string, string>;

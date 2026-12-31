@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ArrowDown, ArrowLeft, ArrowUp, Copy, Download, FileSignature, MoreHorizontal, Plus, Printer, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -6,7 +6,7 @@ import { useData, useSettings } from '@/data/store';
 import { save, ValidationError } from '@/data/actions';
 import { DOC_KINDS, DOC_STATUSES } from '@/domain/constants';
 import { make, newId, type BizDocument, type Data } from '@/domain/schema';
-import { centsToInput, fmtMoney, parseMoney } from '@/domain/money';
+import { centsToInput, fmtExact as fmtMoney, parseMoney } from '@/domain/money';
 import { addDays, fmtDay, today } from '@/domain/dates';
 import { dealValue } from '@/domain/sales';
 import { documentPdf } from '@/lib/pdf';
@@ -29,7 +29,7 @@ export default function DocumentPage() {
   const d = useData();
   const stored = d.documents.find((x) => x.id === id);
   if (id !== 'new' && !stored) return <Empty icon={FileSignature} title="Document not found" action={<LinkButton to="/documents">Back to documents</LinkButton>} />;
-  return <Editor key={id + q.toString() + (stored?.updatedAt ?? '')} stored={stored} />;
+  return <Editor key={id + q.toString()} stored={stored} />;
 }
 function Editor({ stored }: { stored?: BizDocument }) {
   const d = useData();
@@ -41,6 +41,9 @@ function Editor({ stored }: { stored?: BizDocument }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [dirty, setDirty] = useState(!stored);
   useLeaveGuard(dirty && !!stored);
+  // Show a newer version when nothing is being typed. Otherwise keep the typing, and sort it out on saving.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (stored && !dirty) { setX(stored); setPrice(centsToInput(stored.priceCents)); setDeposit(centsToInput(stored.depositCents)); } }, [stored?.updatedAt, dirty]);
   const set = (p: Partial<BizDocument>) => { setX((o) => ({ ...o, ...p })); setDirty(true); setErrors({}); };
   const live = { ...x, priceCents: parseMoney(price) ?? 0, depositCents: parseMoney(deposit) ?? 0 };
   const client = d.clients.find((c) => c.id === x.clientId);

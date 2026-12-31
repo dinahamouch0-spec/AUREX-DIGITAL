@@ -4,7 +4,7 @@ import { Toaster } from 'sonner';
 import { useApp } from '@/data/store';
 import { Shell } from '@/layout/Shell';
 import { Setup } from '@/pages/Setup';
-import { ConfirmHost, FormHost } from '@/entities/dialogs';
+import { ClashHost, ConfirmHost, FormHost } from '@/entities/dialogs';
 import { Button, Mark, PageSkeleton } from '@/ui/kit';
 import { useUi } from '@/ui/state';
 
@@ -86,6 +86,7 @@ export function App() {
       )}
       <FormHost />
       <ConfirmHost />
+      <ClashHost />
       <Toaster theme={theme} position="bottom-right" mobileOffset={{ bottom: 'calc(76px + env(safe-area-inset-bottom))' }} toastOptions={{ style: { background: 'var(--panel)', borderColor: 'var(--line-2)', color: 'var(--text)', fontFamily: 'inherit' } }} />
     </>
   );

@@ -18,12 +18,21 @@ export function centsToInput(c: number | null | undefined): string {
 let currency = 'USD';
 export const setCurrency = (c: string) => { currency = c; };
 
-export function fmtMoney(c: number, opts: { whole?: boolean } = {}): string {
+/** Hides amounts on screen only. Documents, exports and calculations always use the real figure. */
+let masked = false;
+export const setMasked = (on: boolean) => { masked = on; };
+export const isMasked = () => masked;
+export const MASK = '••••••';
+
+/** For paper, files and messages that are stored: never hidden. */
+export function fmtExact(c: number, opts: { whole?: boolean } = {}): string {
   const whole = opts.whole && c % 100 === 0;
   return new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 }).format(c / 100);
 }
+export const fmtMoney = (c: number, opts: { whole?: boolean } = {}): string => (masked ? MASK : fmtExact(c, opts));
 export function fmtCompact(c: number): string {
-  if (Math.abs(c) < 100_000) return fmtMoney(c, { whole: true });
+  if (masked) return '•••';
+  if (Math.abs(c) < 100_000) return fmtExact(c, { whole: true });
   return new Intl.NumberFormat('en-US', { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 }).format(c / 100);
 }
 

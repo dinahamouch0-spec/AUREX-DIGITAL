@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ArrowLeft, Copy, Download, HandCoins, MoreHorizontal, Plus, Printer, ReceiptText, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -7,7 +7,7 @@ import { save, ValidationError } from '@/data/actions';
 import { INVOICE_STATES } from '@/domain/constants';
 import { invoiceView, nextInvoiceNumber, projectMoney } from '@/domain/finance';
 import { make, newId, type Client, type Data, type Invoice, type Settings } from '@/domain/schema';
-import { centsToInput, fmtMoney, lineTotal, parseMoney } from '@/domain/money';
+import { centsToInput, fmtExact as fmtMoney, lineTotal, parseMoney } from '@/domain/money';
 import { addDays, fmtDay, today } from '@/domain/dates';
 import { invoicePdf } from '@/lib/pdf';
 import { act } from '@/lib/files';
@@ -44,7 +44,7 @@ export default function InvoicePage() {
   const d = useData();
   const stored = d.invoices.find((i) => i.id === id);
   if (id !== 'new' && !stored) return <Empty icon={ReceiptText} title="Invoice not found" body="It may have been deleted." action={<LinkButton to="/invoices">Back to invoices</LinkButton>} />;
-  return <Editor key={id + q.toString() + (stored?.updatedAt ?? '')} stored={stored} />;
+  return <Editor key={id + q.toString()} stored={stored} />;
 }
 function Editor({ stored }: { stored?: Invoice }) {
   const d = useData();
@@ -55,6 +55,9 @@ function Editor({ stored }: { stored?: Invoice }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [dirty, setDirty] = useState(!stored);
   useLeaveGuard(dirty && !!stored);
+  // Show a newer version when nothing is being typed. Otherwise keep the typing, and sort it out on saving.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (stored && !dirty) { setX(toDraft(stored)); } }, [stored?.updatedAt, dirty]);
   const { invoice } = useMemo(() => fromDraft(x), [x]);
   const v = invoiceView(invoice, d.transactions);
   const client = d.clients.find((c) => c.id === x.clientId);

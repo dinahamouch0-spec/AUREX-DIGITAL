@@ -8,9 +8,12 @@ import { checkRules } from './rules';
 import { migrate } from './migrations';
 import { parseBackup, REFS, serialize, validateData } from './backup';
 import { publicSeed } from './seed';
+import { merge, same } from './merge';
 
 let repo: Repository = new DexieRepository();
-export const setRepository = (r: Repository) => { repo = r; touched.clear(); };
+/** Rises whenever the workspace is switched or closed, so work started before that can never show its result. */
+let era = 0;
+export const setRepository = (r: Repository) => { era++; repo = r; past.clear(); gone.clear(); };
 export const getRepository = () => repo;
 
 type Status = 'loading' | 'setup' | 'ready' | 'error';
@@ -24,18 +27,40 @@ export const useSettings = () => useApp((s) => s.data.settings[0]);
 const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('aurex-command-center');
 channel?.addEventListener('message', () => { void refresh(); });
 
-/** Records changed by another device or tab since this one started, so older copies of them are noticed. */
-const touched = new Set<string>();
-const byKey = (d: Data) => new Map<string, { id: string; updatedAt: string }>(TABLES.flatMap((t) => (d[t] as { id: string; updatedAt: string }[]).map((r) => [`${t}/${r.id}`, r] as const)));
-function noteRemoteChanges(before: Data, after: Data) {
-  const a = byKey(before), b = byKey(after);
-  for (const [k, r] of b) if (a.get(k)?.updatedAt !== r.updatedAt) touched.add(k);
-  for (const k of a.keys()) if (!b.has(k)) touched.add(k);
+type Rec = { id: string; createdAt: string; updatedAt: string };
+const rows = (d: Data, t: TableName) => d[t] as unknown as Rec[];
+/**
+ * Earlier versions of records this tab has shown, so an edit that began on one can be combined with what
+ * has happened since. `gone` holds records that were removed while the app was open.
+ */
+const past = new Map<string, Rec>(), gone = new Map<string, Rec>();
+const KEEP_PAST = 600;
+function remember(before: Data, after: Data) {
+  for (const t of TABLES) {
+    if (before[t] === after[t]) continue;
+    const next = new Map(rows(after, t).map((r) => [r.id, r]));
+    for (const r of rows(before, t)) {
+      const key = `${t}/${r.id}`, n = next.get(r.id);
+      if (n?.updatedAt === r.updatedAt) continue;
+      past.set(`${key}@${r.updatedAt}`, r);
+      if (n) gone.delete(key); else gone.set(key, r);
+    }
+    for (const id of next.keys()) gone.delete(`${t}/${id}`);
+  }
+  for (const k of past.keys()) { if (past.size <= KEEP_PAST) break; past.delete(k); }
 }
-export interface Clash { table: TableName; name: string; deleted: boolean }
-/** Asked when a save would replace a newer version from elsewhere. Answers true to keep this one. */
-let askClash: (c: Clash) => Promise<boolean> = async () => true;
+/** Which version of each record someone was looking at when they decided to delete it. */
+export type Seen = Record<string, string>;
+export const versionsOf = (c: Changes, d: Data = getData()): Seen => Object.fromEntries((Object.keys(c.del ?? {}) as TableName[]).flatMap((t) => c.del![t]!.flatMap((id) => { const r = rows(d, t).find((x) => x.id === id); return r ? [[`${t}/${id}`, r.updatedAt]] : []; })));
+
+export interface Clash { kind: 'edited' | 'deleted' | 'deleting'; table: TableName; name: string; fields: string[] }
+/** Asked when a save or a deletion would discard newer work from elsewhere. Answers true to go ahead anyway. */
+let askClash: (c: Clash) => Promise<boolean> = async () => false;
 export const onClash = (f: typeof askClash) => { askClash = f; };
+/** Told when two edits of one record were combined without a question. */
+let onCombined: (name: string) => void = () => {};
+export const onMerged = (f: typeof onCombined) => { onCombined = f; };
+const nameOf = (r: unknown) => { const x = r as Record<string, unknown>; return String(x.name ?? x.title ?? x.number ?? x.description ?? x.company ?? x.summary ?? '').slice(0, 120); };
 
 function show(data: Data) {
   setTimezone(data.settings[0].timezone);
@@ -44,8 +69,10 @@ function show(data: Data) {
 }
 
 export async function loadApp({ quiet = false } = {}) {
+  const mine = era;
   try {
     const { data: raw, version } = await repo.load();
+    if (mine !== era) return;
     if (version == null) { useApp.setState({ status: 'setup' }); return; }
     if (version > SCHEMA_VERSION) throw new Error('This data was saved by a newer version of the app. Reload to update.');
     let next = raw;
@@ -57,23 +84,36 @@ export async function loadApp({ quiet = false } = {}) {
     const v = validateData(next);
     if (!v.data) throw new Error(`Stored data failed validation: ${v.errors[0]}`);
     if (version < SCHEMA_VERSION) await repo.replaceAll(v.data, SCHEMA_VERSION);
+    if (mine !== era) return;
     const now = useApp.getState();
-    if (now.status === 'ready') noteRemoteChanges(now.data, v.data);
+    if (now.status === 'ready') remember(now.data, v.data);
     show(v.data);
   } catch (e) {
+    if (mine !== era) return;
     if (quiet) throw e;
     useApp.setState({ status: 'error', error: (e as Error)?.message || 'The local database could not be opened.' });
   }
 }
 
 export async function startWorkspace(data: Data = publicSeed()) {
+  const mine = era;
   await alone(() => repo.replaceAll(data, SCHEMA_VERSION));
-  touched.clear();
+  if (mine !== era) return;
+  past.clear(); gone.clear();
   show(data);
   channel?.postMessage('changed');
   // Ask the browser not to evict this data under storage pressure. It may decline.
   void navigator.storage?.persist?.().catch(() => false);
 }
+
+/** Drop everything in memory. Called for every kind of sign-out; anything still running finishes into nothing. */
+export function closeWorkspace() {
+  setRepository(closed);
+  queue = Promise.resolve();
+  useApp.setState({ status: 'loading', data: emptyData(), error: '', saveError: '', saving: 0 });
+}
+const refuse = async (): Promise<never> => { throw new Error('You have signed out'); };
+const closed: Repository = { load: refuse, apply: refuse, replaceAll: refuse, saveSnapshot: refuse, listSnapshots: async () => [], clear: refuse };
 
 export async function restoreBackup(text: string) {
   const p = parseBackup(text);
@@ -86,7 +126,9 @@ export const snapshot = (reason: string) =>
 
 export async function resetWorkspace() {
   await snapshot('Before reset');
+  const mine = era;
   await alone(() => repo.clear());
+  if (mine !== era) return;
   useApp.setState({ status: 'setup', data: emptyData() });
   channel?.postMessage('changed');
 }
@@ -125,34 +167,65 @@ function applyTo(data: Data, c: Changes): Data {
   return next as unknown as Data;
 }
 
-/** The exact opposite of a change, used for Undo. */
-function invert(data: Data, c: Changes): Changes {
+/** Timestamps identify versions, so two saves in one millisecond still need different ones. */
+let last = 0;
+const stamp = () => new Date(last = Math.max(Date.now(), last + 1)).toISOString();
+
+/** The exact opposite of a change, used for Undo. Old values carry the version they replace, so later edits survive. */
+function invert(data: Data, c: Changes, version: string): Changes {
   const put: Record<string, unknown[]> = {}, del: Record<string, string[]> = {};
   for (const t of TABLES) {
     const ids = [...((c.put?.[t] as { id: string }[]) ?? []).map((r) => r.id), ...(c.del?.[t] ?? [])];
     for (const id of new Set(ids)) {
-      const old = (data[t] as { id: string }[]).find((r) => r.id === id);
-      if (old) (put[t] ??= []).push(old); else (del[t] ??= []).push(id);
+      const old = (data[t] as unknown as Rec[]).find((r) => r.id === id);
+      if (old) (put[t] ??= []).push(c.del?.[t]?.includes(id) ? old : { ...old, updatedAt: version }); else (del[t] ??= []).push(id);
     }
   }
-  return { put, del } as Changes;
+  return { put, del, restore: true } as Changes;
 }
 
 let queue: Promise<unknown> = Promise.resolve();
 
 export interface LogEntry { action: string; entity: string; entityId?: string; message: string; clientId?: string; projectId?: string }
 
-/** Never replace a newer version from another device without asking. */
-async function settleClashes(c: Changes, d: Data, agreed: Set<string>) {
-  if (!touched.size) return;
-  const now = byKey(d);
-  for (const t of Object.keys(c.put ?? {}) as TableName[]) for (const r of c.put![t] as { id: string; updatedAt: string }[]) {
-    const key = `${t}/${r.id}`, current = now.get(key), version = `${key}@${current?.updatedAt ?? 'deleted'}`;
-    if (!touched.has(key) || current?.updatedAt === r.updatedAt || agreed.has(version)) continue;
-    const x = r as Record<string, unknown>;
-    if (!(await askClash({ table: t, name: String(x.name ?? x.title ?? x.number ?? x.description ?? x.company ?? ''), deleted: !current }))) throw new Error('Kept the version from your other device');
+/** The same form sent twice, for example after an answer was lost, is not a disagreement. */
+const alike = (t: TableName, a: Rec, b: Rec) => same(make(t, { ...a, createdAt: b.createdAt, updatedAt: b.updatedAt } as never), b);
+const DECLINED = { edited: 'Kept the version from your other device', deleted: 'Left it deleted', deleting: 'Nothing was deleted. The newer version was kept' };
+/**
+ * Bring changes up to date with what is stored now. An edit that began on an older version is combined
+ * with the newer one; if both changed the same thing, or it was deleted, the person decides. A deletion
+ * covers only the versions they saw when they confirmed it.
+ */
+async function settle(c: Changes, d: Data, agreed: Set<string>, seen?: Seen): Promise<{ changes: Changes; combined: string[] }> {
+  const put: Record<string, unknown[]> = {}, combined: string[] = [];
+  const ask = async (x: Clash, version: string) => {
+    if (agreed.has(version)) return;
+    if (!(await askClash(x))) throw new Error(DECLINED[x.kind]);
     agreed.add(version);
+  };
+  for (const t of Object.keys(c.put ?? {}) as TableName[]) {
+    const now = new Map(rows(d, t).map((r) => [r.id, r]));
+    put[t] = [];
+    for (const r of c.put![t] as unknown as Rec[]) {
+      const key = `${t}/${r.id}`, current = now.get(r.id), base = past.get(`${key}@${r.updatedAt}`);
+      if (!current) {
+        const was = gone.get(key);
+        if (was && !c.restore) await ask({ kind: 'deleted', table: t, name: nameOf(r), fields: [] }, `${key}@deleted`);
+        put[t].push(r);
+      } else if (current.updatedAt === r.updatedAt) put[t].push(r);
+      else {
+        const m = base ? merge(base, r, current) : { record: alike(t, r, current) ? current : r, clashes: alike(t, r, current) ? [] : ['record'] };
+        if (m.clashes.length) await ask({ kind: 'edited', table: t, name: nameOf(current), fields: m.clashes }, `${key}@${current.updatedAt}`);
+        else if (base) combined.push(nameOf(current));
+        put[t].push(m.record);
+      }
+    }
   }
+  if (seen) for (const t of Object.keys(c.del ?? {}) as TableName[]) for (const id of c.del![t]!) {
+    const key = `${t}/${id}`, current = rows(d, t).find((r) => r.id === id);
+    if (current && seen[key] !== current.updatedAt) await ask({ kind: 'deleting', table: t, name: nameOf(current), fields: [] }, `${key}@${current.updatedAt}`);
+  }
+  return { changes: { ...c, put: put as Changes['put'] }, combined };
 }
 /** The rules passed against older records, so check them again against the newest ones. */
 function recheck(c: Changes, d: Data) {
@@ -171,42 +244,53 @@ function recheck(c: Changes, d: Data) {
  * The only write path. Changes are stored first, then shown, so the screen never
  * claims something was saved when it was not. Resolves to an undo function.
  */
-export function commit(build: Changes | ((d: Data) => Changes), log?: LogEntry): Promise<() => Promise<void>> {
+export function commit(build: Changes | ((d: Data) => Changes), log?: LogEntry, seen?: Seen): Promise<() => Promise<void>> {
+  const mine = era;
+  const current = () => { if (mine !== era) throw new Error('You have signed out, so this was not saved'); };
   const run = async () => {
+    current();
     useApp.setState((s) => ({ saving: s.saving + 1 }));
     try {
       const agreed = new Set<string>();
+      // Made once, so a save that has to be repeated is not logged twice.
+      const entry = log && make('activity', { ...log });
       for (let attempt = 0; ; attempt++) {
         const before = getData();
-        const changes = typeof build === 'function' ? build(before) : build;
-        await settleClashes(changes, before, agreed);
-        if (attempt) recheck(changes, before);
+        const { changes, combined } = await settle(typeof build === 'function' ? build(before) : build, before, agreed, seen);
+        current();
+        // A question may have been on screen for a while; other tabs can have saved meanwhile.
+        if (getData() !== before) { attempt--; continue; }
+        if (attempt || combined.length) recheck(changes, before);
         const c: Changes = { put: { ...changes.put }, del: { ...changes.del } };
-        const now = new Date().toISOString();
+        const now = stamp();
         for (const t of Object.keys(c.put!) as TableName[]) {
           // Validate on the way in, so no caller can store a malformed record.
           (c.put as Record<string, unknown[]>)[t] = c.put![t]!.map((r) => make(t, { ...r, updatedAt: now } as Partial<RecordOf<typeof t>>));
         }
-        if (log) c.put!.activity = [...(c.put!.activity ?? []), make('activity', { ...log })];
-        const undo = invert(before, c);
+        if (entry) c.put!.activity = [...(c.put!.activity ?? []), entry];
+        const undo = invert(before, c, now);
         try { await repo.apply(c); } catch (e) {
+          current();
           if (!(e instanceof ConflictError) || attempt === 4) throw e;
           await loadApp({ quiet: true });
+          current();
           if (useApp.getState().status !== 'ready') throw new Error('Your records were erased on another device');
           continue;
         }
-        show(applyTo(before, c));
-        // What is on screen is now the newest version of these.
-        for (const t of Object.keys(c.put!) as TableName[]) for (const x of c.put![t]!) touched.delete(`${t}/${x.id}`);
+        current();
+        const after = applyTo(before, c);
+        remember(before, after);
+        show(after);
         useApp.setState({ saveError: '' });
         channel?.postMessage('changed');
-        return async () => { await commit(undo); };
+        for (const name of combined) onCombined(name);
+        return async () => { await commit(undo, undefined, versionsOf(undo, after)); };
       }
     } catch (e) {
-      useApp.setState({ saveError: (e as Error).message });
+      if (mine === era) useApp.setState({ saveError: (e as Error).message });
       throw e;
     } finally {
-      useApp.setState((s) => ({ saving: s.saving - 1 }));
+      if (mine === era) useApp.setState((s) => ({ saving: s.saving - 1 }));
     }
   };
   const p = queue.then(run, run);

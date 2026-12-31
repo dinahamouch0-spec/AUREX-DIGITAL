@@ -8,7 +8,7 @@ import type { jsPDF } from 'jspdf';
 import type { BizDocument, Client, Invoice, Settings } from '@/domain/schema';
 import { invoiceView } from '@/domain/finance';
 import type { Transaction } from '@/domain/schema';
-import { fmtMoney, lineTotal } from '@/domain/money';
+import { fmtExact as fmtMoney, lineTotal } from '@/domain/money';
 import { fmtDay } from '@/domain/dates';
 
 const WIN = /^[\x09\x0a\x0d\x20-\x7e\xa0-\xff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u20ac\u2122]*$/;

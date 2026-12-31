@@ -51,3 +51,11 @@ export const SAVINGS_KINDS = ['Personal contribution', 'Family contribution', 'O
 export const COMM_CHANNELS = ['WhatsApp', 'Email', 'Phone', 'Instagram', 'Meeting', 'Upwork', 'Other'] as const;
 
 export const SAVINGS_MILESTONES = [250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000].map((d) => d * 100);
+
+/* Added in version 2.0. New lists only: adding a word to a list above would stop version 1 opening the records. */
+export const TEMPLATE_KINDS = ['Follow-up', 'Upwork proposal'] as const;
+export const LANGUAGES = ['English', 'Arabic'] as const;
+export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
+export const STUDY_KINDS = ['Study task', 'Exam', 'Revision'] as const;
+export const WORKOUT_STATUSES = ['Planned', 'Done'] as const;
+export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;

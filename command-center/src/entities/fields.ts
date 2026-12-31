@@ -1,7 +1,7 @@
 /** What each form asks for. Forms are generated from this, and validated by domain/schema.ts. */
 import * as C from '@/domain/constants';
 import { invoiceView } from '@/domain/finance';
-import { fmtMoney } from '@/domain/money';
+import { fmtExact as fmtMoney } from '@/domain/money';
 import { addMonths, today } from '@/domain/dates';
 import { isMoneyGoal } from '@/domain/goals';
 import type { Data, TableName } from '@/domain/schema';

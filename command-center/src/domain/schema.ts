@@ -47,6 +47,7 @@ export const clientSchema = z.object({
   dateAdded: day, lastContact: day, nextFollowUp: day,
   lifetimeValueCents: optMoney,
   notes: text, archived: z.boolean().default(false),
+  tags: z.array(z.string().trim().min(1).max(40)).max(20).default([]), nextAction: text,
 });
 
 export const communicationSchema = z.object({
@@ -67,6 +68,8 @@ export const dealSchema = z.object({
   source: z.enum(C.SOURCES).default('Unclassified'),
   priority: z.enum(C.PRIORITIES).default('Medium'),
   nextAction: text, followUp: day, notes: text, lossReason: text, projectId: ref,
+  /** When it entered its current stage. Blank on deals from before version 2.0 until they next move. */
+  stageSince: day,
 });
 
 const checkItem = z.object({ id, title: z.string().max(500), done: z.boolean().default(false) });
@@ -91,6 +94,7 @@ export const projectSchema = z.object({
   revisionsAllowed: z.number().int().min(0).max(999).default(0),
   revisions: z.array(z.object({ id, date: day, note: z.string().max(5000) })).default([]),
   previewUrl: url, finalUrl: url, notes: text, archived: z.boolean().default(false),
+  links: z.array(z.object({ id, label: z.string().max(200), url })).max(40).default([]),
 });
 
 export const taskSchema = z.object({
@@ -193,6 +197,7 @@ export const portfolioSchema = z.object({
   upworkProfile: z.enum(C.UPWORK_PROFILE).default('Not recorded'),
   permission: z.enum(C.PERMISSIONS).default('Pending review'),
   featured: z.boolean().default(false),
+  descriptionAr: text,
 });
 
 export const goalSchema = z.object({
@@ -218,12 +223,14 @@ export const savingSchema = z.object({
   note: text,
 });
 
+const planItem = z.object({ id, time: z.string().regex(/^$|^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM').default(''), text: z.string().max(500), done: z.boolean().default(false) });
 export const reviewSchema = z.object({
   ...base, date: day,
   priorityTaskIds: z.array(id).max(3).default([]),
   wins: text, blockers: text, tomorrow: text,
   energy: z.number().int().min(1).max(5).nullable().default(null),
   closed: z.boolean().default(false),
+  plan: z.array(planItem).max(40).default([]), notes: text,
 });
 
 export const activitySchema = z.object({
@@ -242,7 +249,21 @@ export const vehicleSchema = z.object({
   incomeScenarios: z.array(z.object({ id, label: z.string().max(100), incomeCents: money, savePercent: pct })).max(6).default([]),
   maintenanceReserveCents: money, insuranceYearCents: money, fuelMonthCents: money,
   motivation: text,
+  /** Your own steps on the road. Empty means steps are worked out from the target. */
+  milestones: z.array(cents.positive()).max(12).default([]),
 }).prefault({});
+
+export const personalSchema = z.object({
+  enabled: z.boolean().default(false), title: z.string().max(80).default('AHMAD: PROJECT 2027'),
+  deen: z.boolean().default(true), education: z.boolean().default(true), physique: z.boolean().default(true),
+  /** What each weekday is for, Monday first. Blank is unplanned. */
+  week: z.array(z.string().max(80)).length(7).default(['', '', '', '', '', '', '']),
+  /** Things to see on each day's checklist. */
+  daily: z.array(z.object({ id, title: z.string().max(200) })).max(20).default([]),
+}).prefault({});
+
+const catalogItem = z.object({ id, name: z.string().max(120), fromCents: money, scope: z.string().max(4000).default('') });
+const CATALOG = [['landing', 'Landing Page', 100], ['business', 'Business Website', 300], ['premium', 'Premium Website', 600]] as const;
 
 export const settingsSchema = z.object({
   ...base,
@@ -256,6 +277,51 @@ export const settingsSchema = z.object({
   connectsBudgetCents: money,
   lastBackupAt: z.string().default(''),
   vehicle: vehicleSchema,
+  personal: personalSchema,
+  /** Which parts of the Overview are shown, and in what order. */
+  dashboard: z.object({ order: z.array(z.string().max(40)).max(40).default([]), hidden: z.array(z.string().max(40)).max(40).default([]) }).prefault({}),
+  /** Reused by the daily plan in Founder Mode. */
+  planTemplate: z.array(z.object({ id, time: z.string().max(5).default(''), text: z.string().max(500) })).max(40).default([]),
+  timerMinutes: z.number().int().min(1).max(180).default(25),
+  /** Your own figures for the Connects calculator. Blank until you enter them. */
+  connectPriceCents: optMoney, platformFeePercent: pct.nullable().default(null),
+  catalog: z.array(catalogItem).max(30).default(CATALOG.map(([k, name, d]) => ({ id: `cat_${k}`, name, fromCents: d * 100, scope: '' }))),
+});
+
+/* ------------------------------------------------------- added in 2.0 */
+
+/** Text to copy or open in another app. Nothing is ever sent from here. */
+export const templateSchema = z.object({
+  ...base, kind: z.enum(C.TEMPLATE_KINDS).default('Follow-up'), language: z.enum(C.LANGUAGES).default('English'),
+  name: z.string().trim().min(1, 'Name is required').max(120), body: z.string().trim().min(1, 'Write the message').max(20000),
+});
+/** The figures of one month as they stood when it was closed. Never used in any total. */
+export const closingSchema = z.object({
+  ...base, month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Not a month'), closedOn: day,
+  revenueCents: cents.default(0), expensesCents: cents.default(0), profitCents: cents.default(0), outstandingCents: money, conditionalCents: money, notes: text,
+});
+export const planSchema = z.object({ ...base, period: z.enum(['Week', 'Month']), start: day, focus: text, goals: z.array(checkItem).max(30).default([]), review: text });
+
+/* Personal records. Kept in their own sections, so business reports and exports cannot pick them up. */
+const flag = z.boolean().default(false);
+export const daySchema = z.object({
+  ...base, date: day.refine((s) => s !== '', 'Date is required'),
+  prayers: z.object({ fajr: flag, dhuhr: flag, asr: flag, maghrib: flag, isha: flag }).prefault({}),
+  quran: flag, quranNote: text, adhkarMorning: flag, adhkarEvening: flag, reflection: text,
+  /** IDs from settings.personal.daily that were done. */
+  done: z.array(id).max(40).default([]),
+  sleepMinutes: z.number().int().min(0).max(1440).nullable().default(null), weightKg: z.number().min(20).max(400).nullable().default(null),
+  rest: flag, nutrition: text, notes: text,
+});
+export const subjectSchema = z.object({ ...base, name: z.string().trim().min(1, 'Subject name is required').max(120), target: text, notes: text, archived: flag });
+export const studySchema = z.object({
+  ...base, subjectId: ref, kind: z.enum(C.STUDY_KINDS).default('Study task'), title: z.string().trim().min(1, 'Title is required').max(300),
+  date: day, time: z.string().regex(/^$|^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM').default(''), minutes: z.number().int().min(0).max(1440).nullable().default(null), done: flag,
+  score: z.number().min(0).max(100000).nullable().default(null), outOf: z.number().positive().max(100000).nullable().default(null), notes: text,
+});
+export const workoutSchema = z.object({
+  ...base, date: day.refine((s) => s !== '', 'Date is required'), name: z.string().trim().min(1, 'Name is required').max(120), status: z.enum(C.WORKOUT_STATUSES).default('Planned'),
+  exercises: z.array(z.object({ id, name: z.string().max(120), sets: z.array(z.object({ id, reps: z.number().int().min(0).max(1000), weightKg: z.number().min(0).max(1000).default(0) })).max(30).default([]) })).max(40).default([]), notes: text,
 });
 
 export const SCHEMAS = {
@@ -263,7 +329,11 @@ export const SCHEMAS = {
   tasks: taskSchema, events: eventSchema, transactions: transactionSchema, invoices: invoiceSchema,
   documents: documentSchema, upworkJobs: upworkJobSchema, connects: connectsSchema, portfolio: portfolioSchema,
   goals: goalSchema, savings: savingSchema, reviews: reviewSchema, activity: activitySchema, settings: settingsSchema,
+  templates: templateSchema, closings: closingSchema, plans: planSchema, days: daySchema, subjects: subjectSchema, study: studySchema, workouts: workoutSchema,
 } as const;
+
+/** Sections a business export leaves out. */
+export const PERSONAL: readonly TableName[] = ['days', 'subjects', 'study', 'workouts', 'savings', 'reviews', 'plans'];
 
 export type TableName = keyof typeof SCHEMAS;
 export const TABLES = Object.keys(SCHEMAS) as TableName[];
@@ -288,6 +358,13 @@ export type Review = RecordOf<'reviews'>;
 export type Activity = RecordOf<'activity'>;
 export type Settings = RecordOf<'settings'>;
 export type Vehicle = Settings['vehicle'];
+export type Template = RecordOf<'templates'>;
+export type Closing = RecordOf<'closings'>;
+export type Plan = RecordOf<'plans'>;
+export type Day = RecordOf<'days'>;
+export type Subject = RecordOf<'subjects'>;
+export type Study = RecordOf<'study'>;
+export type Workout = RecordOf<'workouts'>;
 
 export function emptyData(): Data {
   return Object.fromEntries(TABLES.map((t) => [t, []])) as unknown as Data;
