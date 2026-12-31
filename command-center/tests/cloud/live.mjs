@@ -28,7 +28,7 @@ if (APP) await check('No private file or secret key is in the deployed app', asy
 await check('New sign-ups are switched off', async () => { const s = await (await fetch(`${URL_}/auth/v1/settings`, { headers: { apikey: KEY } })).json(); assert.equal(s.disable_signup, true); assert.ok(!s.external?.anonymous_users, 'anonymous sign-in is on'); });
 await check('A visitor cannot read, write or call anything', async () => {
   const c = client();
-  for (const t of ['records', 'workspace']) { refused(await c.from(t).select('*'), `reading ${t}`); refused(await c.from(t).insert({}), `writing ${t}`); refused(await c.from(t).delete().neq('revision', -1), `deleting ${t}`); }
+  for (const t of ['records', 'workspace', 'operations']) { refused(await c.from(t).select('*'), `reading ${t}`); refused(await c.from(t).insert({}), `writing ${t}`); refused(await c.from(t).delete().neq('revision', -1), `deleting ${t}`); }
   refused(await c.rpc('sync_pull', { since: 0 }), 'sync_pull'); refused(await push(c, 0, []), 'sync_push');
 });
 if (QA1 && QA2) {
@@ -49,6 +49,14 @@ if (QA1 && QA2) {
     denied(await b.c.from('records').select('*').eq('owner', a.id), 'reading another owner'); denied(await b.c.from('records').update({ data: null }).eq('owner', a.id).select(), 'changing another owner');
     refused(await b.c.from('records').insert({ owner: a.id, section: 'clients', id: 'z', data: { id: 'z' }, revision: 9 }), 'writing as another owner');
     assert.equal((await a.c.rpc('sync_pull', { since: 0 })).data.changes.find((x) => x.data).data.name, 'QA one');
+  });
+  await check('Even the owner, fully signed in, cannot write to a table directly', async () => {
+    refused(await a.c.from('records').update({ data: null }).eq('owner', a.id).select(), 'update'); refused(await a.c.from('records').delete().eq('owner', a.id).select(), 'delete');
+    refused(await a.c.from('records').insert({ owner: a.id, section: 'clients', id: 'z', data: { id: 'z' }, revision: 9 }), 'insert'); refused(await a.c.from('workspace').update({ revision: 99 }).eq('owner', a.id).select(), 'revision change');
+    refused(await a.c.from('operations').select('*'), 'reading operations'); assert.equal((await a.c.rpc('sync_pull', { since: 0 })).data.changes.find((x) => x.data).data.name, 'QA one');
+  });
+  await check('Repeating a save whose answer was lost stores it once', async () => {
+    const go = () => a.c.rpc('sync_push', { expected: a.rev + 1, operation: a.op, version: 2, puts: [rec('q3', 'once')], dels: [], replace_all: false }); a.op = crypto.randomUUID(); const x = await go(), y = await go(); assert.ok(!x.error && !y.error, x.error?.message ?? y.error?.message); assert.equal(x.data, y.data); a.rev++;
   });
   await check('A save based on old records is refused', async () => { const r = await push(a.c, a.rev, [rec('q2', 'late')]); assert.match(r.error?.message ?? '', /revision_conflict/); });
   await check('The test records and authenticators are cleared, so these users can be used again', async () => {

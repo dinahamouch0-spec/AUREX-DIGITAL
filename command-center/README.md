@@ -1,7 +1,8 @@
 # AUREX Command Center
 
 A private business workspace for AUREX DIGITAL: clients, sales, projects, tasks, calendar, finance, invoices,
-proposals and agreements, Upwork, portfolio, analytics, goals, vehicle savings and a daily Founder Mode.
+proposals and agreements, Upwork, portfolio, analytics, goals, vehicle savings, a daily Founder Mode and a separate
+personal space.
 
 It runs in one of two ways: **local**, where records stay in one browser, or **signed in**, where they sync through your
 own Supabase project behind a password and an authenticator code. There is no analytics or tracking.
@@ -90,7 +91,8 @@ docs/           Data model and architecture
 private/        Your own files, ignored by git
 ```
 
-More detail: [data model](docs/DATA-MODEL.md), [architecture](docs/ARCHITECTURE.md).
+More detail: [data model](docs/DATA-MODEL.md), [architecture](docs/ARCHITECTURE.md),
+[upgrading, going back and recovery](docs/OPERATIONS.md).
 
 ## How the money works
 
@@ -101,52 +103,38 @@ More detail: [data model](docs/DATA-MODEL.md), [architecture](docs/ARCHITECTURE.
 - The Connects budget is a plan. Only a recorded purchase is an expense.
 - Pipeline probabilities are planning assumptions, not measured results.
 
-## Tested feature checklist
+## What is tested
 
-Tested in Chromium against the production build, with temporary data in throwaway browser profiles.
+Everything runs in Chromium, in throwaway profiles, with invented records.
 
-- [x] Create a client, deal and linked project; invalid input is refused
-- [x] Move a deal by dragging and by menu; no stage creates revenue
-- [x] $50 invoice, $25 deposit: revenue rises by $25 and the balance is $25; overpayment is refused
-- [x] Remaining $25: revenue is $50. After a $10 expense, profit is $40 and savings are unchanged
-- [x] A $20 savings contribution raises savings by $20 and leaves revenue unchanged
-- [x] Records survive a refresh
-- [x] Backup export, erase and restore; a foreign file is refused
-- [x] Deleting asks first, protects financial history and recalculates
-- [x] Client CSV import and export, including duplicates and invalid rows
-- [x] Image upload, including a broken file
-- [x] Recurring tasks, Founder Mode review, goals, vehicle target and income scenario
-- [x] Connects purchase recorded once, as one expense; job score
-- [x] Agreement from a template; invoice and agreement PDF
-- [x] Command palette, search and all eight Quick Create actions
-- [x] Portfolio: Upwork status, client relationship and permission are recorded separately
-- [x] Older backups are upgraded on loading
-- [x] The standalone file passes the same end-to-end run, opened from disk
-- [x] Service worker installs and the app opens offline with its data
-- [x] Every main page on desktop, light mode, tablet, iPhone 13 and iPhone SE sizes: no cut-off content, broken
-      values or console errors
-- [x] 42 unit tests, including the database access rules run in a real Postgres engine
-- [x] Signed-in version, on a stand-in service: sign-in, second factor, two-device sync, conflicts, lost connections,
-      offline reading and sign-out; plus the whole list above while signed in
+- `npm test`: money, finance, planning, personal and backup rules; combining edits; and the database access rules in a
+  real Postgres engine
+- `npm run test:e2e`: the money workflow from client to profit, every feature, and every page at 320, 375, 390, 393 and
+  430 pixels, on tablet and desktop, in light and dark, and with hundreds of long-named records. It fails on cut-off or
+  spilling text, small touch targets, broken values and console errors
+- `npm run test:cloud`: sign-in, second factor, two devices, conflicts, locking, online-only devices and sign-out
+- `node tests/e2e/upgrade.mjs <version 1 build> dist`: updating from version 1, and opening a new backup in version 1
+- `tests/cloud/live.mjs` and `live-app.mjs`: the deployed app and real database, with throwaway users
 
-Not tested:
-
-- [ ] A physical iPhone, Safari or Firefox (phone sizes were emulated in Chromium)
-- [ ] A live deployment, or the real Supabase service
-- [ ] Screen readers
+Not tested: a physical iPhone, Safari, Firefox and screen readers.
 
 ## Known limitations
 
 - **The local version has no sync.** A phone and a computer hold separate records. Move them with a backup; a restore
   replaces rather than merges.
-- **Records are not encrypted by the app**, and backups are plain text.
+- **Records are not encrypted by the app**, on the device or in backups. See
+  [why](docs/OPERATIONS.md#what-is-and-is-not-encrypted). A device can be set to keep no copy.
+- **Locking is not biometric.** It hides the records and asks for the account password. It adds to the device passcode
+  and does not replace it.
+- **No vibration on iPhone.** Safari does not offer it to web apps, so the app does not pretend to.
+- **The focus timer cannot alert you while the app is closed.** The time stays right when you return.
 - **iPhone storage:** Safari may remove data from sites unused for some time. Install the app to the Home Screen and
   keep backups.
 - **Reminders appear only inside the app.** There are no push notifications or emails.
 - **Upwork is entered by hand.** The app never connects to Upwork, applies or sends messages.
 - **Agreements are documents to sign, not electronic signatures**, and the template is not legal advice.
 - **Arabic text in PDFs** goes through the browser's print window: choose Save as PDF. The interface is in English.
-- **US dollars only.** Convert other currencies before recording them.
+- **One currency at a time.** The setting changes the sign and never converts amounts.
 - **Lost deals** do not remember the stage they reached, so the funnel cannot show where they dropped out.
 - **Portfolio links** are recorded as published on Upwork. Client relationship, website status and permission start as
   Pending review: confirm each one yourself.

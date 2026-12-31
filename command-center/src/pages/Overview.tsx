@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, CalendarClock, Eye, EyeOff, Focus, FolderKanban, Ka
 import { isCloud } from '@/cloud/config';
 import { useCloud } from '@/cloud/state';
 import { useApp, useData, useSettings } from '@/data/store';
-import { patch } from '@/data/actions';
+import { edit } from '@/data/actions';
 import { Badge, Button, Card, Columns, Empty, IconButton, LinkButton, Modal, Money, Progress, Row, Tabs, cx } from '@/ui/kit';
 import { Bars, ChartCard, MoneyBars, ProfitBars, topSlices } from '@/ui/charts';
 import { chartBounds, daily, monthly, presetRange, previousRange, projectMoney, revenueByClient, revenueByService, totals, upcomingPayments } from '@/domain/finance';
@@ -150,13 +150,13 @@ function PartView({ id, d, now, period }: { id: Part; d: Data; now: string; peri
 /** Order and visibility, saved with the workspace so every device shows the same page. */
 function Customize({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useSettings(), order = arrange(s.dashboard.order), hidden = s.dashboard.hidden;
-  const write = (v: Partial<typeof s.dashboard>) => act(() => patch('settings', s, { dashboard: { ...s.dashboard, ...v } }));
-  const move = (i: number, by: number) => { const x = [...order]; [x[i], x[i + by]] = [x[i + by], x[i]]; void write({ order: x }); };
+  const write = (f: (now: typeof s.dashboard) => Partial<typeof s.dashboard>) => act(() => edit('settings', s.id, {}, (now) => ({ dashboard: { ...now.dashboard, ...f(now.dashboard) } })));
+  const move = (i: number, by: number) => { const x = [...order]; [x[i], x[i + by]] = [x[i + by], x[i]]; void write(() => ({ order: x })); };
   return (
-    <Modal open={open} onClose={onClose} title="Customize the Overview" sub="The money summary always stays at the top" footer={<><Button onClick={() => write({ order: [], hidden: [] })}>Reset</Button><Button variant="primary" onClick={onClose}>Done</Button></>}>
+    <Modal open={open} onClose={onClose} title="Customize the Overview" sub="The money summary always stays at the top" footer={<><Button onClick={() => write(() => ({ order: [], hidden: [] }))}>Reset</Button><Button variant="primary" onClick={onClose}>Done</Button></>}>
       <ul className="-mx-2">{order.map((id, i) => (
         <li key={id} className="flex items-center gap-1 border-t px-2 first:border-t-0">
-          <label className="flex min-h-12 min-w-0 flex-1 items-center gap-3"><input type="checkbox" className="size-5 accent-(--gold)" checked={!hidden.includes(id)} onChange={(e) => write({ hidden: e.target.checked ? hidden.filter((x) => x !== id) : [...hidden, id] })} /><span className={hidden.includes(id) ? 'text-mute' : ''}>{NAMES[id]}</span></label>
+          <label className="flex min-h-12 min-w-0 flex-1 items-center gap-3"><input type="checkbox" className="size-5 accent-(--gold)" checked={!hidden.includes(id)} onChange={(e) => { const on = e.target.checked; void write((now) => ({ hidden: on ? now.hidden.filter((x) => x !== id) : [...now.hidden.filter((x) => x !== id), id] })); }} /><span className={hidden.includes(id) ? 'text-mute' : ''}>{NAMES[id]}</span></label>
           <IconButton label={`Move ${NAMES[id]} up`} icon={ArrowUp} disabled={i === 0} onClick={() => move(i, -1)} /><IconButton label={`Move ${NAMES[id]} down`} icon={ArrowDown} disabled={i === order.length - 1} onClick={() => move(i, 1)} />
         </li>))}</ul>
     </Modal>

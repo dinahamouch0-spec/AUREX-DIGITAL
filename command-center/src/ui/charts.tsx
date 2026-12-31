@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { BarChart3, Table2 } from 'lucide-react';
 import { Card, Empty, IconButton } from './kit';
-import { fmtCompact, fmtMoney } from '@/domain/money';
+import { fmtCompact, fmtMoney, isMasked } from '@/domain/money';
 import { fmtDay, fmtDayShort, fmtMonth, fmtMonthShort } from '@/domain/dates';
 
 /** Every chart offers its numbers as a table, and an honest empty state. */
@@ -32,7 +32,7 @@ export function MoneyBars({ rows, both, height = 230, days }: { rows: Month[]; b
         <BarChart data={rows} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barGap={2} accessibilityLayer>
           <CartesianGrid vertical={false} stroke="var(--line)" />
           <XAxis dataKey="month" tickFormatter={days ? fmtDayShort : fmtMonthShort} {...axis} minTickGap={14} />
-          <YAxis tickFormatter={fmtCompact} width={52} {...axis} />
+          <YAxis tickFormatter={(v: number) => (isMasked() ? '' : fmtCompact(v))} width={52} {...axis} />
           <Tooltip cursor={{ fill: 'var(--raise)' }} content={(p) => <Tip {...p} names={names} title={days ? fmtDay : fmtMonth} />} />
           <ReferenceLine y={0} stroke="var(--line-2)" />
           <Bar dataKey="revenue" fill="var(--c1)" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
@@ -49,7 +49,7 @@ export function ProfitBars({ rows, height = 200 }: { rows: Month[]; height?: num
       <BarChart data={rows} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} accessibilityLayer>
         <CartesianGrid vertical={false} stroke="var(--line)" />
         <XAxis dataKey="month" tickFormatter={fmtMonthShort} {...axis} minTickGap={14} />
-        <YAxis tickFormatter={fmtCompact} width={52} {...axis} />
+        <YAxis tickFormatter={(v: number) => (isMasked() ? '' : fmtCompact(v))} width={52} {...axis} />
         <Tooltip cursor={{ fill: 'var(--raise)' }} content={(p) => <Tip {...p} names={{ profit: 'Net profit' }} title={fmtMonth} />} />
         <ReferenceLine y={0} stroke="var(--line-2)" />
         <Bar dataKey="profit" radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} fill="var(--c1)" />
@@ -63,7 +63,7 @@ export function BalanceArea({ rows, name, height = 230 }: { rows: { date: string
       <AreaChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} accessibilityLayer>
         <CartesianGrid vertical={false} stroke="var(--line)" />
         <XAxis dataKey="date" tickFormatter={(d) => fmtDay(d).slice(0, -5)} {...axis} minTickGap={28} />
-        <YAxis tickFormatter={fmtCompact} width={52} {...axis} />
+        <YAxis tickFormatter={(v: number) => (isMasked() ? '' : fmtCompact(v))} width={52} {...axis} />
         <Tooltip cursor={{ stroke: 'var(--line-2)' }} content={(p) => <Tip {...p} names={{ balance: name }} title={fmtDay} />} />
         <Area dataKey="balance" type="stepAfter" stroke="var(--c1)" strokeWidth={2} fill="var(--c1)" fillOpacity={0.12} isAnimationActive={false} dot={{ r: 4, fill: 'var(--c1)', stroke: 'var(--card)', strokeWidth: 2 }} />
       </AreaChart>

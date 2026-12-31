@@ -1,5 +1,4 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-// @ts-expect-error plain JavaScript helper
 import { createDatabase } from '../cloud/database.mjs';
 
 const A = '00000000-0000-4000-8000-00000000000a', B = '00000000-0000-4000-8000-00000000000b';

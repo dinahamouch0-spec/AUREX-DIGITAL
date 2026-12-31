@@ -147,7 +147,7 @@ function Workflow({ p }: { p: Project }) {
 function ProgressSlider({ value, onSet }: { value: number; onSet: (n: number) => void }) {
   const [v, setV] = useState(value);
   const done = () => { if (v !== value) onSet(v); };
-  return <input id="progress" type="range" min={0} max={100} step={5} value={v} onChange={(e) => setV(+e.target.value)} onPointerUp={done} onKeyUp={done} onBlur={done} className="h-6 w-full accent-(--gold)" aria-valuetext={`${v}%`} />;
+  return <input id="progress" type="range" min={0} max={100} step={5} value={v} onChange={(e) => setV(+e.target.value)} onPointerUp={done} onKeyUp={done} onBlur={done} className="h-6 w-full accent-(--gold) max-md:h-11" aria-valuetext={`${v}%`} />;
 }
 function AddLine({ noun, dated, money, onAdd }: { noun: string; dated?: boolean; money?: boolean; onAdd: (title: string, date: string, cents: number) => void }): ReactNode {
   const [t, setT] = useState(''), [date, setDate] = useState(''), [amt, setAmt] = useState(''), [bad, setBad] = useState(false);

@@ -31,7 +31,15 @@ Fixed lists, such as deal stages, are in `src/domain/constants.ts`. The current 
 | `savings` | Personal or family contribution, opening balance, withdrawal | |
 | `reviews` | Founder Mode day: up to three priorities, wins, blockers, tomorrow | tasks |
 | `activity` | What changed and when | client, project |
+| `templates` | Reusable messages and proposals | |
+| `closings` | A month's figures as they stood when it was closed, with a note | |
+| `plans` | Weekly and monthly aims, for work or for me | |
+| `days` | Personal: prayers, checklist, sleep, weight, notes for one date | |
+| `subjects`, `study` | Personal: subjects, study sessions, exams and scores | study to subject |
+| `workouts` | Personal: exercises and sets | |
 | `settings` | One record: company details, invoice prefix, Connects budget, vehicle target and scenarios | |
+
+Personal sections (`days`, `subjects`, `study`, `workouts`), savings, plans and reviews are never in a business export.
 
 The browser database also has `kv` (the schema version) and `snapshots` (the last five safety copies).
 

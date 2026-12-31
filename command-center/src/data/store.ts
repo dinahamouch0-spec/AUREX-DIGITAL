@@ -13,7 +13,7 @@ import { merge, same } from './merge';
 let repo: Repository = new DexieRepository();
 /** Rises whenever the workspace is switched or closed, so work started before that can never show its result. */
 let era = 0;
-export const setRepository = (r: Repository) => { era++; repo = r; past.clear(); gone.clear(); };
+export const setRepository = (r: Repository) => { era++; repo = r; past.clear(); gone.clear(); own.clear(); };
 export const getRepository = () => repo;
 
 type Status = 'loading' | 'setup' | 'ready' | 'error';
@@ -35,6 +35,13 @@ const rows = (d: Data, t: TableName) => d[t] as unknown as Rec[];
  */
 const past = new Map<string, Rec>(), gone = new Map<string, Rec>();
 const KEEP_PAST = 600;
+/** For each version this tab saved, the version it replaced. Quick taps on a slow connection are one person's work, not a disagreement. */
+const own = new Map<string, string>();
+function onlyMine(key: string, from: string, to: string) {
+  let at: string | undefined = to;
+  while (at && at !== from) at = own.get(`${key}@${at}`);
+  return at === from;
+}
 function remember(before: Data, after: Data) {
   for (const t of TABLES) {
     if (before[t] === after[t]) continue;
@@ -99,7 +106,7 @@ export async function startWorkspace(data: Data = publicSeed()) {
   const mine = era;
   await alone(() => repo.replaceAll(data, SCHEMA_VERSION));
   if (mine !== era) return;
-  past.clear(); gone.clear();
+  past.clear(); gone.clear(); own.clear();
   show(data);
   channel?.postMessage('changed');
   // Ask the browser not to evict this data under storage pressure. It may decline.
@@ -185,6 +192,8 @@ function invert(data: Data, c: Changes, version: string): Changes {
 }
 
 let queue: Promise<unknown> = Promise.resolve();
+/** Browsers that support it ask before closing while a save is still on its way. iPhones do not. */
+if (typeof window !== 'undefined') window.addEventListener('beforeunload', (e) => { if (useApp.getState().saving) e.preventDefault(); });
 
 export interface LogEntry { action: string; entity: string; entityId?: string; message: string; clientId?: string; projectId?: string }
 
@@ -215,8 +224,9 @@ async function settle(c: Changes, d: Data, agreed: Set<string>, seen?: Seen): Pr
       } else if (current.updatedAt === r.updatedAt) put[t].push(r);
       else {
         const m = base ? merge(base, r, current) : { record: alike(t, r, current) ? current : r, clashes: alike(t, r, current) ? [] : ['record'] };
-        if (m.clashes.length) await ask({ kind: 'edited', table: t, name: nameOf(current), fields: m.clashes }, `${key}@${current.updatedAt}`);
-        else if (base) combined.push(nameOf(current));
+        const mine = !c.restore && onlyMine(key, r.updatedAt, current.updatedAt);
+        if (m.clashes.length && !mine) await ask({ kind: 'edited', table: t, name: nameOf(current), fields: m.clashes }, `${key}@${current.updatedAt}`);
+        else if (base && !mine) combined.push(nameOf(current));
         put[t].push(m.record);
       }
     }
@@ -280,6 +290,8 @@ export function commit(build: Changes | ((d: Data) => Changes), log?: LogEntry, 
         current();
         const after = applyTo(before, c);
         remember(before, after);
+        for (const t of Object.keys(c.put!) as TableName[]) for (const r of c.put![t] as unknown as Rec[]) { const old = rows(before, t).find((x) => x.id === r.id); if (old) own.set(`${t}/${r.id}@${now}`, old.updatedAt); }
+        for (const k of own.keys()) { if (own.size <= KEEP_PAST) break; own.delete(k); }
         show(after);
         useApp.setState({ saveError: '' });
         channel?.postMessage('changed');

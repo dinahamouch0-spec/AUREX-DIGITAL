@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { startCloud } from './server.mjs';
 import { totp } from './totp.mjs';
+import { safety } from './safety.mjs';
 
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 const API = 'http://localhost:4191', APP = 'http://localhost:4192/';
@@ -73,7 +74,7 @@ try {
   await b.page.reload(); await b.page.getByRole('navigation', { name: 'Mobile' }).waitFor();
   pass('A second device needs the password and a code, then shows the same records and stays signed in');
 
-  const add = async (d, kind, fill, button) => { await d.go('/'); await d.page.getByRole('button', { name: kind, exact: true }).filter({ visible: true }).first().click(); await fill(d.dialog()); if (button) await d.dialog().getByRole('button', { name: button, exact: true }).click(); };
+  const add = async (d, kind, fill, button) => { await d.go('/clients'); await d.page.getByRole('button', { name: kind, exact: true }).filter({ visible: true }).first().click(); await fill(d.dialog()); if (button) await d.dialog().getByRole('button', { name: button, exact: true }).click(); };
   await add(a, 'Add client', (x) => x.getByLabel('Business name').fill('QA Client'), 'Add client'); await a.page.getByRole('dialog').waitFor({ state: 'detached' });
   await b.go('/clients'); await b.look(); await b.page.getByText('QA Client').filter({ visible: true }).first().waitFor();
   pass('A client added on the computer appears on the phone');
@@ -120,10 +121,11 @@ try {
   pass('Sign out everywhere ends both devices and removes the records from each browser');
 
   await a.password(); await a.code(totp(secret)); await a.page.getByRole('navigation', { name: 'Main' }).waitFor(); await a.go('/clients'); await a.page.getByText('QA Dropped').first().waitFor(); pass('Signing in again brings everything back');
+  const later = await safety({ device, cloud, pass, rows, totp, secret, devices }); await a.look();
   await cloud.db.query('update public.workspace set revision = revision + 1'); await cloud.db.query('update public.records set data = null, revision = (select revision from public.workspace w where w.owner = records.owner)');
   await a.page.reload(); await a.page.getByRole('button', { name: 'Start a new workspace' }).click(); await a.page.getByRole('navigation', { name: 'Main' }).waitFor(); await a.page.reload(); await a.page.getByRole('navigation', { name: 'Main' }).waitFor(); pass('An emptied workspace starts again from the setup screen');
   assert.deepEqual([...hosts].sort(), [API, APP.slice(0, -1)]); pass('The app contacts only its own address and the database');
-  assert.deepEqual([...a.errors, ...b.errors], []); pass('No page errors or blocked content');
+  assert.deepEqual([...a.errors, ...b.errors, ...later], []); pass('No page errors or blocked content');
 } catch (e) { console.error(`  FAIL  after ${n} checks: ${e.stack}`); if (process.env.SHOT) await Promise.all(browser.contexts().map((c, i) => c.pages()[0].screenshot({ path: `${process.env.SHOT}${i}.png` }))); process.exitCode = 1; }
 await browser.close(); await cloud.stop(); rmSync(dir, { recursive: true });
 console.log(`\n${n} passed${process.exitCode ? ', 1 failed' : ''}`);

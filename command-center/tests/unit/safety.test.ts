@@ -1,9 +1,7 @@
 /** Two devices, sign-out, retries, backups and upgrades. Everything here is invented and lives in memory. */
 import Dexie from 'dexie';
 import { beforeEach, describe, expect, it } from 'vitest';
-// @ts-expect-error plain JavaScript helper
 import { createDatabase } from '../cloud/database.mjs';
-// @ts-expect-error plain JavaScript helper
 import { demo } from '../e2e/demo.mjs';
 import { CloudRepository, diskName } from '@/cloud/repository';
 import { DexieRepository } from '@/data/repository';
@@ -55,6 +53,12 @@ describe('two edits of one record', () => {
     expect(merge(base, { ...base, name: 'B' }, { ...base, name: 'C' }).clashes).toEqual(['name']);
     expect(merge(base, { ...base, list: [base.list[0]] }, { ...base, list: [base.list[0], { id: '2', done: true }] }).clashes).toEqual(['list']);
     expect(merge(base, { ...base, list: [base.list[0]] }, { ...base, notes: 'n' })).toMatchObject({ clashes: [], record: { notes: 'n', list: [{ id: '1' }] } });
+  });
+  it('never asks about quick changes made on this same device, but still asks when another device is involved', async () => {
+    const c = await client(); await Promise.all([patch('clients', c, { notes: 'one' }), patch('clients', c, { notes: 'two' })]);
+    expect(asked).toEqual([]); expect(merged).toEqual([]); expect((await stored('clients'))[0].notes).toBe('two');
+    const now = getData().clients[0]; await patch('clients', now, { notes: 'three' }); await other({ put: { clients: [{ ...getData().clients[0], notes: 'elsewhere' }] } });
+    await expect(patch('clients', now, { notes: 'four' })).rejects.toThrow(); expect(asked.map((x) => x.kind)).toEqual(['edited']); expect((await stored('clients'))[0].notes).toBe('elsewhere');
   });
   it('keeps both devices’ work without asking when they changed different fields', async () => {
     const c = await client(); await other({ put: { clients: [{ ...c, phone: '123' }] } });

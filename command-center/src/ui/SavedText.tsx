@@ -12,7 +12,8 @@ export function SavedText({ value, onSave, label, rows = 3, placeholder, hideLab
     if (n.v === n.stored) return;
     const text = n.v; setState((await n.save(text)) === false ? 'failed' : 'saved');
   };
-  useEffect(() => () => { void store(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // A phone can close an app in the background without warning, so save the moment it leaves the screen.
+  useEffect(() => { const away = () => { if (document.hidden) void store(); }; document.addEventListener('visibilitychange', away); return () => { document.removeEventListener('visibilitychange', away); void store(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <label className={cx('block text-[13px] font-medium', className)}><span className={cx('flex justify-between gap-2', hideLabel && state === '' && 'sr-only')}><span className={hideLabel ? 'sr-only' : ''}>{label}</span><span className="ml-auto font-normal text-mute" aria-live="polite">{state === 'saved' ? 'Saved' : state === 'failed' ? 'Not saved' : ''}</span></span>
     <textarea dir="auto" rows={rows} className="input mt-1 font-normal" placeholder={placeholder} value={v} onChange={(e) => { now.current.v = e.target.value; setV(e.target.value); setState('typing'); clearTimeout(timer.current); timer.current = window.setTimeout(store, 1200); }} onBlur={store} /></label>;
 }

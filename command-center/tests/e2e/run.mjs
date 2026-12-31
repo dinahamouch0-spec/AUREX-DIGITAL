@@ -37,6 +37,10 @@ async function open(browser, opts = {}, data) {
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
+  // A reload waits for saves on their way, as a person would; losing the connection mid-save is tested in tests/cloud.
+  let saving = 0; const isSave = (r) => /rpc\/sync_push/.test(r.url());
+  page.on('request', (r) => { if (isSave(r)) saving++; }); for (const e of ['requestfinished', 'requestfailed']) page.on(e, (r) => { if (isSave(r)) saving--; });
+  const reload = page.reload.bind(page); page.reload = async (o) => { if (CLOUD) do { await page.waitForTimeout(150); } while (saving); return reload(o); };
   await page.goto(URL_);
   if (CLOUD) {
     const { totp } = await import('../cloud/totp.mjs');
@@ -231,11 +235,12 @@ async function files(browser) {
   assert.deepEqual(errors, []); await ctx.close();
 }
 
-async function tour(browser, name, opts, theme) {
-  const { ctx, page, errors, go } = await open(browser, opts);
+// A day in a month grid is narrower than a thumb at 320px: seven must share the row. Everything else is at least 44px both ways.
+async function tour(browser, name, opts, theme, { data, views, targets } = {}) {
+  const { ctx, page, errors, go } = await open(browser, opts, data);
   if (theme === 'light') { await page.evaluate(() => localStorage.setItem('aurex.prefs', '{"theme":"light"}')); await page.reload(); }
   const bad = [];
-  for (const p of [...PAGES, '/invoices/new', '/documents/new?kind=Proposal']) {
+  for (const p of [...PAGES, '/invoices/new', '/documents/new?kind=Proposal', ...(views ? VIEWS : []), ...(data ? ['/clients/cli_1', '/projects/pro_1', '/invoices/inv_1'] : [])]) {
     await go(p); await page.waitForTimeout(150);
     // The page clips sideways overflow, so look for content past the edge that no scroll area contains.
     const cut = await page.evaluate(() => {
@@ -243,6 +248,12 @@ async function tour(browser, name, opts, theme) {
       return [...document.querySelectorAll('main *, header *')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1 && !scrolls(e); })?.outerHTML.slice(0, 120);
     });
     if (cut) bad.push(`${p} is cut off: ${cut}`);
+    const spill = await page.evaluate(() => [...document.querySelectorAll('main button, nav a, nav button')].filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX === 'visible').map((e) => (e.getAttribute('aria-label') || e.textContent).slice(0, 40)).slice(0, 3));
+    if (spill.length) bad.push(`${p} has text spilling out of: ${spill.join('; ')}`);
+    if (targets) {
+      const small = await page.evaluate(() => [...document.querySelectorAll('main button, main select, main input, header button, nav button, nav a')].filter((e) => { const r = (e.closest('label') ?? e).getBoundingClientRect(); return r.width && getComputedStyle(e).visibility !== 'hidden' && (r.height < 43.5 || r.width < 43.5) && !e.closest('.paper, td') && !/ items?$/.test(e.getAttribute('aria-label') ?? '') && getComputedStyle(e, '::after').position !== 'absolute'; }).map((e) => `${e.tagName} "${(e.getAttribute('aria-label') || e.textContent).slice(0, 40)}" ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`).slice(0, 4));
+      if (small.length) bad.push(`${p} has small targets: ${small.join('; ')}`);
+    }
     if (/\bNaN\b|Infinity|undefined|\[object/.test(await page.locator('main').innerText())) bad.push(`${p} shows a broken value`);
     if (process.env.SHOTS) { await page.waitForTimeout(250); await page.screenshot({ path: `${OUT}/${name}-${p.replace(/\W+/g, '-').replace(/^-|-$/g, '') || 'overview'}.png`, fullPage: true }); }
   }
@@ -259,6 +270,7 @@ if (CLOUD) {
 }
 const browser = await (async () => { for (let i = 0; !FILE; i++) { try { await fetch(URL_); break; } catch (e) { if (serverExited || i > 60) throw new Error('The preview server did not start. See the message above; another preview of this project may be running.', { cause: e }); await new Promise((r) => setTimeout(r, 200)); } } return chromium.launch(); })();
 const only = process.env.ONLY?.split(','), all = { workflow: () => workflow(browser), modules: () => modules(browser), files: () => files(browser), portfolio: () => portfolio(browser), desktop: () => tour(browser, 'desktop', {}), light: () => tour(browser, 'light', {}, 'light'), iphone: () => tour(browser, 'iphone', devices['iPhone 13']), small: () => tour(browser, 'iphone-se', { ...devices['iPhone SE'] }), tablet: () => tour(browser, 'tablet', { viewport: { width: 820, height: 1180 } }) };
+Object.assign(all, (await import('./v2.mjs')).jobs({ browser, open, pass, devices, tour, cents }));
 const jobs = Object.fromEntries(Object.entries(all).filter(([k]) => !only || only.includes(k)));
 const run = await Promise.allSettled(Object.values(jobs).map((f) => f()));
 run.forEach((r, i) => { if (r.status === 'rejected') { results.push([false, Object.keys(jobs)[i]]); console.error(`  FAIL  ${Object.keys(jobs)[i]}: ${r.reason.stack}`); } });

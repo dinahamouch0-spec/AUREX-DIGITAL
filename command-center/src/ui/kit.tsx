@@ -145,7 +145,7 @@ export function Tabs<T extends string>({ value, onChange, options, label }: { va
     <div ref={box} role="group" aria-label={label} className="relative flex w-fit max-w-full overflow-x-auto rounded-xl border bg-panel p-1 [scrollbar-width:none]">
       {options.map((o) => (
         <button key={o.id} type="button" aria-pressed={o.id === value} onClick={() => onChange(o.id)}
-          className={cx('flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 max-md:px-2 text-[13.5px] font-medium transition max-md:min-h-10', o.id === value ? 'bg-raise text-text shadow-[inset_0_0_0_1px_var(--line-2)]' : 'text-mute hover:text-text')}>
+          className={cx('flex min-h-8 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 max-md:px-2 text-[13.5px] font-medium transition max-md:min-h-11', o.id === value ? 'bg-raise text-text shadow-[inset_0_0_0_1px_var(--line-2)]' : 'text-mute hover:text-text')}>
           {o.icon && <o.icon size={15} className="max-md:hidden" aria-hidden />}{o.label}
         </button>
       ))}
@@ -253,6 +253,6 @@ export function Columns({ children, max = 3 }: { children: ReactNode; max?: 2 | 
 }
 
 export const Switch = ({ label, hint, on, onChange, disabled }: { label: string; hint?: string; on: boolean; onChange: (on: boolean) => void; disabled?: boolean }) => (
-  <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-2.5"><span className="min-w-0">{label}{hint && <span className="block text-[13px] text-mute">{hint}</span>}</span>
-    <input type="checkbox" role="switch" className="peer sr-only" checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} /><span aria-hidden className="relative h-7 w-12 shrink-0 rounded-full bg-line-2 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-gold peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold peer-disabled:opacity-50" /></label>
+  <label className="relative flex min-h-12 cursor-pointer items-center justify-between gap-4 py-2.5"><span className="min-w-0">{label}{hint && <span className="block text-[13px] text-mute">{hint}</span>}</span>
+    <input type="checkbox" role="switch" className="peer absolute inset-0 size-full cursor-pointer opacity-0" checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} /><span aria-hidden className="relative h-7 w-12 shrink-0 rounded-full bg-line-2 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-gold peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold peer-disabled:opacity-50" /></label>
 );

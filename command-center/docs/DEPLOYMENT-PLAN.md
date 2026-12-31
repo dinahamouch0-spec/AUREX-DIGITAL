@@ -1,8 +1,7 @@
 # Private deployment and sync: plan
 
-Status: **deployed at https://aurex-command-center.pages.dev, with an empty database**. The access checks
-(`tests/cloud/live.mjs`) and the two-device checks (`tests/cloud/live-app.mjs`) pass on the live app with throwaway
-users and invented records. Still to do: the owner's own account, importing the real file, and a physical iPhone.
+Status: **deployed at https://aurex-command-center.pages.dev and in use.** The live checks need throwaway users, never
+the owner's account. Updating, going back and recovery are in [OPERATIONS.md](OPERATIONS.md).
 
 ## Publishing an update
 
@@ -33,7 +32,9 @@ row per owner holds a revision number. The existing schema still checks every re
 
 - Row Level Security on both tables, forced, with policies for the owner's ID **and** a completed second factor.
 - No access at all for visitors who are not signed in.
-- All writes go through one database function that runs with the caller's own rights. It saves every change or none.
+- All writes go through one database function, `sync_push`. Signed-in users can read their own rows and cannot write to
+  any table directly, so the revision check cannot be skipped. It saves every change or none.
+- A small `operations` table remembers recent saves, so repeating one whose answer was lost stores it once.
 - Images stay inside the records, under the same rules. Each device downloads only what changed.
 - The browser receives only the project URL and the publishable key, which are designed to be public. The secret
   (service-role) key is never used by the app, requested, or stored.
@@ -42,7 +43,8 @@ row per owner holds a revision number. The existing schema still checks every re
 
 - **Two devices at once:** each save states the revision it was based on. If another device saved first, the app loads
   the newer records, repeats the checks and tries again. An invoice cannot be overpaid from two devices. If both
-  edited the same record, the app asks which version to keep.
+  edited the same record, different fields are combined and the app asks only about the same field. A deletion covers
+  only the version that was on screen, so newer work is never removed without asking.
 - **Offline:** the last loaded records stay readable. Saving waits for a connection. The app says so, and never shows
   something as saved when it was not.
 - **Sign out** removes the records from that device. **Sign out everywhere** ends other sessions too; a device that is

@@ -102,7 +102,7 @@ function Editor({ stored }: { stored?: Invoice }) {
               <div key={i.id} className="grid grid-cols-[64px_1fr_40px] gap-2 border-b pb-3">
                 <input className="input col-span-3" aria-label={`Item ${n + 1} description`} placeholder="Service" value={i.description} onChange={(e) => item(i.id, { description: e.target.value })} dir="auto" />
                 <input className="input num" inputMode="decimal" aria-label={`Item ${n + 1} quantity`} value={i.quantity} onChange={(e) => item(i.id, { quantity: e.target.value })} />
-                <div className="flex items-center gap-3"><input className="input num" inputMode="decimal" aria-label={`Item ${n + 1} unit price`} placeholder="Unit price" value={i.price} onChange={(e) => item(i.id, { price: e.target.value })} /><span className="num w-24 shrink-0 text-right">{fmtMoney(lineTotal(num(i.quantity) ?? 0, parseMoney(i.price) ?? 0))}</span></div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><input className="input num min-w-20 !flex-1 !basis-20" inputMode="decimal" aria-label={`Item ${n + 1} unit price`} placeholder="Unit price" value={i.price} onChange={(e) => item(i.id, { price: e.target.value })} /><span className="num min-w-20 flex-1 text-right">{fmtMoney(lineTotal(num(i.quantity) ?? 0, parseMoney(i.price) ?? 0))}</span></div>
                 <IconButton label={`Remove item ${n + 1}`} icon={Trash2} onClick={() => set({ items: x.items.filter((y) => y.id !== i.id) })} />
               </div>))}</div>
             {errors.items && <p role="alert" className="mt-2 text-[13px] text-bad">{errors.items}</p>}

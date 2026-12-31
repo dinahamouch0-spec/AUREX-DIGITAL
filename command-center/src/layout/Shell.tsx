@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { Dialog as D, Popover as P } from 'radix-ui';
-import { Bell, Check, Eye, EyeOff, LayoutGrid, Lock, Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Sun, X } from 'lucide-react';
+import { Bell, Check, Eye, EyeOff, LayoutGrid, Lock, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Sun, X } from 'lucide-react';
 import { isCloud } from '@/cloud/config';
 import { useCloud } from '@/cloud/state';
 import { useRegisterSW } from 'virtual:pwa-register/react';
@@ -104,7 +104,7 @@ function Header({ title }: { title: string }) {
         <Menu label={s.founder ? `${s.founder}, ${s.company}` : s.company} items={[
           { label: theme === 'dark' ? 'Use light mode' : 'Use dark mode', icon: theme === 'dark' ? Sun : Moon, onSelect: () => setPrefs({ theme: theme === 'dark' ? 'light' : 'dark' }) },
           { label: masked ? 'Show amounts' : 'Hide amounts', icon: masked ? Eye : EyeOff, onSelect: () => setPrefs({ masked: !masked }) },
-          ...(isCloud ? [{ label: 'Lock now', icon: Lock, onSelect: () => void import('@/cloud/session').then((m) => m.lockNow()) }] : []),
+          ...(isCloud ? [{ label: 'Lock now', icon: Lock, onSelect: () => void import('@/cloud/session').then((m) => m.lockNow()) }, { label: 'Sign out', icon: LogOut, onSelect: () => void import('@/cloud/session').then((m) => m.signOut()) }] : []),
           ...NAV.filter((n) => n.to === '/settings').map((n) => ({ label: n.label, icon: n.icon, onSelect: () => { go(n.to); } })),
         ]} trigger={<button type="button" aria-label="Profile menu" className="grid size-9 shrink-0 place-items-center rounded-full border border-gold/60 text-[13px] font-semibold text-gold-ink transition hover:bg-gold-soft max-md:size-11">{initials}</button>} />
       </div>
