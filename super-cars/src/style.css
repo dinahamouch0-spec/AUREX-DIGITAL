@@ -177,3 +177,22 @@ table{width:100%;border-collapse:collapse}th,td{padding:12px 0;border-top:1px so
 @media(max-width:620px){.pied .w>div:nth-of-type(2){grid-column:1/-1}}
 .bas{grid-column:1/-1;padding-top:26px;border-top:1px solid var(--filet);font-size:.9375rem;color:var(--gris)}
 @media(min-width:1000px){.pied .w{grid-template-columns:1.700fr .8fr .8fr 1.400fr}.pied .sig{grid-column:auto}}
+
+/* Écran d'ouverture */
+.chargeur{display:none}
+.charge .chargeur,.ouvre .chargeur{position:fixed;inset:0;z-index:90;display:grid;place-content:center;justify-items:center;gap:clamp(28px,5vh,48px);background:radial-gradient(56% 44% at 50% 48%,#1b1409,var(--noir) 100%)}
+.charge{overflow:hidden}
+.emb{position:relative;width:min(78vw,520px,82vh)}.emb img{width:100%}.emb .lum{position:absolute;inset:0}.emb .ombre{opacity:.1;filter:grayscale(1)}
+.emb i{position:absolute;top:40%;width:46%;aspect-ratio:2/1;translate:-50% -50%;background:radial-gradient(closest-side,rgb(255 220 150/.6),rgb(222 160 66/.14) 48%,transparent);mix-blend-mode:screen}.emb .g{left:29.600%}.emb .d{left:71%}
+.chargeur b{width:min(44vw,220px);height:1px;background:linear-gradient(90deg,transparent,var(--or-clair),transparent)}
+.ouvre .chargeur{pointer-events:none;animation:rideau .9s var(--ease) both}@keyframes rideau{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:no-preference){
+  .emb .lum{-webkit-mask:linear-gradient(105deg,#000 40%,transparent 60%) 100% 0/300% 100%;mask:linear-gradient(105deg,#000 40%,transparent 60%) 100% 0/300% 100%;animation:balayage 1.5s .1s cubic-bezier(.5,0,.2,1) both}
+  .emb i{animation:allume 1s 1.15s linear both}.chargeur b{animation:trait 2.1s .1s cubic-bezier(.5,0,.2,1) both}
+  .ouvre .emb{animation:approche .9s var(--ease) both}
+  .charge .hero *{animation-play-state:paused!important}
+  @keyframes balayage{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+  @keyframes allume{0%{opacity:0}14%{opacity:.9}26%{opacity:.15}48%{opacity:1}100%{opacity:.75}}
+  @keyframes trait{from{transform:scaleX(0)}}
+  @keyframes approche{to{transform:scale(1.14)}}
+}

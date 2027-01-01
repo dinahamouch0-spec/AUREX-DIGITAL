@@ -6,6 +6,14 @@ const nomCourt = (v) => `${v.marque} ${v.modele}`;
 const fleche = '<svg class="fl" viewBox="0 0 24 10" aria-hidden="true"><path d="M0 5h22M18 1l4 4-4 4"/></svg>';
 const wa = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.300 18.900z"/><path d="M9 8.500c0 3.500 3 6.500 6.500 6.500l.8-1.700-2-1-1 .9c-1-.5-1.800-1.300-2.300-2.300l.9-1-1-2z"/></svg>';
 
+/* Écran d'ouverture : une fois par visite, 2,3 s environ, jamais plus de 4,5 s, un toucher le passe.
+ * En ligne dans <head> pour éviter tout clignotement ; sans JavaScript, il n'apparaît pas. */
+const amorce = `(function(h){h.classList.add('js');try{if(sessionStorage.getItem('sc-ouvert'))return;sessionStorage.setItem('sc-ouvert','1')}catch(e){}
+h.classList.add('charge');var t=Date.now(),calme=matchMedia('(prefers-reduced-motion:reduce)').matches,fini;
+function fin(){if(fini)return;fini=1;h.classList.add('ouvre');h.classList.remove('charge');setTimeout(function(){h.classList.remove('ouvre')},1000)}
+addEventListener('load',function(){setTimeout(fin,Math.max(0,(calme?500:2300)-(Date.now()-t)))});setTimeout(fin,4500);
+addEventListener('pointerdown',fin,{once:true});addEventListener('keydown',fin,{once:true})})(document.documentElement)`;
+
 /** Construit toutes les fonctions de rendu pour une langue. ctx = { t, site, root, photos, v (version des fichiers) } */
 export function gabarits({ t, site, root, photos, rev, langues, vehicules }) {
   const lienWa = (msg) => site.whatsapp ? `https://wa.me/${site.whatsapp}${msg ? `?text=${encodeURIComponent(msg)}` : ''}` : '';
@@ -77,11 +85,12 @@ ${site.baseUrl && id !== '404' ? `<link rel="canonical" href="${abs(t.code)}">${
 <link rel="icon" href="${root}brand/icon.png" type="image/png"><link rel="apple-touch-icon" href="${root}brand/icon.png">
 <link rel="preload" href="${root}fonts/tenor-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}style.css?${rev}">
-<script>document.documentElement.classList.add('js')</script>
+<script>${amorce}</script>
 <script src="${root}app.js?${rev}" defer></script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body class="${cls}">
+<div class="chargeur" aria-hidden="true"><div class="emb"><img class="ombre" src="${root}brand/emblem.webp" width="1326" height="805" alt="" fetchpriority="high"><img class="lum" src="${root}brand/emblem.webp" width="1326" height="805" alt=""><i class="g"></i><i class="d"></i></div><b></b></div>
 <a class="evit" href="#contenu">${t.nav.evitement}</a>
 <header class="tete"><div class="w">
   <a class="marque" href="index.html"><img src="${root}brand/wordmark.webp" width="663" height="59" alt="SUPER CARS, ${t.nav.accueil.toLowerCase()}"></a>
