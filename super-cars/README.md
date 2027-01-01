@@ -25,6 +25,18 @@ et s'affiche « Sur demande ». **Vendu** : ajouter `vendu: true`.
 dans `data/site.mjs`. Les pages anglaises sont créées dans `/en/`. Restent à faire : le sélecteur
 de langue et la traduction des descriptions et équipements, écrits en français dans les fiches.
 
+## Espace de gestion (`/gestion.html`)
+
+Depuis un téléphone : changer un prix, marquer vendu, ajouter ou modifier un véhicule et ses photos, suivre les commandes du panier.
+Les changements sont visibles sur le site sans nouveau déploiement.
+
+- Fonctionne uniquement si Netlify est **relié au dépôt GitHub** (pas avec un dossier déposé à la main, qui reste un site statique sans gestion).
+- Réglages Netlify : branche de production, *Base directory* `super-cars`, variable `SC_ADMIN_PASSWORD` (10 caractères minimum), puis redéployer.
+  Changer ce mot de passe déconnecte tous les appareils. Ne jamais l'écrire dans le dépôt.
+- `netlify/functions/` : pages, connexion, gestion, commandes, photos. Données dans Netlify Blobs (`stock`, `photos`, `commandes`).
+- Une fiche modifiée dans l'espace de gestion l'emporte, champ par champ, sur `data/vehicules.mjs`.
+- En local : `npm run build && SC_ADMIN_PASSWORD=essai-local-123 node serve.mjs` (données dans `.donnees/`).
+
 ## Avant la mise en ligne
 
 - [x] WhatsApp confirmé : +225 07 09 19 61 96

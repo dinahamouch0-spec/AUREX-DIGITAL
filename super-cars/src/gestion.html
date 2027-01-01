@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestion | SUPER CARS</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#090908">
+<link rel="icon" href="/brand/icon.png" type="image/png"><link rel="apple-touch-icon" href="/brand/icon.png">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/gestion.css">
+<script src="/gestion.js" defer></script>
+</head>
+<body class="gestion">
+<main id="entree" class="entree" hidden>
+  <img src="/brand/emblem.webp" width="1326" height="805" alt="SUPER CARS, Yousef Reslan">
+  <form id="connexion">
+    <h1>Espace de gestion</h1>
+    <div class="ch"><label for="mdp">Mot de passe</label><input id="mdp" type="password" autocomplete="current-password" required aria-describedby="mdp-e"></div>
+    <p class="err" id="mdp-e" role="alert" hidden></p>
+    <button class="btn or">Se connecter</button>
+  </form>
+</main>
+
+<div id="espace" hidden>
+  <header class="tete"><div class="w">
+    <a class="marque" href="/"><img src="/brand/wordmark.webp" width="663" height="59" alt="SUPER CARS, voir le site"></a>
+    <div class="droite"><a class="lien" href="/" target="_blank" rel="noopener">Voir le site</a><button class="lien" id="sortir">Se déconnecter</button></div>
+  </div></header>
+
+  <main class="w" id="accueil">
+    <nav class="onglets" aria-label="Sections"><button data-vue="stock" aria-current="true">Véhicules</button><button data-vue="commandes">Commandes <b id="nb-nouv" hidden></b></button></nav>
+
+    <section id="stock">
+      <div class="outils"><div class="ch"><label for="cherche">Rechercher un véhicule</label><input id="cherche" type="search" placeholder="Prado, Kia…"></div><button class="btn or" id="ajouter">Ajouter un véhicule</button></div>
+      <div class="puces" id="puces" role="group" aria-label="Afficher"></div>
+      <ul class="lignes-g" id="liste"></ul><p class="rien" id="rien" hidden>Aucun véhicule ici.</p>
+    </section>
+
+    <section id="commandes" hidden><ul class="cmds" id="cmds"></ul><p class="rien" id="sans-cmd" hidden>Aucune commande pour le moment. Chaque commande passée depuis le panier du site apparaîtra ici.</p></section>
+  </main>
+
+  <main class="w" id="edition" hidden>
+    <button class="fleche ret" id="retour"><svg class="fl" viewBox="0 0 24 10" aria-hidden="true"><path d="M0 5h22M18 1l4 4-4 4"/></svg>Retour à la liste</button>
+    <h1 id="titre-ed"></h1>
+    <form id="fiche" novalidate>
+      <fieldset><legend>Photos</legend><p class="note">La première photo est celle que les clients voient en premier.</p>
+        <ul class="photos" id="photos"></ul>
+        <label class="btn ligne charger">Ajouter des photos<input type="file" id="fichiers" accept="image/*" multiple></label><p id="envoi" role="status" class="note"></p></fieldset>
+      <fieldset><legend>L’essentiel</legend><div class="champs">
+        <div class="ch"><label for="c-marque">Marque</label><input id="c-marque" name="marque" list="marques" required><datalist id="marques"></datalist></div>
+        <div class="ch"><label for="c-modele">Modèle</label><input id="c-modele" name="modele" required></div>
+        <div class="ch"><label for="c-version">Version <i>(facultatif)</i></label><input id="c-version" name="version" placeholder="VXR, Full option…"></div>
+        <div class="ch"><label for="c-prix">Prix en FCFA</label><input id="c-prix" name="prix" inputmode="decimal" placeholder="12 000 000 ou 12M"></div>
+        <div class="ch"><label for="c-etat">État</label><select id="c-etat" name="etat"><option value="">Non précisé</option><option value="neuf">Neuf</option><option value="occasion">Occasion</option></select></div>
+        <div class="ch"><label for="c-annee">Année</label><input id="c-annee" name="annee" inputmode="numeric"></div>
+        <div class="ch"><label for="c-km">Kilométrage</label><input id="c-km" name="km" inputmode="numeric"></div>
+      </div><p class="note">Un champ laissé vide s’affiche « Sur demande » sur le site.</p></fieldset>
+      <fieldset><legend>Caractéristiques</legend><div class="champs">
+        <div class="ch"><label for="c-carburant">Carburant</label><input id="c-carburant" name="carburant" list="carburants"><datalist id="carburants"><option>Essence<option>Diesel<option>Hybride<option>Électrique</datalist></div>
+        <div class="ch"><label for="c-boite">Boîte de vitesses</label><input id="c-boite" name="boite" list="boites"><datalist id="boites"><option>Automatique<option>Manuelle</datalist></div>
+        <div class="ch"><label for="c-moteur">Moteur</label><input id="c-moteur" name="moteur" placeholder="V6, 2.0L…"></div>
+        <div class="ch"><label for="c-traction">Transmission</label><input id="c-traction" name="traction" placeholder="4x4, 4x2…"></div>
+        <div class="ch"><label for="c-places">Places</label><input id="c-places" name="places" inputmode="numeric"></div>
+        <div class="ch"><label for="c-couleur">Couleur</label><input id="c-couleur" name="couleur"></div>
+      </div></fieldset>
+      <fieldset><legend>Présentation</legend>
+        <div class="ch"><label for="c-resume">Phrase courte</label><input id="c-resume" name="resume" maxlength="160"></div>
+        <div class="ch"><label for="c-description">Description</label><textarea id="c-description" name="description" rows="5" maxlength="1500"></textarea></div>
+        <div class="ch"><label for="c-equipements">Équipements, un par ligne</label><textarea id="c-equipements" name="equipements" rows="7"></textarea></div>
+        <label class="coche"><input type="checkbox" name="une"> Mettre en avant sur la page d’accueil</label></fieldset>
+      <p class="err" id="fiche-e" role="alert" hidden></p>
+      <div class="barre-ed"><button class="btn or" id="enregistrer">Enregistrer</button><button type="button" class="btn ligne" id="supprimer" hidden>Supprimer</button></div>
+    </form>
+  </main>
+</div>
+<div class="avis" role="status"></div>
+<dialog id="confirme"><p></p><div class="actions"><button class="btn or" value="oui">Confirmer</button><button class="btn ligne" value="non">Annuler</button></div></dialog>
+</body>
+</html>

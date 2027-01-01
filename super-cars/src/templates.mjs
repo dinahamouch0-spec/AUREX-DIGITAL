@@ -15,16 +15,17 @@ addEventListener('load',function(){setTimeout(fin,Math.max(0,(calme?500:2300)-(D
 addEventListener('pointerdown',fin,{once:true});addEventListener('keydown',fin,{once:true})})(document.documentElement)`;
 
 /** Construit toutes les fonctions de rendu pour une langue. ctx = { t, site, root, photos, v (version des fichiers) } */
-export function gabarits({ t, site, root, photos, rev, langues, vehicules }) {
+export function gabarits({ t, site, root, photos, decor, rev, langues, vehicules }) {
   const lienWa = (msg) => site.whatsapp ? `https://wa.me/${site.whatsapp}${msg ? `?text=${encodeURIComponent(msg)}` : ''}` : '';
   const btnWa = (msg, cls = 'btn ligne', texte = t.cta.whatsapp) => site.whatsapp ? `<a class="${cls}" href="${lienWa(msg)}" target="_blank" rel="noopener">${wa}${texte}</a>` : '';
   const carte = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.carteRecherche)}`;
   const contactPour = (v) => `contact.html?vehicule=${v.slug}#demande`;
 
-  const img = (slug, i, { sizes = '100vw', alt = '', lazy = true, cadrage, cls = '' } = {}) => {
-    const p = photos[slug][i - 1];
+  const img = (slug, i, { sizes = '100vw', alt = '', lazy = true, cadrage, cls = '', source = photos } = {}) => {
+    const p = source[slug][i - 1];
     return `<img${cls && ` class="${cls}"`} src="${root}${p.grand}" srcset="${root}${p.petit} 640w, ${root}${p.grand} ${p.w}w" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${esc(alt)}"${lazy ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}${cadrage ? ` style="object-position:${cadrage}"` : ''}>`;
   };
+  const altV = (v) => [nomComplet(v), v.couleur?.toLowerCase()].filter(Boolean).join(', ');
   const prix = (v) => v.prix == null ? t.prixSurDemande : t.prix(v.prix);
   const val = (x) => x == null ? `<span class="nc">${t.surDemande}</span>` : esc(x);
   const km = (v) => v.km == null ? null : t.km(v.km);
@@ -32,11 +33,11 @@ export function gabarits({ t, site, root, photos, rev, langues, vehicules }) {
 
   const carteVehicule = (v, niveau = 'h3') => `
 <li class="carte" data-slug="${v.slug}" data-marque="${esc(v.marque)}" data-modele="${esc(v.modele)}" data-prix="${v.prix ?? ''}" data-annee="${v.annee ?? ''}" data-carburant="${esc(v.carburant ?? '')}" data-etat="${v.etat ?? ''}" data-texte="${esc([nomComplet(v), v.annee, v.moteur, v.traction, v.couleur, v.carburant, v.boite, v.resume].filter(Boolean).join(' ').toLowerCase())}">
-  <div class="cadre">${img(v.slug, 1, { sizes: '(min-width:1100px) 400px, (min-width:700px) 46vw, 92vw', alt: `${nomComplet(v)}, ${v.couleur.toLowerCase()}`, cadrage: v.cadrage })}${etat(v)}</div>
+  <div class="cadre">${img(v.slug, 1, { sizes: '(min-width:1100px) 400px, (min-width:700px) 46vw, 92vw', alt: altV(v), cadrage: v.cadrage })}${etat(v)}</div>
   <div class="corps">
     <${niveau}><a href="${v.slug}.html">${esc(nomCourt(v))}${v.version ? ` <small>${esc(v.version)}</small>` : ''}</a></${niveau}>
     <p class="prix${v.prix == null ? ' sd' : ''}">${prix(v)}</p>
-    <p class="resume">${esc(v.resume)}</p>
+    ${v.resume ? `<p class="resume">${esc(v.resume)}</p>` : ''}
     <dl>
       <div><dt>${t.champs.annee}</dt><dd>${val(v.annee)}</dd></div>
       <div><dt>${t.champs.km}</dt><dd>${val(km(v))}</dd></div>
@@ -129,7 +130,7 @@ ${corps}
   const ldConcession = { '@context': 'https://schema.org', '@type': 'AutoDealer', name: site.nom, founder: { '@type': 'Person', name: 'Yousef Reslan' }, email: site.email, ...(site.telephone && { telephone: site.telephone }), ...(site.baseUrl && { url: site.baseUrl }), openingHours: 'Mo-Su 00:00-23:59', address: { '@type': 'PostalAddress', streetAddress: site.adresse[0], addressLocality: 'Abidjan', addressCountry: 'CI' } };
 
   const accueil = () => {
-    const a = t.accueil, une = vehicules.filter((v) => v.une).sort((x, y) => x.une - y.une), [tete, ...suite] = une;
+    const a = t.accueil, choix = vehicules.filter((v) => v.une).sort((x, y) => x.une - y.une), une = (choix.length ? choix : vehicules).slice(0, 7), [tete, ...suite] = une;
     const marques = Object.entries(Object.groupBy(vehicules, (v) => v.marque)).sort((x, y) => y[1].length - x[1].length);
     return page({ id: 'index', titre: a.titre, meta: a.meta, cls: 'acc', ld: ldConcession, corps: `
 <section class="hero">
@@ -143,17 +144,17 @@ ${corps}
 
 <section class="une"><div class="w">
   <div class="titre rv"><h2>${a.uneTitre}</h2><p>${a.uneTexte}</p></div>
-  <a class="tetiere rv" href="${tete.slug}.html">
-    ${img(tete.slug, 1, { sizes: '(min-width:1280px) 1200px, 100vw', alt: `${nomComplet(tete)}, ${tete.couleur.toLowerCase()}` })}
-    <div class="lg"><h3>${esc(nomCourt(tete))} <small>${esc(tete.version ?? '')}</small></h3><p>${esc(tete.resume)}</p><p class="prix">${prix(tete)}</p><span class="voir">${t.cta.details}${fleche}</span></div>
-  </a>
+  ${tete ? `<a class="tetiere rv" href="${tete.slug}.html">
+    ${img(tete.slug, 1, { sizes: '(min-width:1280px) 1200px, 100vw', alt: altV(tete) })}
+    <div class="lg"><h3>${esc(nomCourt(tete))}${tete.version ? ` <small>${esc(tete.version)}</small>` : ''}</h3><p>${esc(tete.resume ?? '')}</p><p class="prix">${prix(tete)}</p><span class="voir">${t.cta.details}${fleche}</span></div>
+  </a>` : ''}
   <ul class="grille">${suite.map((v) => carteVehicule(v)).join('')}</ul>
   <p class="suite"><a class="btn ligne" href="vehicules.html">${t.cta.tout} (${vehicules.length})</a></p>
 </div></section>
 
 <section class="intro"><div class="w">
   <div class="tx rv"><h2>${a.introTitre}</h2>${a.intro.map((p) => `<p>${p}</p>`).join('')}<a class="fleche" href="a-propos.html">${a.introLien}${fleche}</a></div>
-  <div class="ph rv">${img('lexus-gx-460', 5, { sizes: '(min-width:900px) 560px, 92vw', alt: a.introAlt })}</div>
+  <div class="ph rv">${img('lexus-gx-460', 5, { source: decor, sizes: '(min-width:900px) 560px, 92vw', alt: a.introAlt })}</div>
 </div></section>
 
 <section class="marques"><div class="w">
@@ -196,10 +197,10 @@ ${visite(a.visiteTitre, a.visiteTexte)}` });
 
   const fiche = (v) => {
     const f = t.fiche, c = t.champs, ph = photos[v.slug], nom = nomComplet(v);
-    const lignes = [[c.marque, v.marque], [c.modele, v.modele], [c.version, v.version], [c.annee, v.annee, 1], [c.etat, v.etat && t.etat[v.etat]], [c.km, km(v), 1], [c.carburant, v.carburant, 1], [c.boiteLong, v.boite, 1], [c.moteur, v.moteur], [c.traction, v.traction], [c.places, v.places], [c.couleur, v.couleur]].filter(([, x, req]) => x != null || req);
+    const lignes = [[c.marque, v.marque], [c.modele, v.modele], [c.version, v.version], [c.annee, v.annee, 1], [c.etat, v.etat && t.etat[v.etat]], [c.km, km(v), 1], [c.carburant, v.carburant, 1], [c.boiteLong, v.boite, 1], [c.moteur, v.moteur], [c.traction, v.traction], [c.places, v.places], [c.couleur, v.couleur || null]].filter(([, x, req]) => x != null || req);
     const sim = vehicules.filter((x) => x !== v).map((x) => [x, (x.modele === v.modele) * 3 + (x.marque === v.marque) + (x.traction === v.traction && !!v.traction) + (x.etat === v.etat) + (v.prix && x.prix ? 2 - Math.min(2, Math.abs(x.prix - v.prix) / 1e7) : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([x]) => x);
-    const ld = { '@context': 'https://schema.org', '@type': 'Car', name: nom, brand: { '@type': 'Brand', name: v.marque }, model: v.modele, description: v.description, color: v.couleur, ...(v.annee && { vehicleModelDate: String(v.annee) }), ...(v.km != null && { mileageFromOdometer: { '@type': 'QuantitativeValue', value: v.km, unitCode: 'KMT' } }), ...(v.carburant && { fuelType: v.carburant }), ...(v.boite && { vehicleTransmission: v.boite }), ...(v.etat && { itemCondition: `https://schema.org/${v.etat === 'neuf' ? 'New' : 'Used'}Condition` }), ...(v.prix && { offers: { '@type': 'Offer', price: v.prix, priceCurrency: 'XOF', seller: { '@type': 'AutoDealer', name: site.nom } } }) };
-    return page({ id: `v:${v.slug}`, titre: f.titre(nom + (v.annee ? ` ${v.annee}` : '')), meta: `${nom}${v.annee ? ` ${v.annee}` : ''}. ${v.resume} ${prix(v)}.`, image: ph[0].grand, ld, cls: 'fic', corps: `
+    const ld = { '@context': 'https://schema.org', '@type': 'Car', name: nom, brand: { '@type': 'Brand', name: v.marque }, model: v.modele, ...(v.description && { description: v.description }), ...(v.couleur && { color: v.couleur }), ...(v.annee && { vehicleModelDate: String(v.annee) }), ...(v.km != null && { mileageFromOdometer: { '@type': 'QuantitativeValue', value: v.km, unitCode: 'KMT' } }), ...(v.carburant && { fuelType: v.carburant }), ...(v.boite && { vehicleTransmission: v.boite }), ...(v.etat && { itemCondition: `https://schema.org/${v.etat === 'neuf' ? 'New' : 'Used'}Condition` }), ...(v.prix && { offers: { '@type': 'Offer', price: v.prix, priceCurrency: 'XOF', seller: { '@type': 'AutoDealer', name: site.nom } } }) };
+    return page({ id: `v:${v.slug}`, titre: f.titre(nom + (v.annee ? ` ${v.annee}` : '')), meta: `${nom}${v.annee ? ` ${v.annee}` : ''}. ${v.resume ? `${v.resume} ` : ''}${prix(v)}.`, image: ph[0].grand, ld, cls: 'fic', corps: `
 <div class="w">
   <a class="fleche ret" href="vehicules.html">${fleche}${f.retour}</a>
   <div class="haut">
@@ -213,14 +214,14 @@ ${visite(a.visiteTitre, a.visiteTexte)}` });
       ${etat(v)}
       <h1>${esc(nomCourt(v))}${v.version ? ` <small>${esc(v.version)}</small>` : ''}</h1>
       <p class="prix${v.prix == null ? ' sd' : ''}">${prix(v)}</p>
-      <p>${esc(v.resume)}</p>
+      ${v.resume ? `<p>${esc(v.resume)}</p>` : ''}
       <div class="actions">${btnPanier(v, 'btn or')}${btnWa(f.message(nom))}<a class="btn ligne" href="#demande">${t.cta.infos}</a>${site.telephone ? `<a class="btn ligne" href="tel:${site.telephone.replace(/[^+\d]/g, '')}">${t.cta.appeler}</a>` : ''}</div>
       <p class="note">${f.confirmation}</p>
     </div>
   </div>
   <div class="det">
     <section><h2>${f.specs}</h2><table><tbody>${lignes.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${val(b)}</td></tr>`).join('')}</tbody></table></section>
-    <section><h2>${f.description}</h2><p class="desc">${esc(v.description)}</p><h2>${f.equipements}</h2><ul class="eq">${v.equipements.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></section>
+    <section>${v.description ? `<h2>${f.description}</h2><p class="desc">${esc(v.description)}</p>` : ''}${v.equipements.length ? `<h2>${f.equipements}</h2><ul class="eq">${v.equipements.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}</section>
   </div>
 </div>
 <section class="dem"><div class="w"><div><h2>${f.formTitre}</h2><p>${f.formTexte}</p></div>${formulaire(v)}</div></section>
@@ -231,12 +232,12 @@ ${visite(a.visiteTitre, a.visiteTexte)}` });
 
   const services = () => page({ id: 'services', titre: t.services.titre, meta: t.services.meta, corps: `
 <section class="ouv"><div class="w"><h1>${t.services.h1}</h1><p>${t.services.texte}</p></div></section>
-<div class="w etapes">${t.services.liste.map((s) => `<section class="rv"><div class="ph">${img(s.photo[0], s.photo[1], { sizes: '(min-width:900px) 560px, 92vw', alt: '' })}</div><div><h2>${s.t}</h2><p>${s.c}</p></div></section>`).join('')}</div>
+<div class="w etapes">${t.services.liste.map((s) => `<section class="rv"><div class="ph">${img(s.photo[0], s.photo[1], { source: decor, sizes: '(min-width:900px) 560px, 92vw', alt: '' })}</div><div><h2>${s.t}</h2><p>${s.c}</p></div></section>`).join('')}</div>
 ${visite(t.services.finTitre)}` });
 
   const apropos = () => { const a = t.apropos; return page({ id: 'a-propos', titre: a.titre, meta: a.meta, ld: ldConcession, corps: `
 <section class="ouv"><div class="w"><h1>${a.h1}</h1><p>${a.chapeau}</p></div></section>
-<section class="intro"><div class="w"><div class="ph rv">${img('toyota-fj-cruiser-2008', 1, { sizes: '(min-width:900px) 560px, 92vw', alt: a.photoAlt })}</div><div class="tx rv">${a.texte.map((p) => `<p class="gd">${p}</p>`).join('')}<a class="fleche" href="vehicules.html">${t.cta.voir}${fleche}</a></div></div></section>
+<section class="intro"><div class="w"><div class="ph rv">${img('toyota-fj-cruiser-2008', 1, { source: decor, sizes: '(min-width:900px) 560px, 92vw', alt: a.photoAlt })}</div><div class="tx rv">${a.texte.map((p) => `<p class="gd">${p}</p>`).join('')}<a class="fleche" href="vehicules.html">${t.cta.voir}${fleche}</a></div></div></section>
 <section class="serv"><div class="w"><h2 class="rv">${a.valeursTitre}</h2><dl class="rv">${a.valeurs.map(([x, y]) => `<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')}</dl></div></section>
 <section class="prop"><div class="w rv"><img src="${root}brand/emblem.webp" width="1326" height="805" alt="" loading="lazy"><div><h2>${a.proprietaireTitre}</h2><p class="role">${a.proprietaireRole}</p><p>${a.proprietaire}</p></div></div></section>
 ${visite(t.accueil.visiteTitre, t.accueil.visiteTexte)}` }); };
@@ -258,7 +259,7 @@ ${visite(t.accueil.visiteTitre, t.accueil.visiteTexte)}` }); };
 
   const panier = () => { const p = t.panier, F = t.form;
     const data = { prix: t.prix(0).replace('0', '{}'), demande: t.prixSurDemande, un: p.enPlus(1), plus: p.enPlus(2).replace('2', '{}'), retirer: p.retirer, total: p.total, ref: p.reference, l: { nom: F.nom, tel: F.telephone, email: F.email, ville: p.ville, souhait: p.souhait, message: p.message },
-      v: Object.fromEntries(vehicules.map((v) => [v.slug, { n: nomComplet(v), i: [t.etat[v.etat], v.annee, km(v), v.couleur.toLowerCase()].filter(Boolean).join(', '), p: v.prix, img: root + photos[v.slug][0].petit, c: v.cadrage }])) };
+      v: Object.fromEntries(vehicules.map((v) => [v.slug, { n: nomComplet(v), i: [t.etat[v.etat], v.annee, km(v), v.couleur?.toLowerCase()].filter(Boolean).join(', '), p: v.prix, img: root + photos[v.slug][0].petit, c: v.cadrage }])) };
     const ch = (k, lab, attr, err, opt) => `<div class="ch"><label for="f-${k}">${lab}${opt ? ` <i>${F.facultatif}</i>` : ''}</label><input id="f-${k}" name="${k}" ${attr}${err ? ` aria-describedby="e-${k}"` : ''}>${err ? `<p class="err" id="e-${k}" hidden>${err}</p>` : ''}</div>`;
     return page({ id: 'panier', titre: p.titre, meta: p.meta, corps: `
 <section class="ouv"><div class="w"><h1>${p.h1}</h1></div></section>

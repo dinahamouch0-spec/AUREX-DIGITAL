@@ -17,7 +17,7 @@ export default {
     resume: 'Votre commande', total: 'Total', enPlus: (k) => `+ ${k} véhicule${k > 1 ? 's' : ''} au prix sur demande`, continuer: 'Ajouter un autre véhicule',
     formTitre: 'Vos coordonnées', ville: 'Ville', souhait: 'Vous souhaitez', souhaits: ['Acheter', 'Venir voir avant d’acheter', 'Recevoir une offre de prix'], message: 'Précisions',
     whatsapp: 'Commander sur WhatsApp', email: 'Commander par e-mail', reference: 'Commande',
-    note: 'Aucun paiement n’est demandé en ligne. Votre commande devient ferme après confirmation de la disponibilité et du prix par SUPER CARS.',
+    note: 'Aucun paiement n’est demandé en ligne. Votre commande devient ferme après confirmation de la disponibilité et du prix par SUPER CARS. Vos coordonnées servent uniquement à la traiter.',
     ouvert: 'Votre commande est prête dans votre application de messagerie. Il ne reste qu’à l’envoyer.',
     etapesTitre: 'Commander, simplement.', etapes: [['Choisissez', 'Ajoutez au panier le ou les véhicules qui vous plaisent.'], ['Envoyez', 'Transmettez votre commande par WhatsApp ou par e-mail, en un geste.'], ['Confirmez', 'Nous vérifions avec vous la disponibilité, le prix et le rendez-vous au showroom.']],
   },

@@ -283,4 +283,23 @@ export const vehicules = [
     description: 'De l’espace, du cuir beige et un écran pour chacun à l’arrière. Le Pilot est conçu pour les familles qui voyagent sans compromis.',
     equipements: ['Full option', 'Démarrage à distance', 'Sellerie cuir', 'Trois écrans', 'Coffre à ouverture par bouton', 'Toit ouvrant', 'Sièges avant chauffants', 'Climatisation arrière'],
   },
+  {
+    // À vérifier : ANNÉE (annonce : 2026, planche de bord de la génération précédente), prix, kilométrage.
+    // L'annonce dit « blanche », écran 12,9", compteurs numériques et surpiqûres rouges : les photos montrent autre chose. Non publié.
+    slug: 'mazda-cx-5', marque: 'Mazda', modele: 'CX-5', version: '2.0L Full option',
+    annee: null, prix: null, km: null, etat: null,
+    carburant: 'Essence', boite: 'Automatique', moteur: 'SKYACTIV-G 2.0L, 154 ch', couleur: 'Gris foncé', cadrage: '50% 62%',
+    resume: 'Un SUV premium, cuir noir et toit ouvrant.',
+    description: 'Lignes sculptées, habitacle en cuir noir et finitions soignées : le CX-5 a l’élégance des grandes routes et la douceur qu’il faut en ville. Son moteur 2.0L de 154 chevaux s’associe à une boîte automatique à 6 vitesses avec mode Sport.',
+    equipements: ['Toit ouvrant', 'Sellerie cuir noir', 'Sièges avant chauffants', 'Grand écran central', 'Climatisation automatique bi-zone', 'Hayon électrique', 'Caméra 360°', 'Capteurs de stationnement', 'Aide au maintien dans la voie', 'Démarrage par bouton', 'Jantes alliage', 'Feux LED'],
+  },
+  {
+    // À vérifier : année, moteur, carburant, kilométrage, prix. Équipements repris de l'annonce.
+    slug: 'kia-seltos', marque: 'Kia', modele: 'Seltos', version: null,
+    annee: null, prix: null, km: null, etat: 'occasion',
+    carburant: null, boite: 'Automatique', couleur: 'Blanc, toit noir', cadrage: '50% 62%',
+    resume: 'Comme neuf : blanc à toit noir, intérieur à surpiqûres rouges.',
+    description: 'Spacieux, confortable et très bien entretenu, le Seltos passe sans effort de la ville aux longs trajets. Sa robe blanche à toit noir et sa sellerie noire relevée de rouge lui donnent une vraie allure sportive.',
+    equipements: ['Toit ouvrant panoramique', 'Sellerie noire à surpiqûres rouges', 'Grand écran tactile', 'Tableau de bord numérique', 'Climatisation automatique', 'Caméra et capteurs de recul', 'Commandes au volant', 'Modes de conduite', 'Rétroviseurs électriques', 'Jantes alliage', 'Feux LED'],
+  },
 ];

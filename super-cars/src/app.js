@@ -69,13 +69,13 @@
   };
 
   /* Contrôle, envoi par WhatsApp ou e-mail, et copie de secours : commun aux deux formulaires. */
-  const envoi = (f, regles, texte, objet) => {
+  const envoi = (f, regles, texte, objet, garder) => {
     const verifier = (k) => { const c = f.elements[k], ok = regles[k](c.value); c.setAttribute('aria-invalid', !ok); $(`#${c.getAttribute('aria-describedby')}`).hidden = ok; return ok; };
     Object.keys(regles).forEach((k) => f.elements[k].addEventListener('input', () => f.elements[k].getAttribute('aria-invalid') === 'true' && verifier(k)));
     f.addEventListener('submit', (e) => {
       e.preventDefault();
       const faux = Object.keys(regles).filter((k) => !verifier(k)); if (faux.length) return f.elements[faux[0]].focus();
-      const t = texte();
+      const t = texte(); garder?.();
       if (e.submitter?.value === 'email' || !f.dataset.wa) location.href = `mailto:${f.dataset.email}?subject=${encodeURIComponent(objet())}&body=${encodeURIComponent(t.replace(/\n/g, '\r\n'))}`;
       else { const a = document.createElement('a'); a.href = `https://wa.me/${f.dataset.wa}?text=${encodeURIComponent(t)}`; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); }
       $('.retour', f).hidden = false; $('.copie', f).hidden = true;
@@ -131,10 +131,13 @@
         const h = el('h2'); h.append(a); d.append(h, el('p', '', v.i), el('p', v.p == null ? 'prix sd' : 'prix', v.p == null ? c.demande : fcfa(v.p)), r); li.append(im, d); return li; }));
       const t = somme(l); $('.tot b', z).textContent = t.total; $('.tot small', z).textContent = t.reste;
     };
-    const ref = `SC-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+    let gardee; const ref = `SC-${Date.now().toString(36).slice(-5).toUpperCase()}`;
     envoi(f, coordonnees, () => { const l = choisis(), t = somme(l);
       return [`${c.ref} ${ref}`, '', ...l.map((s, i) => `${i + 1}. ${c.v[s].n} : ${c.v[s].p == null ? c.demande : fcfa(c.v[s].p)}`), `${c.total} : ${t.total}${t.reste && ` ${t.reste}`}`, '', ...rempli(f, c.l, ['nom', 'tel', 'email', 'ville', 'souhait', 'message'])].join('\n'); },
-      () => `${c.ref} ${ref}`);
+      () => `${c.ref} ${ref}`,
+      () => { /* copie pour l'espace de gestion, sans jamais gêner l'envoi */
+        const corps = JSON.stringify({ ref, vehicules: choisis(), ...Object.fromEntries(['nom', 'tel', 'email', 'ville', 'souhait', 'message'].map((k) => [k, f.elements[k].value])) });
+        if (corps !== gardee) { gardee = corps; fetch('/api/commande', { method: 'POST', body: corps, keepalive: true, headers: { 'content-type': 'application/json' } }).catch(() => {}); } });
     dessiner();
   };
 
