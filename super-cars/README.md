@@ -28,7 +28,7 @@ de langue et la traduction des descriptions et équipements, écrits en françai
 ## Avant la mise en ligne
 
 - [x] WhatsApp confirmé : +225 07 09 19 61 96
-- [ ] Renseigner `baseUrl` (adresses canoniques, plan du site, aperçu de partage)
+- [x] `baseUrl` : supercars-reslan.netlify.app (à changer si un domaine est acheté)
 - [ ] Traiter les commentaires « À vérifier » de `data/vehicules.mjs`
 
 Netlify : choisir `super-cars` comme *Base directory*. Le panier et le formulaire préparent un message

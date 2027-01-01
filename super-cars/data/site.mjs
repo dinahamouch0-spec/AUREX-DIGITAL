@@ -19,7 +19,7 @@ export const site = {
 
   // Domaine final, sans barre à la fin. Exemple : 'https://supercars.ci'.
   // Active les adresses canoniques, le plan du site et l'aperçu de partage.
-  baseUrl: process.env.SC_BASE_URL ?? '',
+  baseUrl: process.env.SC_BASE_URL ?? 'https://supercars-reslan.netlify.app',
 
   // Langues générées. La première est la langue principale.
   // Pour ajouter l'anglais : copier i18n/fr.mjs en i18n/en.mjs, traduire, puis ['fr', 'en'].
