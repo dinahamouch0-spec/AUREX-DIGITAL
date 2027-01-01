@@ -12,7 +12,7 @@ const vehicules = tous.filter((v) => !v.vendu);
 const stop = (m) => { console.error(`\n✗ ${m}\n`); process.exit(1); };
 
 /* 1. Contrôle des fiches : mieux vaut un message clair qu'une page cassée. */
-const reserves = ['index', 'vehicules', 'services', 'a-propos', 'contact', '404'], vus = new Set();
+const reserves = ['index', 'vehicules', 'services', 'a-propos', 'contact', 'panier', '404'], vus = new Set();
 for (const v of vehicules) {
   if (!/^[a-z0-9-]+$/.test(v.slug ?? '') || reserves.includes(v.slug)) stop(`slug invalide : « ${v.slug} » (minuscules, chiffres et tirets)`);
   if (vus.has(v.slug)) stop(`slug en double : ${v.slug}`);
@@ -65,11 +65,11 @@ const urls = [];
 for (const [i, code] of site.langues.entries()) {
   const t = (await import(`./i18n/${code}.mjs`)).default, sous = i ? `${code}/` : '';
   const g = gabarits({ t, site, root: i ? '../' : '', photos, rev, langues: site.langues, vehicules });
-  const sortie = { index: g.accueil(), vehicules: g.liste(), services: g.services(), 'a-propos': g.apropos(), contact: g.contact(), 404: g.p404(), ...Object.fromEntries(vehicules.map((v) => [v.slug, g.fiche(v)])) };
+  const sortie = { index: g.accueil(), vehicules: g.liste(), services: g.services(), 'a-propos': g.apropos(), contact: g.contact(), panier: g.panier(), 404: g.p404(), ...Object.fromEntries(vehicules.map((v) => [v.slug, g.fiche(v)])) };
   await mkdir(path.join(dist, sous), { recursive: true });
   for (const [nom, html] of Object.entries(sortie)) {
     await writeFile(path.join(dist, sous, `${nom}.html`), html);
-    if (nom !== '404') urls.push(`${site.baseUrl}/${sous}${nom === 'index' ? '' : `${nom}.html`}`);
+    if (nom !== '404' && nom !== 'panier') urls.push(`${site.baseUrl}/${sous}${nom === 'index' ? '' : `${nom}.html`}`);
   }
 }
 if (site.baseUrl) await writeFile(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${u}</loc></url>`).join('')}</urlset>`);

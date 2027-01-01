@@ -43,9 +43,13 @@ export function gabarits({ t, site, root, photos, rev, langues, vehicules }) {
       <div><dt>${t.champs.carburant}</dt><dd>${val(v.carburant)}</dd></div>
       <div><dt>${t.champs.boite}</dt><dd>${val(v.boite)}</dd></div>
     </dl>
-    <span class="voir" aria-hidden="true">${t.cta.details}${fleche}</span>
+    <div class="bascarte"><span class="voir" aria-hidden="true">${t.cta.details}${fleche}</span>${btnPanier(v, 'mini')}</div>
   </div>
 </li>`;
+
+  const sac = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4z"/><path d="M8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg>';
+  const btnPanier = (v, cls) => `<button type="button" class="${cls} ajout" data-panier="${v.slug}" data-nom="${esc(nomComplet(v))}" aria-pressed="false" aria-label="${t.panier.ajouter} : ${esc(nomComplet(v))}">${sac}<span class="a0">${t.panier.ajouter}</span><span class="a1">${t.panier.ajoute}</span></button>`;
+  const etapes = () => `<section class="comment"><div class="w"><h2 class="rv">${t.panier.etapesTitre}</h2><ol class="rv">${t.panier.etapes.map(([x, y]) => `<li><h3>${x}</h3><p>${y}</p></li>`).join('')}</ol></div></section>`;
 
   const pages = [['index', t.nav.accueil], ['vehicules', t.nav.vehicules], ['services', t.nav.services], ['a-propos', t.nav.apropos], ['contact', t.nav.contact]];
 
@@ -63,7 +67,7 @@ export function gabarits({ t, site, root, photos, rev, langues, vehicules }) {
     <button class="btn ${site.whatsapp ? 'ligne' : 'or'}" name="canal" value="email">${t.form.envoyerEmail}</button>
     <p class="note">${t.form.note}</p>
   </div>
-  <div class="large retour" role="status" hidden><p>${t.form.ouvert}</p><p>${t.form.rien} <button type="button" class="lien copier">${t.form.copier}</button></p><p class="copie" hidden>${t.form.copie} <b>${esc(site.email)}</b>.</p></div>
+  <div class="large retour" role="status" hidden><p>${t.form.ouvert}</p><p>${t.form.rien} <button type="button" class="lien copier">${t.form.copier}</button></p><p class="copie" hidden>${t.form.copie} <b>${esc(site.telephone || site.email)}</b>.</p></div>
 </form>`;
   };
 
@@ -79,7 +83,7 @@ export function gabarits({ t, site, root, photos, rev, langues, vehicules }) {
 <title>${esc(titre)}</title>
 <meta name="description" content="${esc(meta)}">
 <meta name="theme-color" content="#090908">
-${site.baseUrl && id !== '404' ? `<link rel="canonical" href="${abs(t.code)}">${langues.length > 1 ? langues.map((l) => `<link rel="alternate" hreflang="${l}" href="${abs(l)}">`).join('') : ''}<meta property="og:url" content="${abs(t.code)}"><meta property="og:image" content="${site.baseUrl}/${image ?? 'brand/og.jpg'}">` : ''}${id === '404' ? '<meta name="robots" content="noindex">' : ''}
+${site.baseUrl && id !== '404' && id !== 'panier' ? `<link rel="canonical" href="${abs(t.code)}">${langues.length > 1 ? langues.map((l) => `<link rel="alternate" hreflang="${l}" href="${abs(l)}">`).join('') : ''}<meta property="og:url" content="${abs(t.code)}"><meta property="og:image" content="${site.baseUrl}/${image ?? 'brand/og.jpg'}">` : ''}${id === '404' || id === 'panier' ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${site.nom}"><meta property="og:locale" content="${t.locale}">
 <meta property="og:title" content="${esc(titre)}"><meta property="og:description" content="${esc(meta)}">
 <link rel="icon" href="${root}brand/icon.png" type="image/png"><link rel="apple-touch-icon" href="${root}brand/icon.png">
@@ -94,12 +98,14 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <a class="evit" href="#contenu">${t.nav.evitement}</a>
 <header class="tete"><div class="w">
   <a class="marque" href="index.html"><img src="${root}brand/wordmark.webp" width="663" height="59" alt="SUPER CARS, ${t.nav.accueil.toLowerCase()}"></a>
+  <a class="sac" href="panier.html" aria-label="${t.panier.nav}">${sac}<b hidden></b></a>
   <button class="burger" aria-expanded="false" aria-controls="nav"><span class="o">${t.nav.menu}</span><span class="f">${t.nav.fermer}</span><i></i></button>
   <nav id="nav" aria-label="${t.nav.principale}"><ul>${pages.map(([h, l]) => `<li><a href="${h}.html"${h === actif ? ' aria-current="page"' : ''}>${l}</a></li>`).join('')}</ul></nav>
 </div></header>
 <main id="contenu">
 ${corps}
 </main>
+<div class="avis" role="status" data-ok="${esc(t.panier.confirme)}" data-voir="${esc(t.panier.voir)}"></div>
 <footer class="pied"><div class="w">
   <div class="sig"><img src="${root}brand/emblem.webp" width="1326" height="805" alt="SUPER CARS, Yousef Reslan" loading="lazy"><p>${t.pied.signature}</p></div>
   <nav aria-label="${t.pied.showroom}"><h2>${t.pied.showroom}</h2><ul>${[...new Set(vehicules.map((v) => v.marque))].slice(0, 6).map((m) => `<li><a href="vehicules.html?marque=${encodeURIComponent(m)}">${esc(m)}</a></li>`).join('')}</ul></nav>
@@ -155,6 +161,7 @@ ${corps}
   <ul class="rv">${marques.map(([m, l]) => `<li><a href="vehicules.html?marque=${encodeURIComponent(m)}"><span>${esc(m)}</span><em>${t.nbVehicules(l.length)}</em></a></li>`).join('')}</ul>
 </div></section>
 
+${etapes()}
 <section class="serv"><div class="w">
   <h2 class="rv">${a.servicesTitre}</h2>
   <div class="rv"><dl>${t.services.liste.slice(0, 4).map((s) => `<div><dt>${s.t}</dt><dd>${s.c}</dd></div>`).join('')}</dl><a class="fleche" href="services.html">${a.servicesLien}${fleche}</a></div>
@@ -207,7 +214,7 @@ ${visite(a.visiteTitre, a.visiteTexte)}` });
       <h1>${esc(nomCourt(v))}${v.version ? ` <small>${esc(v.version)}</small>` : ''}</h1>
       <p class="prix${v.prix == null ? ' sd' : ''}">${prix(v)}</p>
       <p>${esc(v.resume)}</p>
-      <div class="actions">${btnWa(f.message(nom), 'btn or')}<a class="btn ${site.whatsapp ? 'ligne' : 'or'}" href="#demande">${t.cta.infos}</a>${site.telephone ? `<a class="btn ligne" href="tel:${site.telephone.replace(/[^+\d]/g, '')}">${t.cta.appeler}</a>` : ''}</div>
+      <div class="actions">${btnPanier(v, 'btn or')}${btnWa(f.message(nom))}<a class="btn ligne" href="#demande">${t.cta.infos}</a>${site.telephone ? `<a class="btn ligne" href="tel:${site.telephone.replace(/[^+\d]/g, '')}">${t.cta.appeler}</a>` : ''}</div>
       <p class="note">${f.confirmation}</p>
     </div>
   </div>
@@ -218,7 +225,7 @@ ${visite(a.visiteTitre, a.visiteTexte)}` });
 </div>
 <section class="dem"><div class="w"><div><h2>${f.formTitre}</h2><p>${f.formTexte}</p></div>${formulaire(v)}</div></section>
 <section class="simi"><div class="w"><h2>${f.similaires}</h2><ul class="grille">${sim.map((x) => carteVehicule(x)).join('')}</ul></div></section>
-<div class="fixe"><p><b>${esc(v.modele)}</b><span>${prix(v)}</span></p>${site.whatsapp ? btnWa(f.message(nom), 'btn or', 'WhatsApp') : `<a class="btn or" href="#demande">${t.nav.contact}</a>`}</div>
+<div class="fixe"><p><b>${esc(v.modele)}</b><span>${prix(v)}</span></p><div class="duo">${btnWa(f.message(nom), 'btn ligne', '<span class="lu">WhatsApp</span>')}${btnPanier(v, 'btn or')}</div></div>
 <dialog class="visio" aria-label="${f.galerie}"><button type="button" class="fermer">${t.nav.fermer}</button><button type="button" class="nav p" aria-label="${f.precedent}">${fleche}</button><img alt=""><button type="button" class="nav s" aria-label="${f.suivant}">${fleche}</button></dialog>` });
   };
 
@@ -249,7 +256,33 @@ ${visite(t.accueil.visiteTitre, t.accueil.visiteTexte)}` }); };
 </div></section>
 <section class="plan"><div class="w"><h2>${c.carteTitre}</h2><div class="cartezone" data-src="https://www.google.com/maps?q=${encodeURIComponent(site.carteRecherche)}&amp;z=16&amp;output=embed" data-nom="${esc(c.carteNom)}"><p>${site.adresse.map(esc).join('<br>')}</p><button type="button" class="btn ligne">${c.carteBouton}</button><small>${c.carteNote}</small></div></div></section>` }); };
 
+  const panier = () => { const p = t.panier, F = t.form;
+    const data = { prix: t.prix(0).replace('0', '{}'), demande: t.prixSurDemande, un: p.enPlus(1), plus: p.enPlus(2).replace('2', '{}'), retirer: p.retirer, total: p.total, ref: p.reference, l: { nom: F.nom, tel: F.telephone, email: F.email, ville: p.ville, souhait: p.souhait, message: p.message },
+      v: Object.fromEntries(vehicules.map((v) => [v.slug, { n: nomComplet(v), i: [t.etat[v.etat], v.annee, km(v), v.couleur.toLowerCase()].filter(Boolean).join(', '), p: v.prix, img: root + photos[v.slug][0].petit, c: v.cadrage }])) };
+    const ch = (k, lab, attr, err, opt) => `<div class="ch"><label for="f-${k}">${lab}${opt ? ` <i>${F.facultatif}</i>` : ''}</label><input id="f-${k}" name="${k}" ${attr}${err ? ` aria-describedby="e-${k}"` : ''}>${err ? `<p class="err" id="e-${k}" hidden>${err}</p>` : ''}</div>`;
+    return page({ id: 'panier', titre: p.titre, meta: p.meta, corps: `
+<section class="ouv"><div class="w"><h1>${p.h1}</h1></div></section>
+<section class="panier"><div class="w">
+  <div class="pvide"><h2>${p.vide}</h2><p>${p.videTexte}</p><a class="btn or" href="vehicules.html">${t.cta.voir}</a></div>
+  <div class="plein" hidden>
+    <div><ul class="lignes"></ul><p class="tot"><span>${p.total}</span><b></b><small></small></p><a class="fleche" href="vehicules.html">${p.continuer}${fleche}</a></div>
+    <form class="demande commande" novalidate data-email="${esc(site.email)}" data-wa="${esc(site.whatsapp)}">
+      <h2 class="large">${p.formTitre}</h2>
+      ${ch('nom', F.nom, 'autocomplete="name" required', F.erreurNom)}
+      ${ch('tel', F.telephone, 'type="tel" inputmode="tel" autocomplete="tel" required', F.erreurTel)}
+      ${ch('email', F.email, 'type="email" autocomplete="email"', F.erreurEmail, 1)}
+      ${ch('ville', p.ville, 'autocomplete="address-level2"', '', 1)}
+      <div class="ch large"><label for="f-souhait">${p.souhait}</label><select id="f-souhait" name="souhait">${p.souhaits.map((s) => `<option>${s}</option>`).join('')}</select></div>
+      <div class="ch large"><label for="f-msg">${p.message} <i>${F.facultatif}</i></label><textarea id="f-msg" name="message" rows="3"></textarea></div>
+      <div class="large actions">${site.whatsapp ? `<button class="btn or" name="canal" value="wa">${wa}${p.whatsapp}</button>` : ''}<button class="btn ${site.whatsapp ? 'ligne' : 'or'}" name="canal" value="email">${p.email}</button><p class="note">${p.note}</p></div>
+      <div class="large retour" role="status" hidden><p>${p.ouvert}</p><p>${F.rien} <button type="button" class="lien copier">${F.copier}</button></p><p class="copie" hidden>${F.copie} <b>${esc(site.telephone || site.email)}</b>.</p></div>
+    </form>
+  </div>
+  <script type="application/json" id="catalogue">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+</div></section>
+${etapes()}` }); };
+
   const p404 = () => page({ id: '404', titre: t.p404.titre, meta: t.p404.texte, corps: `<section class="ouv"><div class="w"><h1>${t.p404.h1}</h1><p>${t.p404.texte}</p><div class="actions"><a class="btn or" href="vehicules.html">${t.cta.voir}</a></div></div></section>` });
 
-  return { accueil, liste, fiche, services, apropos, contact, p404 };
+  return { accueil, liste, fiche, services, apropos, contact, panier, p404 };
 }

@@ -6,9 +6,9 @@ export const site = {
 
   // Format international, chiffres uniquement. Exemple : '2250700000000'.
   // Dès qu'il est renseigné, tous les boutons WhatsApp apparaissent.
-  whatsapp: process.env.SC_WHATSAPP ?? '',
+  whatsapp: process.env.SC_WHATSAPP ?? '2250709196196',
   // Format affiché. Exemple : '+225 07 00 00 00 00'.
-  telephone: process.env.SC_TELEPHONE ?? '',
+  telephone: process.env.SC_TELEPHONE ?? '+225 07 09 19 61 96',
 
   email: 'rizo20102009@gmail.com',
   adresse: ['LOCATEC CI, Rue Louis Lumière', 'Abidjan, Côte d’Ivoire'],

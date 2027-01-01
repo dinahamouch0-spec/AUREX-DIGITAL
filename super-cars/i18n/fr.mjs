@@ -10,6 +10,18 @@ export default {
 
   cta: { voir: 'Voir nos véhicules', contact: 'Nous contacter', infos: 'Demander des informations', details: 'Découvrir', whatsapp: 'Écrire sur WhatsApp', tout: 'Tout le showroom', itineraire: 'Itinéraire', appeler: 'Appeler' },
 
+  panier: {
+    titre: 'Mon panier | SUPER CARS Abidjan', meta: 'Les véhicules que vous avez choisis, et votre commande auprès de SUPER CARS à Abidjan.',
+    nav: 'Panier', h1: 'Mon panier', ajouter: 'Ajouter au panier', ajoute: 'Dans le panier', retirer: 'Retirer', voir: 'Voir le panier', confirme: 'ajouté au panier.',
+    vide: 'Votre panier est vide.', videTexte: 'Choisissez un ou plusieurs véhicules au showroom : ils vous attendront ici.',
+    resume: 'Votre commande', total: 'Total', enPlus: (k) => `+ ${k} véhicule${k > 1 ? 's' : ''} au prix sur demande`, continuer: 'Ajouter un autre véhicule',
+    formTitre: 'Vos coordonnées', ville: 'Ville', souhait: 'Vous souhaitez', souhaits: ['Acheter', 'Venir voir avant d’acheter', 'Recevoir une offre de prix'], message: 'Précisions',
+    whatsapp: 'Commander sur WhatsApp', email: 'Commander par e-mail', reference: 'Commande',
+    note: 'Aucun paiement n’est demandé en ligne. Votre commande devient ferme après confirmation de la disponibilité et du prix par SUPER CARS.',
+    ouvert: 'Votre commande est prête dans votre application de messagerie. Il ne reste qu’à l’envoyer.',
+    etapesTitre: 'Commander, simplement.', etapes: [['Choisissez', 'Ajoutez au panier le ou les véhicules qui vous plaisent.'], ['Envoyez', 'Transmettez votre commande par WhatsApp ou par e-mail, en un geste.'], ['Confirmez', 'Nous vérifions avec vous la disponibilité, le prix et le rendez-vous au showroom.']],
+  },
+
   etat: { neuf: 'Neuf', occasion: 'Occasion' },
   champs: { etat: 'État', marque: 'Marque', modele: 'Modèle', version: 'Version', annee: 'Année', km: 'Kilométrage', carburant: 'Carburant', boite: 'Boîte', boiteLong: 'Boîte de vitesses', moteur: 'Moteur', traction: 'Transmission', places: 'Places', couleur: 'Couleur', prix: 'Prix' },
   surDemande: 'Sur demande', prixSurDemande: 'Prix sur demande',

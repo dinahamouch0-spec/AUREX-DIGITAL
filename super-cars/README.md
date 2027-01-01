@@ -14,6 +14,7 @@ npm test        # construit le site et vérifie liens, images et fiches
 | Les véhicules (prix, année, description…) | `data/vehicules.mjs` |
 | Les photos | `photos/<slug>/01.jpg, 02.jpg…` (la première est la principale) |
 | Les textes du site | `i18n/fr.mjs` |
+| Le numéro et l'e-mail qui reçoivent les commandes | `data/site.mjs` |
 | Le design | `src/style.css`, `src/templates.mjs` |
 
 **Ajouter un véhicule** : déposer les photos dans `photos/<slug>/`, copier une fiche dans
@@ -26,9 +27,9 @@ de langue et la traduction des descriptions et équipements, écrits en françai
 
 ## Avant la mise en ligne
 
-- [ ] Renseigner `whatsapp` et `telephone` (sans eux, les boutons WhatsApp sont masqués)
+- [ ] Confirmer que le +225 07 09 19 61 96 est bien sur WhatsApp
 - [ ] Renseigner `baseUrl` (adresses canoniques, plan du site, aperçu de partage)
 - [ ] Traiter les commentaires « À vérifier » de `data/vehicules.mjs`
 
-Netlify : choisir `super-cars` comme *Base directory*. Le formulaire prépare un message
-WhatsApp ou e-mail dans l'application du visiteur ; aucune donnée n'est stockée par le site.
+Netlify : choisir `super-cars` comme *Base directory*. Le panier et le formulaire préparent un message
+WhatsApp ou e-mail dans l'application du visiteur ; aucune donnée client n'est stockée par le site, et aucun paiement n'est encaissé en ligne.
