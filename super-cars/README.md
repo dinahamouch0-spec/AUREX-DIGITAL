@@ -27,7 +27,7 @@ de langue et la traduction des descriptions et équipements, écrits en françai
 
 ## Avant la mise en ligne
 
-- [ ] Confirmer que le +225 07 09 19 61 96 est bien sur WhatsApp
+- [x] WhatsApp confirmé : +225 07 09 19 61 96
 - [ ] Renseigner `baseUrl` (adresses canoniques, plan du site, aperçu de partage)
 - [ ] Traiter les commentaires « À vérifier » de `data/vehicules.mjs`
 
